@@ -1,6 +1,13 @@
 # Design: ingest DMARC reports
 
-Status: proposal, not built. Written 14 Dec 2026.
+Status: steps 1 and 2 are built (`lib/Email/Abuse/Investigator/DMARC.pm` with
+`new()`, `parse_report()`, `records()`, `classification()`, `forgeries()`,
+`unknown_senders()` and `own_failures()`, plus tests and fixtures). Steps 3 to 5
+are not built. Written 14 Dec 2026.
+
+Step 1 uses `XML::PP` as a hard requirement, not the optional parser described
+below. `XML::PP` is pure Perl, so it installs everywhere, and one parser means
+one set of behaviour to test.
 
 ## Why
 
@@ -78,7 +85,10 @@ accept both.
 
     $dmarc->parse_report($path_or_xml);   # one file, or one string
     my @records = $dmarc->records();      # every record, all files
+    my $kind    = $dmarc->classification($record);   # ours|forgery|unknown|own_failure
     my @bad     = $dmarc->forgeries();    # records not from `ours` that failed DMARC
+    my @look    = $dmarc->unknown_senders();         # not mine, but DMARC passed
+    my @broken  = $dmarc->own_failures();            # mine, and DMARC failed
     my @groups  = $dmarc->abuse_groups(); # grouped by abuse contact
     my $text    = $dmarc->report();       # human summary, like dmarc-report.pl
     my @files   = $dmarc->xarf(format => 'v3');  # writes JSON files, returns paths

@@ -1,0 +1,424 @@
+#!perl -w
+
+use strict;
+use warnings;
+
+use File::Basename qw(dirname);
+use File::Spec;
+use Test::Most;
+
+use Email::Abuse::Investigator::DMARC;
+
+my $CONF = File::Spec->catdir(dirname(__FILE__), 'conf', 'dmarc');
+my $GOOGLE = File::Spec->catfile($CONF, 'google-clean.xml');
+my $YAHOO  = File::Spec->catfile($CONF, 'yahoo-no-sp.xml');
+my $FORGED = File::Spec->catfile($CONF, 'bandsman-forgeries.xml');
+
+# The addresses that send my mail, as every test uses them
+my $OURS = [ '67.205.23.146', '34.201.186.177' ];
+
+sub new_reader {
+	return Email::Abuse::Investigator::DMARC->new(ours => $OURS);
+}
+
+subtest 'new() needs the addresses that send my mail' => sub {
+	throws_ok { Email::Abuse::Investigator::DMARC->new() }
+		qr/ours is required/, 'no ours list is refused';
+
+	throws_ok { Email::Abuse::Investigator::DMARC->new(ours => []) }
+		qr/ours/, 'an empty ours list is refused';
+
+	throws_ok { Email::Abuse::Investigator::DMARC->new(ours => ['']) }
+		qr/empty address/, 'an empty address in ours is refused';
+
+	throws_ok { Email::Abuse::Investigator::DMARC->new(ours => '67.205.23.146') }
+		qr/ours/, 'a plain string is not a list of addresses';
+
+	lives_ok { Email::Abuse::Investigator::DMARC->new(ours => $OURS) }
+		'a list of addresses is accepted';
+};
+
+subtest 'records() is empty before any report is read' => sub {
+	my $dmarc = new_reader();
+	my @records = $dmarc->records();
+	is(scalar(@records), 0, 'no records yet');
+};
+
+subtest 'a clean Google report' => sub {
+	my $dmarc = new_reader();
+	my $returned = $dmarc->parse_report($GOOGLE);
+	isa_ok($returned, 'Email::Abuse::Investigator::DMARC', 'parse_report() returns the object');
+
+	my @records = $dmarc->records();
+	is(scalar(@records), 1, 'one record');
+
+	my $r = $records[0];
+	is($r->{reporter},      'google.com',                      'reporter is the org name');
+	is($r->{report_id},     '11100551123767421366',            'report id');
+	is($r->{domain},        'concert-bands.co.uk',             'the domain the report is about');
+	is($r->{begin},         1796860800,                        'period start');
+	is($r->{end},           1796947199,                        'period end');
+	is($r->{source_ip},     '67.205.23.146',                   'the sending address');
+	is($r->{count},         1,                                 'message count');
+	is($r->{disposition},   'none',                            'the policy filed it nowhere');
+	is($r->{dkim},          'pass',                            'DKIM passed');
+	is($r->{spf},           'pass',                            'SPF passed');
+	is($r->{header_from},   'concert-bands.co.uk',             'the From domain');
+	like($r->{source_file}, qr/google-clean\.xml\z/,           'the file it came from');
+
+	is_deeply(
+		$r->{policy},
+		{
+			'p'     => 'quarantine',
+			'sp'    => 'quarantine',
+			'pct'   => 100,
+			'adkim' => 'r',
+			'aspf'  => 'r',
+		},
+		'the published policy, with every tag'
+	);
+
+	is_deeply(
+		$r->{dkim_auth},
+		[ { 'domain' => 'concert-bands.co.uk', 'selector' => '202611', 'result' => 'pass' } ],
+		'the DKIM result names the selector'
+	);
+
+	is_deeply(
+		$r->{spf_auth},
+		[ { 'domain' => 'concert-bands.co.uk', 'result' => 'pass' } ],
+		'the SPF result'
+	);
+};
+
+subtest 'a Yahoo report with no sp tag' => sub {
+	my $dmarc = new_reader();
+	$dmarc->parse_report($YAHOO);
+
+	my @records = $dmarc->records();
+	is(scalar(@records), 1, 'one record');
+
+	my $r = $records[0];
+	is($r->{reporter},  'Yahoo',                       'the reporter is Yahoo');
+	is($r->{report_id}, '1797033600.71727536185683985002733593318583660565', 'report id');
+	is($r->{domain},    'concert-bands.co.uk',         'the domain');
+	is($r->{source_ip}, '67.205.23.146',               'the sending address');
+	is($r->{dkim},      'pass',                        'DKIM passed');
+	is($r->{spf},       'pass',                        'SPF passed');
+
+	is($r->{policy}{'p'},   'quarantine', 'p is published');
+	is($r->{policy}{'pct'}, 100,          'pct is published');
+	is($r->{policy}{'sp'},  '',           'the missing sp tag is an empty string, not undef');
+	is($r->{policy}{'adkim'}, 'r',        'adkim is published');
+	is($r->{policy}{'aspf'},  'r',        'aspf is published');
+
+	is(scalar(keys(%{ $r->{policy} })), 5,
+		'the missing tag is still a key, so callers never test for existence');
+};
+
+subtest 'the 12 December report with 8 forgeries' => sub {
+	my $dmarc = new_reader();
+	$dmarc->parse_report($FORGED);
+
+	my @records = $dmarc->records();
+	is(scalar(@records), 8, 'eight records');
+
+	my @expected = (
+		[ '157.230.88.49',    3 ],
+		[ '64.227.112.18',    6 ],
+		[ '167.99.176.209',   5 ],
+		[ '124.243.185.192', 11 ],
+		[ '134.209.124.108',  3 ],
+		[ '143.198.103.106',  1 ],
+		[ '159.223.238.217',  5 ],
+		[ '202.131.237.181',  5 ],
+	);
+
+	my $total = 0;
+	for my $i (0 .. $#expected) {
+		my ($ip, $count) = @{ $expected[$i] };
+		is($records[$i]{source_ip}, $ip, "record $i is from $ip");
+		is($records[$i]{count}, $count, "record $i holds $count messages");
+		is($records[$i]{dkim}, 'fail', "record $i failed DKIM");
+		is($records[$i]{spf},  'fail', "record $i failed SPF");
+		is($records[$i]{disposition}, 'quarantine', "record $i was quarantined");
+		is($records[$i]{header_from}, 'bandsman.co.uk', "record $i claims to be from bandsman.co.uk");
+		is_deeply($records[$i]{dkim_auth}, [], "record $i has no DKIM result");
+		is_deeply(
+			$records[$i]{spf_auth},
+			[ { 'domain' => 'bandsman.co.uk', 'result' => 'softfail' } ],
+			"record $i saw SPF softfail"
+		);
+		$total += $records[$i]{count};
+	}
+
+	is($total, 39, 'the records add up to 39 messages');
+
+	is($records[0]{reporter},  'google.com',               'the reporter');
+	is($records[0]{report_id}, '13379040774448370744',     'the report id');
+	is($records[0]{domain},    'bandsman.co.uk',           'the domain');
+	is($records[0]{begin},     1797033600,                 'period start');
+	is($records[0]{end},       1797119999,                 'period end');
+	is($records[0]{policy}{'sp'}, 'quarantine',            'the sp tag is published here');
+};
+
+subtest 'XML text and a scalar reference read the same as a file' => sub {
+	my $xml = do {
+		open(my $fh, '<', $GOOGLE);
+		local $/;
+		<$fh>;
+	};
+
+	my $from_text = new_reader();
+	$from_text->parse_report($xml);
+
+	my $from_ref = new_reader();
+	my $ref = \$xml;
+	$from_ref->parse_report($ref);
+
+	my @text_records = $from_text->records();
+	my @ref_records  = $from_ref->records();
+
+	is(scalar(@text_records), 1, 'the text gave one record');
+	is_deeply(
+		[ sort keys(%{ $text_records[0] }) ],
+		[ sort keys(%{ $ref_records[0] }) ],
+		'both forms give the same keys'
+	);
+	is($ref_records[0]{source_ip}, $text_records[0]{source_ip}, 'and the same address');
+	is($ref_records[0]{count},     $text_records[0]{count},     'and the same count');
+	is($ref_records[0]{source_file}, '', 'text has no file name');
+};
+
+subtest 'two reports are kept in the order they were read' => sub {
+	my $dmarc = new_reader();
+	$dmarc->parse_report($GOOGLE)->parse_report($YAHOO);
+
+	my @records = $dmarc->records();
+	is(scalar(@records), 2, 'both reports are kept');
+	is($records[0]{reporter}, 'google.com', 'the first report comes first');
+	is($records[1]{reporter}, 'Yahoo',      'the second report comes after it');
+	like($records[0]{source_file}, qr/google-clean\.xml\z/, 'the first file is named');
+	like($records[1]{source_file}, qr/yahoo-no-sp\.xml\z/,   'the second file is named');
+};
+
+subtest 'it refuses what is not a report' => sub {
+	my $dmarc = new_reader();
+
+	throws_ok { $dmarc->parse_report() }
+		qr/needs a file name or XML text/, 'no argument';
+
+	throws_ok { $dmarc->parse_report('a.example,1,2,3') }
+		qr/Cannot read/, 'a name that is not a file';
+
+	throws_ok { $dmarc->parse_report(File::Spec->catdir($CONF)) }
+		qr/not a plain file/, 'a directory';
+
+	throws_ok { $dmarc->parse_report({ 'xml' => 1 }) }
+		qr/needs a file name or XML text/, 'a hashref that names no source';
+
+	throws_ok { $dmarc->parse_report(sub { }) }
+		qr/another kind of reference/, 'a code reference';
+
+	throws_ok { $dmarc->parse_report("col1,col2\n1,2\n") }
+		qr/not a DMARC report/, 'CSV is not a report';
+
+	throws_ok { $dmarc->parse_report('<html><body>hi</body></html>') }
+		qr/not a DMARC report/, 'HTML is not a report';
+
+	throws_ok { $dmarc->parse_report('<feedback><record>') }
+		qr/not a DMARC report/, 'broken XML is not a report';
+
+	is(scalar($dmarc->records()), 0, 'a refused report adds no records');
+};
+
+subtest 'a report with no records is accepted' => sub {
+	my $xml = <<'XML';
+<?xml version="1.0"?>
+<feedback>
+	<report_metadata>
+		<org_name>example.org</org_name>
+		<report_id>empty-1</report_id>
+	</report_metadata>
+	<policy_published>
+		<domain>example.org</domain>
+		<p>none</p>
+	</policy_published>
+</feedback>
+XML
+
+	my $dmarc = new_reader();
+	lives_ok { $dmarc->parse_report($xml) } 'a quiet report is not an error';
+	is(scalar($dmarc->records()), 0, 'it holds no records');
+};
+
+# A small report with the given records, so a rule can be tested alone.
+# Each record is [ source_ip, count, dkim, spf ].  An empty source_ip leaves
+# the element out, as a broken reporter might.
+sub make_report {
+	my (%args) = @_;
+
+	my $records = '';
+	foreach my $r (@{ $args{'records'} }) {
+		my ($ip, $count, $dkim, $spf) = @{ $r };
+		my $source = length($ip) ? "\t\t\t<source_ip>$ip</source_ip>\n" : '';
+		$records .= <<"REC";
+	<record>
+		<row>
+$source			<count>$count</count>
+			<policy_evaluated>
+				<disposition>quarantine</disposition>
+				<dkim>$dkim</dkim>
+				<spf>$spf</spf>
+			</policy_evaluated>
+		</row>
+		<identifiers>
+			<header_from>example.org</header_from>
+		</identifiers>
+	</record>
+REC
+	}
+
+	return <<"XML";
+<?xml version="1.0"?>
+<feedback>
+	<report_metadata>
+		<org_name>example.org</org_name>
+		<report_id>test-1</report_id>
+	</report_metadata>
+	<policy_published>
+		<domain>example.org</domain>
+		<p>quarantine</p>
+	</policy_published>
+$records</feedback>
+XML
+}
+
+subtest 'a known sender is mine, not a forgery' => sub {
+	my $dmarc = new_reader();
+	$dmarc->parse_report($GOOGLE);
+
+	my @records = $dmarc->records();
+	is($dmarc->classification($records[0]), 'ours', 'the address is in ours and passed');
+
+	is(scalar($dmarc->forgeries()),       0, 'no forgery');
+	is(scalar($dmarc->unknown_senders()), 0, 'no unknown sender');
+	is(scalar($dmarc->own_failures()),    0, 'no failure of my own');
+};
+
+subtest 'an unknown sender that passed DMARC is not a forgery' => sub {
+	my $dmarc = new_reader();
+	$dmarc->parse_report(make_report(records => [ [ '91.198.174.20', 4, 'pass', 'pass' ] ]));
+
+	my @records = $dmarc->records();
+	is($dmarc->classification($records[0]), 'unknown',
+		'an address that is not mine but passes is unknown, not a forgery');
+
+	is(scalar($dmarc->forgeries()), 0, 'it is not in forgeries()');
+
+	my @look = $dmarc->unknown_senders();
+	is(scalar(@look), 1, 'it is in unknown_senders()');
+	is($look[0]{source_ip}, '91.198.174.20', 'and it is the right address');
+	is(scalar($dmarc->own_failures()), 0, 'and it is not one of my failures');
+};
+
+subtest 'one of my own addresses that failed is a fault, not a forgery' => sub {
+	my $dmarc = new_reader();
+	$dmarc->parse_report(make_report(records => [ [ '34.201.186.177', 2, 'fail', 'fail' ] ]));
+
+	my @records = $dmarc->records();
+	is($dmarc->classification($records[0]), 'own_failure',
+		'my own address that failed is my failure');
+
+	is(scalar($dmarc->forgeries()),    0, 'my own mail is never a forgery');
+	is(scalar($dmarc->unknown_senders()), 0, 'and it is not unknown either');
+
+	my @broken = $dmarc->own_failures();
+	is(scalar(@broken), 1, 'it is in own_failures()');
+	is($broken[0]{source_ip}, '34.201.186.177', 'and it is the right address');
+};
+
+subtest 'the 12 December report: every record is a forgery' => sub {
+	my $dmarc = new_reader();
+	$dmarc->parse_report($FORGED);
+
+	my @bad = $dmarc->forgeries();
+	is(scalar(@bad), 8, 'eight records, eight forgeries');
+
+	my $total = 0;
+	foreach my $r (@bad) {
+		is($dmarc->classification($r), 'forgery', "$r->{source_ip} is a forgery");
+		$total += $r->{count};
+	}
+	is($total, 39, 'the forgeries hold 39 messages');
+
+	is(scalar($dmarc->unknown_senders()), 0, 'nothing unknown');
+	is(scalar($dmarc->own_failures()),    0, 'nothing of mine failed');
+};
+
+subtest 'all four kinds in one report' => sub {
+	my $dmarc = new_reader();
+	$dmarc->parse_report(make_report(records => [
+		[ '67.205.23.146',   1, 'pass', 'pass' ],  # ours
+		[ '34.201.186.177',  2, 'fail', 'fail' ],  # our failure
+		[ '91.198.174.20',   3, 'pass', 'fail' ],  # unknown, SPF passed
+		[ '64.227.112.18',   4, 'fail', 'fail' ],  # forgery
+	]));
+
+	is(scalar(my @records = $dmarc->records()), 4, 'four records');
+
+	is($dmarc->classification($records[0]), 'ours',        'mine, sent properly');
+	is($dmarc->classification($records[1]), 'own_failure', 'mine, sent badly');
+	is($dmarc->classification($records[2]), 'unknown',     'not mine, but it passed');
+	is($dmarc->classification($records[3]), 'forgery',     'not mine, and it failed');
+
+	my @bad = $dmarc->forgeries();
+	is(scalar(@bad), 1, 'one forgery');
+	is($bad[0]{source_ip}, '64.227.112.18', 'the forgery is the failing stranger');
+	is($bad[0]{count}, 4, 'with its message count');
+
+	is(scalar($dmarc->unknown_senders()), 1, 'one unknown sender');
+	is(scalar($dmarc->own_failures()), 1, 'one failure of mine');
+};
+
+subtest 'DMARC passes when either check passes' => sub {
+	my $dmarc = new_reader();
+	$dmarc->parse_report(make_report(records => [
+		[ '91.198.174.20', 1, 'pass', 'fail' ],
+		[ '91.198.174.21', 1, 'fail', 'pass' ],
+	]));
+
+	is(scalar($dmarc->forgeries()), 0, 'DKIM passing alone is enough');
+	is(scalar($dmarc->unknown_senders()), 2, 'both are unknown senders');
+};
+
+subtest 'the address match is exact, not a prefix' => sub {
+	my $dmarc = new_reader();
+	$dmarc->parse_report(make_report(records => [ [ '167.205.23.146', 1, 'fail', 'fail' ] ]));
+
+	my @bad = $dmarc->forgeries();
+	is(scalar(@bad), 1, 'an address that only looks like mine is a forgery');
+	is($bad[0]{source_ip}, '167.205.23.146', 'the address is the stranger, not mine');
+};
+
+subtest 'a record with no source address cannot be a forgery' => sub {
+	my $dmarc = new_reader();
+	$dmarc->parse_report(make_report(records => [ [ '', 1, 'fail', 'fail' ] ]));
+
+	my @records = $dmarc->records();
+	is($dmarc->classification($records[0]), 'unknown',
+		'a record with no address is unknown: there is nobody to report');
+	is(scalar($dmarc->forgeries()), 0, 'it is not a forgery');
+};
+
+subtest 'classification() refuses what is not a record' => sub {
+	my $dmarc = new_reader();
+
+	throws_ok { $dmarc->classification() }
+		qr/needs one record/, 'nothing at all';
+
+	throws_ok { $dmarc->classification('64.227.112.18') }
+		qr/needs one record/, 'a plain address, not a record';
+};
+
+done_testing();

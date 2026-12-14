@@ -40,6 +40,7 @@ WriteMakefile(
 		'Readonly::Values::Months' => 0,
 		'Socket' => 0,
 		'Time::Piece' => 0,
+		'XML::PP' => 0,
 	# }, RECOMMENDED => {
 		# 'Net::DNS' => 0,
 		# 'LWP::UserAgent' => 0,

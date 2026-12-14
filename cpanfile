@@ -14,6 +14,7 @@ requires 'Socket';
 requires 'Sub::Private', '0.05';
 requires 'Sub::Protected', '0.02';
 requires 'Time::Piece';
+requires 'XML::PP';
 requires 'autodie';
 
 on 'configure' => sub {

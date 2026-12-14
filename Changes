@@ -10,8 +10,24 @@ Revision history for Email-Abuse-Investigator
 	  reads.  No API change.
 
 	- docs/DMARC.md: design for ingesting DMARC aggregate reports, so the
-	  addresses that forged a domain can be turned into abuse reports.  Not
-	  built yet.
+	  addresses that forged a domain can be turned into abuse reports.
+
+	- Step 2 of that design is built: classification() sorts each record into
+	  ours, forgery, unknown or own_failure, and forgeries(), unknown_senders()
+	  and own_failures() return the records of each kind.  An address is mine
+	  only when it matches an entry in ours exactly; a CIDR block is not
+	  matched yet.  My own mail that failed is a configuration problem, and
+	  mail from an unknown address that passed is a question to look at, so
+	  neither is called a forgery.  A record with no source address cannot be
+	  a forgery.
+
+	- Step 1 of that design is built: Email::Abuse::Investigator::DMARC reads a
+	  DMARC aggregate report with new(), parse_report() and records().  Each
+	  record carries the report fields (reporter, period, published policy) as
+	  well as its own row, so a caller never looks in two places.  A tag the
+	  report leaves out is an empty string, never undef: Yahoo reports have no
+	  sp tag.  No network calls.  Tests and fixtures in t/dmarc.t and
+	  t/conf/dmarc/.  New requirement: XML::PP.
 
 	- %PROVIDER_ABUSE: added wix.com and wixsite.com (abuse@wix.com) and
 	  change.org (abuse@change.org).  Wix-hosted spam sites appear under
