@@ -4,484 +4,506 @@
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267289.665,
+         "finish" : 1797271762.57434,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "-e",
-         "start" : 1797267250.85266,
+         "start" : 1797271711.07634,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267250.94438,
+         "finish" : 1797271711.19632,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "-e",
-         "start" : 1797267250.94425,
+         "start" : 1797271711.19612,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267251.2266,
+         "finish" : 1797271711.56003,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "t/00-load.t",
-         "start" : 1797267251.22525,
+         "start" : 1797271711.55852,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267253.04772,
+         "finish" : 1797271713.7742,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "t/abuse_check.t",
-         "start" : 1797267251.58645,
+         "start" : 1797271712.04191,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267251.79838,
+         "finish" : 1797271712.31478,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator/t/../bin/abuse_check",
-         "start" : 1797267251.79712,
+         "start" : 1797271712.31324,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267252.33958,
+         "finish" : 1797271712.8931,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator/t/../bin/abuse_check",
-         "start" : 1797267252.33737,
+         "start" : 1797271712.89162,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267252.81551,
+         "finish" : 1797271713.46997,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator/t/../bin/abuse_check",
-         "start" : 1797267252.81507,
+         "start" : 1797271713.46949,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267253.20973,
+         "finish" : 1797271713.97958,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "t/critic.t",
-         "start" : 1797267253.20948,
+         "start" : 1797271713.97927,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267253.52231,
+         "finish" : 1797271714.59941,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "t/dmarc.t",
-         "start" : 1797267253.39925,
+         "start" : 1797271714.23698,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267254.57411,
+         "finish" : 1797271716.21824,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "t/edge_cases.t",
-         "start" : 1797267253.89351,
+         "start" : 1797271715.36192,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267255.14121,
+         "finish" : 1797271716.97646,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "t/eof.t",
-         "start" : 1797267255.14093,
+         "start" : 1797271716.97616,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267255.29016,
+         "finish" : 1797271717.1698,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "t/eol.t",
-         "start" : 1797267255.2899,
+         "start" : 1797271717.16947,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267256.6515,
+         "finish" : 1797271718.93385,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "t/extended_tests.t",
-         "start" : 1797267255.59112,
+         "start" : 1797271717.51342,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267259.97499,
+         "finish" : 1797271722.66174,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "t/function.t",
-         "start" : 1797267257.5607,
+         "start" : 1797271720.1252,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267268.57176,
+         "finish" : 1797271733.65436,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "t/fuzz.t",
-         "start" : 1797267260.63284,
+         "start" : 1797271723.43625,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267261.78767,
+         "finish" : 1797271724.89349,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "/opt/hostedtoolcache/perl/5.40.4/x64/bin/fuzz-harness-generator",
-         "start" : 1797267260.81445,
+         "start" : 1797271723.65433,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267261.7532,
+         "finish" : 1797271724.8439,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "/opt/hostedtoolcache/perl/5.40.4/x64/bin/prove",
-         "start" : 1797267260.96594,
+         "start" : 1797271723.83752,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267261.28341,
+         "finish" : 1797271724.2276,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
-         "run" : "/tmp/MRe1lqS0R0",
-         "start" : 1797267261.26466,
+         "run" : "/tmp/EdGZA8oDQG",
+         "start" : 1797271724.20579,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267262.99069,
+         "finish" : 1797271726.48514,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "/opt/hostedtoolcache/perl/5.40.4/x64/bin/fuzz-harness-generator",
-         "start" : 1797267262.02097,
+         "start" : 1797271725.19324,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267262.95279,
+         "finish" : 1797271726.43186,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "/opt/hostedtoolcache/perl/5.40.4/x64/bin/prove",
-         "start" : 1797267262.16767,
+         "start" : 1797271725.37668,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267262.47419,
+         "finish" : 1797271725.76534,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
-         "run" : "/tmp/2mfOG2xp1S",
-         "start" : 1797267262.456,
+         "run" : "/tmp/OwWzjHNf_F",
+         "start" : 1797271725.74318,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267268.50534,
+         "finish" : 1797271733.57242,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "/opt/hostedtoolcache/perl/5.40.4/x64/bin/fuzz-harness-generator",
-         "start" : 1797267263.2272,
+         "start" : 1797271726.78248,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267268.46655,
+         "finish" : 1797271733.52488,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "/opt/hostedtoolcache/perl/5.40.4/x64/bin/prove",
-         "start" : 1797267263.37535,
+         "start" : 1797271726.96453,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267267.94271,
+         "finish" : 1797271732.90182,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
-         "run" : "/tmp/VMwaAe3LFt",
-         "start" : 1797267263.66444,
+         "run" : "/tmp/31PirrlMHD",
+         "start" : 1797271727.33207,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267269.0181,
+         "finish" : 1797271734.19904,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "t/github_2.t",
-         "start" : 1797267268.87853,
+         "start" : 1797271734.03555,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267271.21646,
+         "finish" : 1797271736.99726,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "t/integration.t",
-         "start" : 1797267270.06822,
+         "start" : 1797271735.56678,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267273.84112,
+         "finish" : 1797271740.47842,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "t/kwalitee.t",
-         "start" : 1797267273.84085,
+         "start" : 1797271740.47812,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267274.18366,
+         "finish" : 1797271740.89861,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "t/locales.t",
-         "start" : 1797267274.11304,
+         "start" : 1797271740.81753,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267274.56623,
+         "finish" : 1797271741.38671,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "t/manifest.t",
-         "start" : 1797267274.56596,
+         "start" : 1797271741.38642,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267274.99698,
+         "finish" : 1797271741.92875,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "t/mutant_killers.t",
-         "start" : 1797267274.7396,
+         "start" : 1797271741.60793,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267275.79829,
+         "finish" : 1797271742.93075,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "t/mutation_survivors.t",
-         "start" : 1797267275.5797,
+         "start" : 1797271742.68214,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267276.2717,
+         "finish" : 1797271743.52156,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "t/pod-coverage.t",
-         "start" : 1797267276.27141,
+         "start" : 1797271743.52127,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267276.43823,
+         "finish" : 1797271743.71731,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "t/pod.t",
-         "start" : 1797267276.43794,
+         "start" : 1797271743.71702,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267281.79696,
+         "finish" : 1797271750.63607,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "t/submit_script.t",
-         "start" : 1797267276.60942,
+         "start" : 1797271743.91884,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267277.05011,
+         "finish" : 1797271744.43428,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator/t/../bin/submit_abuse_report",
-         "start" : 1797267276.87284,
+         "start" : 1797271744.23343,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267277.01381,
+         "finish" : 1797271744.39484,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "/opt/hostedtoolcache/perl/5.40.4/x64/bin/perldoc",
-         "start" : 1797267276.98044,
+         "start" : 1797271744.35672,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267277.7507,
+         "finish" : 1797271745.40732,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator/t/../bin/submit_abuse_report",
-         "start" : 1797267277.60226,
+         "start" : 1797271745.10864,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267278.4439,
+         "finish" : 1797271746.41518,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator/t/../bin/submit_abuse_report",
-         "start" : 1797267278.29213,
+         "start" : 1797271746.08076,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267279.3165,
+         "finish" : 1797271747.46246,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator/t/../bin/submit_abuse_report",
-         "start" : 1797267278.99473,
+         "start" : 1797271747.09932,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267280.26042,
+         "finish" : 1797271748.70028,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator/t/../bin/submit_abuse_report",
-         "start" : 1797267279.8531,
+         "start" : 1797271748.13615,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267280.94979,
+         "finish" : 1797271749.59042,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator/t/../bin/submit_abuse_report",
-         "start" : 1797267280.78789,
+         "start" : 1797271749.38562,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267280.91573,
+         "finish" : 1797271749.5494,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "/opt/hostedtoolcache/perl/5.40.4/x64/bin/perldoc",
-         "start" : 1797267280.88566,
+         "start" : 1797271749.51089,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267281.47832,
+         "finish" : 1797271750.27512,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator/t/../bin/submit_abuse_report",
-         "start" : 1797267281.47735,
+         "start" : 1797271750.2741,
          "version" : "0.14"
       },
       {
          "OS" : "linux",
          "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
          "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
-         "finish" : 1797267289.24984,
+         "finish" : 1797271760.55355,
          "name" : "Email-Abuse-Investigator",
          "perl" : "5.40.4",
          "run" : "t/unit.t",
-         "start" : 1797267282.08313,
+         "start" : 1797271751.00022,
+         "version" : "0.14"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
+         "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
+         "finish" : 1797271761.55088,
+         "name" : "Email-Abuse-Investigator",
+         "perl" : "5.40.4",
+         "run" : "t/whois.t",
+         "start" : 1797271761.51597,
+         "version" : "0.14"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Analyse spam email to identify originating hosts, hosted URLs, and suspicious domains",
+         "dir" : "/home/runner/work/Email-Abuse-Investigator/Email-Abuse-Investigator",
+         "finish" : 1797271762.40133,
+         "name" : "Email-Abuse-Investigator",
+         "perl" : "5.40.4",
+         "run" : "t/xarf.t",
+         "start" : 1797271762.14674,
          "version" : "0.14"
       }
    ],
@@ -573,77 +595,7 @@
             "uncoverable" : 0
          }
       },
-      "/tmp/2mfOG2xp1S" : {
-         "branch" : {
-            "covered" : 40,
-            "error" : 706,
-            "percentage" : 5.36193029490616,
-            "total" : 746,
-            "uncoverable" : 0
-         },
-         "condition" : {
-            "covered" : 18,
-            "error" : 299,
-            "percentage" : 5.6782334384858,
-            "total" : 317,
-            "uncoverable" : 0
-         },
-         "statement" : {
-            "covered" : 196,
-            "error" : 1012,
-            "percentage" : 16.2251655629139,
-            "total" : 1208
-         },
-         "subroutine" : {
-            "covered" : 26,
-            "error" : 34,
-            "percentage" : 43.3333333333333,
-            "total" : 60
-         },
-         "total" : {
-            "covered" : 280,
-            "error" : 2051,
-            "percentage" : 12.012012012012,
-            "total" : 2331,
-            "uncoverable" : 0
-         }
-      },
-      "/tmp/MRe1lqS0R0" : {
-         "branch" : {
-            "covered" : 41,
-            "error" : 727,
-            "percentage" : 5.33854166666667,
-            "total" : 768,
-            "uncoverable" : 0
-         },
-         "condition" : {
-            "covered" : 18,
-            "error" : 299,
-            "percentage" : 5.6782334384858,
-            "total" : 317,
-            "uncoverable" : 0
-         },
-         "statement" : {
-            "covered" : 196,
-            "error" : 1023,
-            "percentage" : 16.078753076292,
-            "total" : 1219
-         },
-         "subroutine" : {
-            "covered" : 26,
-            "error" : 34,
-            "percentage" : 43.3333333333333,
-            "total" : 60
-         },
-         "total" : {
-            "covered" : 281,
-            "error" : 2083,
-            "percentage" : 11.8866328257191,
-            "total" : 2364,
-            "uncoverable" : 0
-         }
-      },
-      "/tmp/VMwaAe3LFt" : {
+      "/tmp/31PirrlMHD" : {
          "branch" : {
             "covered" : 138,
             "error" : 608,
@@ -678,38 +630,108 @@
             "uncoverable" : 0
          }
       },
-      "Total" : {
+      "/tmp/EdGZA8oDQG" : {
          "branch" : {
-            "covered" : 505,
-            "error" : 2345,
-            "percentage" : 17.719298245614,
-            "total" : 2850,
+            "covered" : 41,
+            "error" : 727,
+            "percentage" : 5.33854166666667,
+            "total" : 768,
             "uncoverable" : 0
          },
          "condition" : {
-            "covered" : 228,
-            "error" : 1029,
-            "percentage" : 18.1384248210024,
-            "total" : 1257,
+            "covered" : 18,
+            "error" : 299,
+            "percentage" : 5.6782334384858,
+            "total" : 317,
             "uncoverable" : 0
          },
          "statement" : {
-            "covered" : 3549,
-            "error" : 3237,
-            "percentage" : 52.2988505747126,
-            "total" : 6786
+            "covered" : 196,
+            "error" : 1023,
+            "percentage" : 16.078753076292,
+            "total" : 1219
          },
          "subroutine" : {
-            "covered" : 900,
-            "error" : 101,
-            "percentage" : 89.9100899100899,
-            "total" : 1001
+            "covered" : 26,
+            "error" : 34,
+            "percentage" : 43.3333333333333,
+            "total" : 60
          },
          "total" : {
-            "covered" : 5182,
-            "error" : 6712,
-            "percentage" : 43.5681856398184,
-            "total" : 11894,
+            "covered" : 281,
+            "error" : 2083,
+            "percentage" : 11.8866328257191,
+            "total" : 2364,
+            "uncoverable" : 0
+         }
+      },
+      "/tmp/OwWzjHNf_F" : {
+         "branch" : {
+            "covered" : 40,
+            "error" : 706,
+            "percentage" : 5.36193029490616,
+            "total" : 746,
+            "uncoverable" : 0
+         },
+         "condition" : {
+            "covered" : 18,
+            "error" : 299,
+            "percentage" : 5.6782334384858,
+            "total" : 317,
+            "uncoverable" : 0
+         },
+         "statement" : {
+            "covered" : 196,
+            "error" : 1012,
+            "percentage" : 16.2251655629139,
+            "total" : 1208
+         },
+         "subroutine" : {
+            "covered" : 26,
+            "error" : 34,
+            "percentage" : 43.3333333333333,
+            "total" : 60
+         },
+         "total" : {
+            "covered" : 280,
+            "error" : 2051,
+            "percentage" : 12.012012012012,
+            "total" : 2331,
+            "uncoverable" : 0
+         }
+      },
+      "Total" : {
+         "branch" : {
+            "covered" : 565,
+            "error" : 2375,
+            "percentage" : 19.2176870748299,
+            "total" : 2940,
+            "uncoverable" : 0
+         },
+         "condition" : {
+            "covered" : 314,
+            "error" : 1061,
+            "percentage" : 22.8363636363636,
+            "total" : 1375,
+            "uncoverable" : 0
+         },
+         "statement" : {
+            "covered" : 3776,
+            "error" : 3235,
+            "percentage" : 53.8582227927542,
+            "total" : 7011
+         },
+         "subroutine" : {
+            "covered" : 936,
+            "error" : 101,
+            "percentage" : 90.2603664416586,
+            "total" : 1037
+         },
+         "total" : {
+            "covered" : 5591,
+            "error" : 6772,
+            "percentage" : 45.2236512173421,
+            "total" : 12363,
             "uncoverable" : 0
          }
       },
@@ -784,23 +806,23 @@
       },
       "blib/lib/Email/Abuse/Investigator.pm" : {
          "branch" : {
-            "covered" : 197,
-            "error" : 133,
-            "percentage" : 59.6969696969697,
-            "total" : 330,
+            "covered" : 198,
+            "error" : 134,
+            "percentage" : 59.6385542168675,
+            "total" : 332,
             "uncoverable" : 0
          },
          "condition" : {
-            "covered" : 98,
-            "error" : 107,
-            "percentage" : 47.8048780487805,
-            "total" : 205,
+            "covered" : 112,
+            "error" : 96,
+            "percentage" : 53.8461538461538,
+            "total" : 208,
             "uncoverable" : 0
          },
          "statement" : {
-            "covered" : 2398,
-            "error" : 62,
-            "percentage" : 97.479674796748,
+            "covered" : 2401,
+            "error" : 59,
+            "percentage" : 97.6016260162602,
             "total" : 2460
          },
          "subroutine" : {
@@ -809,26 +831,60 @@
             "total" : 744
          },
          "total" : {
-            "covered" : 3437,
-            "error" : 302,
-            "percentage" : 91.9229740572346,
-            "total" : 3739,
+            "covered" : 3455,
+            "error" : 289,
+            "percentage" : 92.2809829059829,
+            "total" : 3744,
             "uncoverable" : 0
          }
       },
       "blib/lib/Email/Abuse/Investigator/DMARC.pm" : {
          "branch" : {
-            "covered" : 35,
-            "error" : 9,
-            "percentage" : 79.5454545454545,
-            "total" : 44,
+            "covered" : 57,
+            "error" : 11,
+            "percentage" : 83.8235294117647,
+            "total" : 68,
             "uncoverable" : 0
          },
          "condition" : {
-            "covered" : 15,
-            "error" : 11,
-            "percentage" : 57.6923076923077,
-            "total" : 26,
+            "covered" : 43,
+            "error" : 25,
+            "percentage" : 63.2352941176471,
+            "total" : 68,
+            "uncoverable" : 0
+         },
+         "statement" : {
+            "covered" : 204,
+            "error" : 1,
+            "percentage" : 99.5121951219512,
+            "total" : 205
+         },
+         "subroutine" : {
+            "covered" : 38,
+            "percentage" : 100,
+            "total" : 38
+         },
+         "total" : {
+            "covered" : 342,
+            "error" : 37,
+            "percentage" : 90.2374670184697,
+            "total" : 379,
+            "uncoverable" : 0
+         }
+      },
+      "blib/lib/Email/Abuse/Investigator/DMARC/XARF.pm" : {
+         "branch" : {
+            "covered" : 33,
+            "error" : 27,
+            "percentage" : 55,
+            "total" : 60,
+            "uncoverable" : 0
+         },
+         "condition" : {
+            "covered" : 30,
+            "error" : 27,
+            "percentage" : 52.6315789473684,
+            "total" : 57,
             "uncoverable" : 0
          },
          "statement" : {
@@ -838,15 +894,48 @@
             "total" : 130
          },
          "subroutine" : {
-            "covered" : 30,
+            "covered" : 22,
             "percentage" : 100,
-            "total" : 30
+            "total" : 22
          },
          "total" : {
-            "covered" : 209,
-            "error" : 21,
-            "percentage" : 90.8695652173913,
-            "total" : 230,
+            "covered" : 214,
+            "error" : 55,
+            "percentage" : 79.5539033457249,
+            "total" : 269,
+            "uncoverable" : 0
+         }
+      },
+      "blib/lib/Email/Abuse/Investigator/Whois.pm" : {
+         "branch" : {
+            "covered" : 4,
+            "error" : 0,
+            "percentage" : 100,
+            "total" : 4,
+            "uncoverable" : 0
+         },
+         "condition" : {
+            "covered" : 14,
+            "error" : 2,
+            "percentage" : 87.5,
+            "total" : 16,
+            "uncoverable" : 0
+         },
+         "statement" : {
+            "covered" : 20,
+            "percentage" : 100,
+            "total" : 20
+         },
+         "subroutine" : {
+            "covered" : 6,
+            "percentage" : 100,
+            "total" : 6
+         },
+         "total" : {
+            "covered" : 44,
+            "error" : 2,
+            "percentage" : 95.6521739130435,
+            "total" : 46,
             "uncoverable" : 0
          }
       }
