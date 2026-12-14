@@ -5,6 +5,7 @@ use warnings;
 
 use File::Basename qw(dirname);
 use File::Spec;
+use File::Temp qw(tempdir);
 use Test::Most;
 
 use Email::Abuse::Investigator::DMARC;
@@ -200,6 +201,65 @@ subtest 'two reports are kept in the order they were read' => sub {
 	is($records[1]{reporter}, 'Yahoo',      'the second report comes after it');
 	like($records[0]{source_file}, qr/google-clean\.xml\z/, 'the first file is named');
 	like($records[1]{source_file}, qr/yahoo-no-sp\.xml\z/,   'the second file is named');
+};
+
+subtest 'a gzipped or a zipped report is read' => sub {
+	# The error variables below are each named once, which is enough.
+	no warnings 'once';
+
+	my $dir = tempdir(CLEANUP => 1);
+
+	my $xml;
+	{
+		open(my $fh, '<', $FORGED) or die "Cannot read $FORGED: $!";
+		local $/;
+		$xml = <$fh>;
+		close($fh);
+	}
+
+	require IO::Compress::Gzip;
+	my $gz = File::Spec->catfile($dir, 'report.xml.gz');
+	IO::Compress::Gzip::gzip(\$xml => $gz)
+		or die "Cannot write $gz: $IO::Compress::Gzip::GzipError";
+
+	my $dmarc = new_reader();
+	$dmarc->parse_report($gz);
+	my @records = $dmarc->records();
+	is(scalar(@records), 8, 'a gzipped report gives the same eight records');
+	like($records[0]{source_file}, qr/report\.xml\.gz\z/, 'and names the file it came from');
+
+	# A zip may hold files beside the report.  The entry named *.xml is the
+	# report, whatever order the zipper used.
+	require IO::Compress::Zip;
+	my $zip = File::Spec->catfile($dir, 'report.zip');
+	my $writer = IO::Compress::Zip->new($zip)
+		or die "Cannot write $zip: $IO::Compress::Zip::ZipError";
+	$writer->newStream('Name' => 'notes.txt')
+		or die "Cannot add notes.txt to $zip: $IO::Compress::Zip::ZipError";
+	print {$writer} "These are not the report.\n";
+	$writer->newStream('Name' => 'report.xml')
+		or die "Cannot add report.xml to $zip: $IO::Compress::Zip::ZipError";
+	print {$writer} $xml;
+	$writer->close or die "Cannot close $zip: $IO::Compress::Zip::ZipError";
+
+	my $from_zip = new_reader();
+	$from_zip->parse_report($zip);
+	is(scalar($from_zip->records()), 8, 'a zipped report is read from its XML entry');
+
+	# A gzip file that was cut short is refused, and says so.
+	my $damaged = File::Spec->catfile($dir, 'damaged.xml.gz');
+	my $bytes = '';
+	{
+		open(my $in, '<:raw', $gz) or die "Cannot read $gz: $!";
+		local $/;
+		$bytes = <$in>;
+		close($in);
+		open(my $out, '>:raw', $damaged) or die "Cannot write $damaged: $!";
+		print {$out} substr($bytes, 0, int(length($bytes) / 2));
+		close($out);
+	}
+	throws_ok { new_reader()->parse_report($damaged) }
+		qr/Cannot read .*damaged\.xml\.gz/, 'a truncated gzip file is refused';
 };
 
 subtest 'it refuses what is not a report' => sub {
@@ -651,6 +711,47 @@ subtest 'the owner name finds the provider table' => sub {
 	is($dmarc->_provider_from_org('New Dream Network, LLC', $whois), undef,
 		'an owner that is not in the table gives nothing');
 	is($dmarc->_provider_from_org('', $whois), undef, 'an empty owner name gives nothing');
+};
+
+subtest 'an owner whose WHOIS name is a network name is still named by the table' => sub {
+	require Email::Abuse::Investigator::Whois;
+	my $whois = Email::Abuse::Investigator::Whois->new();
+
+	# The two owners from the 12 December bandsman.co.uk report whose WHOIS
+	# answer names the network, not the company.
+	my %expected = (
+		'124.243.185.192' => { 'org' => 'Huawei-Cloud-SG', 'abuse' => 'hwssecurity@huaweicloud.com', 'name' => 'Huawei Cloud' },
+		'202.131.237.181' => { 'org' => 'MOBINET-MN',      'abuse' => 'abuse@mobinet.mn',          'name' => 'Mobinet' },
+	);
+
+	foreach my $ip (sort keys %expected) {
+		my $want = $expected{$ip};
+		my $dmarc = new_reader();
+
+		# The two network seams are stubbed, so this makes no network call.
+		local *Email::Abuse::Investigator::_reverse_dns = sub { return };
+		local *Email::Abuse::Investigator::_whois_ip = sub {
+			return { 'org' => $want->{'org'}, 'abuse' => $want->{'abuse'}, 'country' => '' };
+		};
+
+		my $found = $dmarc->_lookup_contact($ip);
+		is($found->{org}, $want->{'org'}, "$ip keeps the raw WHOIS name");
+		is($found->{owner}, $want->{'name'}, "$ip is named by the provider table");
+		is($found->{abuse}, $want->{'abuse'}, "$ip reports to the address WHOIS gave");
+	}
+
+	# Huawei Cloud's reverse-DNS names find the same entry.
+	my $huawei = $whois->provider_for_host('ecs-124-243-185-192.compute.hwclouds-dns.com');
+	ok($huawei, 'a Huawei Cloud reverse-DNS name finds the table');
+	is($huawei->{name}, 'Huawei Cloud', 'and gives the company name');
+
+	is($whois->provider_for_host('mobinet.mn')->{name}, 'Mobinet', 'mobinet.mn names Mobinet');
+
+	# A domain that is not in the table names nobody.
+	my $dmarc = new_reader();
+	is($dmarc->_provider_from_abuse('abuse@example.invalid', $whois), undef,
+		'a domain that is not in the table gives nothing');
+	is($dmarc->_provider_from_abuse('', $whois), undef, 'and an empty address gives nothing');
 };
 
 done_testing();

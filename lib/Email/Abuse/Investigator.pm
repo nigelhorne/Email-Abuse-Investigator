@@ -401,6 +401,14 @@ my %PROVIDER_ABUSE = (
 		             . 'usually get only the automatic reply; use the web form: '
 		             . 'https://www.digitalocean.com/company/contact/abuse',
 	},
+	# Huawei Cloud -- WHOIS gives the network name HUAWEI-CLOUD-SG, its
+	# reverse-DNS names are under hwclouds-dns.com, and its abuse address is at
+	# huaweicloud.com.  Any of the three finds this entry.
+	'huaweicloud.com'   => { name => 'Huawei Cloud', email => 'hwssecurity@huaweicloud.com', note => 'Huawei Cloud abuse desk' },
+	'hwclouds-dns.com'  => { name => 'Huawei Cloud', note => 'Huawei Cloud reverse-DNS domain' },
+	# Mobinet -- a Mongolian host; WHOIS calls the network MOBINET-MN, and its
+	# abuse address is at mobinet.mn, which is what finds this entry.
+	'mobinet.mn'        => { name => 'Mobinet', email => 'abuse@mobinet.mn', note => 'Mobinet LLC hosting' },
 	# Linode / Akamai
 	'linode.com'        => { email => 'abuse@linode.com',      note => 'Linode/Akamai Cloud' },
 	# Constant Contact

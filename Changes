@@ -77,11 +77,35 @@ Revision history for Email-Abuse-Investigator
 	  t/dmarc_abuse.t run it as a program with the WHOIS lookup replaced, so
 	  they make no network call.
 
+	- bin/dmarc_abuse and Email::Abuse::Investigator::DMARC now read compressed
+	  reports: *.xml.gz and *.zip, as well as *.xml.  A reporter may compress a
+	  small report, and those files used to be passed over unseen.  The class
+	  unpacks a report before it parses it, so every caller gains this.  A .zip
+	  may hold more than one entry: the entry named *.xml is read, and the first
+	  entry when none is named that way.  A damaged archive, an archive that is
+	  not the format its name says, and text that unpacks to more than 5 MB are
+	  refused with the same message as any other unreadable report, so one bad
+	  file in a directory does not stop the others.  This uses
+	  IO::Uncompress::Gunzip and IO::Uncompress::Unzip, which are core.
+
+	- %PROVIDER_ABUSE: added huaweicloud.com and hwclouds-dns.com (both named
+	  Huawei Cloud) and mobinet.mn (Mobinet).  Their WHOIS answers name the
+	  network, HUAWEI-CLOUD-SG and MOBINET-MN, so their groups used to read
+	  that way; the 'name' key now labels them.  _lookup_contact() asks the
+	  table about the domain of the abuse address WHOIS gave as well, because
+	  a network name carries no domain to look up: abuse@mobinet.mn is what
+	  finds the Mobinet entry.
+
 	- %PROVIDER_ABUSE: added wix.com and wixsite.com (abuse@wix.com) and
 	  change.org (abuse@change.org).  Wix-hosted spam sites appear under
 	  *.wixsite.com subdomains; without the wixsite.com entry the subdomain
 	  stripping loop exits at "com" without finding a contact.  change.org
 	  is a petition platform used by some campaigns as a redirect destination.
+
+	[Bug Fixes]
+	- t/mutation_survivors.t did not compile before Perl 5.26 because it used
+	  a lexical "my sub" (CPAN Testers report
+	  bcc6ce20-8718-11f1-a966-9c496e8775ea, Perl 5.24.0 on FreeBSD).
 
 0.14	Mon Jul 20 08:32:19 EDT 2026
 	[Enhancements]

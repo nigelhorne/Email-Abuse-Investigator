@@ -26,6 +26,9 @@ use Email::Abuse::Investigator::DMARC;
 my $home = $ENV{'HOME'} || (getpwuid($<))[7] || '.';
 my $DEFAULT_DIR = $ENV{'DMARC_DIR'} || "$home/Downloads";
 
+# The names a report may have.  A reporter sends XML, and may compress it first.
+my @REPORT_PATTERNS = ('*.xml', '*.xml.gz', '*.zip');
+
 my (@dirs, @ours, $contact, $out, $xarf, $file_list, $dry_run, $help);
 GetOptions(
 	'dir|d=s'     => \@dirs,
@@ -90,7 +93,9 @@ foreach my $dir (@dirs) {
 
 my @files;
 foreach my $dir (@dirs) {
-	push @files, glob(File::Spec->catfile($dir, '*.xml'));
+	foreach my $pattern (@REPORT_PATTERNS) {
+		push @files, glob(File::Spec->catfile($dir, $pattern));
+	}
 }
 my %seen;
 @files = sort grep { !$seen{$_}++ } @files;
@@ -281,7 +286,8 @@ my own mail a forgery.
 =item B<--dir>, B<-d> DIR
 
 A directory of reports.  May be given more than once.  Defaults to
-C<DMARC_DIR>, or C<$HOME/Downloads>.  Only C<*.xml> files are read.
+C<DMARC_DIR>, or C<$HOME/Downloads>.  C<*.xml>, C<*.xml.gz> and C<*.zip> files
+are read: a compressed report is unpacked before it is read.
 
 =item B<--contact> ADDRESS
 

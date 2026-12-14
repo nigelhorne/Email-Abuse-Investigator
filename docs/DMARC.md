@@ -5,7 +5,7 @@ with `new()`, `parse_report()`, `records()`, `classification()`, `forgeries()`,
 `unknown_senders()`, `own_failures()`, `abuse_groups()` and `xarf()`, plus
 `lib/Email/Abuse/Investigator/Whois.pm`,
 `lib/Email/Abuse/Investigator/DMARC/XARF.pm` and `bin/dmarc_abuse`). The cron
-hook in `dmarc-weekly.sh` is not built.
+hook is built too, in `Mail-Send-DKIM`'s `dmarc-weekly.sh`.
 Written 14 Dec 2026.
 
 The WHOIS move is done as an adapter, not a move: `...::Whois` is a subclass of
@@ -55,8 +55,9 @@ New CLI:
     bin/dmarc_abuse
 
 Dependencies: `XML::LibXML` if present, else `XML::PP` (the fallback
-`dmarc-report.pl` already uses). `IO::Uncompress::Gunzip` and `Archive::Zip`
-are optional, for `.xml.gz` and `.zip` reports.
+`dmarc-report.pl` already uses). `IO::Uncompress::Gunzip` and
+`IO::Uncompress::Unzip` are core, and they unpack `.xml.gz` and `.zip` reports.
+No extra requirement is needed.
 
 ## Data model
 
@@ -125,7 +126,11 @@ For each forger IP:
    classes call one place. Keep the same `:Protected` seam names so the
    existing tests and stubs keep working.
 2. Map the owner name to a `%PROVIDER_ABUSE` key where possible
-   (`DigitalOcean` -> `digitalocean.com`).
+   (`DigitalOcean` -> `digitalocean.com`). WHOIS can name the network rather
+   than the company (`MOBINET-MN`, `HUAWEI-CLOUD-SG`), so the table is asked
+   about three things: the reverse-DNS name, the owner name, then the domain
+   of the abuse address WHOIS gave (`abuse@mobinet.mn`). An entry's `name`
+   key then labels the group, and the raw WHOIS name stays on each address.
 3. If the table entry has a `form`, the group is form-first. DigitalOcean is
    form-first: email reports there, X-ARF included, usually get only the
    automatic "use the web form" reply.
@@ -162,8 +167,9 @@ Flags mirror `dmarc-report.pl` where they overlap:
 | `--xarf v3\|v4\|none` | X-ARF version, default `v3` |
 | `--dry-run` | print, write nothing |
 
-`--contact` and `--out` are needed when X-ARF files are written. Only `*.xml`
-is read: gzipped and zipped reports are not read yet.
+`--contact` and `--out` are needed when X-ARF files are written. It reads
+`*.xml`, `*.xml.gz` and `*.zip`, and unpacks a compressed report before it
+reads it.
 
 Exit status: 0 clean, 1 forgery found, 2 usage error. Same as
 `dmarc-report.pl`, so the cron wrapper can treat both the same way.
@@ -201,12 +207,20 @@ either direction. They meet at the report files:
 
 - `dmarc-weekly.sh` already reads `$HOME/Downloads` and archives to
   `$HOME/dmarc-archive`.
-- A second cron line, or one extra call in the wrapper, runs `dmarc_abuse`
-  over the new archive files. The wrapper passes `--file-list` to record what
-  it read.
-- `dmarc_abuse` keeps a small state file (`~/.dmarc-abuse-seen`) of report
-  paths already turned into abuse reports, so a daily run does not send the
-  same report twice.
+- After archiving, and before it mails its alert, the wrapper runs
+  `dmarc_abuse` over the archive. It keeps a state file
+  (`~/.dmarc-abuse-seen`) of the archived reports already turned into abuse
+  reports. `dmarc_abuse` reads a directory, not a list, so the wrapper links
+  the unreported ones into a temporary directory and gives that as `--dir`.
+- The wrapper passes `--file-list`, so the reports actually read are known:
+  only those are added to the state file, and a run that stopped early is
+  tried again next week rather than forgotten. The names stored are the
+  archive's own, which carry the reporter, the domain and the period, so a
+  report that stays in the archive is not reported twice.
+- The step never changes the wrapper's exit status, and a machine without
+  `dmarc_abuse` skips it in silence: the distributions stay separate. The
+  files it writes are for a person to send, and the wrapper's alert says where
+  they are.
 
 If the X-ARF writer later proves useful on its own, move it into a small
 `Email::Abuse::XARF` distribution. Do that only when a second caller exists.
@@ -243,7 +257,9 @@ where the exact bytes do not matter.
 2. Forgery rules and `forgeries()`.
 3. WHOIS move to `...::Whois`, then `abuse_groups()`.
 4. X-ARF v3 writer, then v4.
-5. `bin/dmarc_abuse` (built), then the cron hook in `dmarc-weekly.sh`.
+5. `bin/dmarc_abuse` (built), then the cron hook in `dmarc-weekly.sh` (built;
+   its tests are in `Mail-Send-DKIM`'s `t/dmarc-weekly.t`, with a stand-in for
+   `dmarc_abuse`).
 
 Each step passes `prove -lr t/` and `perlcritic --severity 3 lib/` before the
 next one starts.

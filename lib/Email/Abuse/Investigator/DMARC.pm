@@ -93,7 +93,7 @@ program comes later.
 # A report that is larger than this is not a report, it is a mistake.
 Readonly::Scalar my $MAX_FILE_BYTES => 5 * 1024 * 1024;
 
-# Largest XML text accepted, after decompression if that ever applies.
+# Largest XML text accepted, after it is unpacked from .gz or .zip.
 Readonly::Scalar my $MAX_XML_BYTES => 5 * 1024 * 1024;
 
 # The policy tags every record carries.  A missing tag is an empty string.
@@ -248,7 +248,14 @@ refused, and the message names the file.
 
 =item *
 
-Files larger than 5 MB, and XML text larger than 5 MB, are refused.
+A file named C<*.gz> or C<*.zip> is unpacked first, because a reporter may
+compress a report.  A C<*.zip> file may hold more than one entry: the entry
+named C<*.xml> is read, and the first entry when none is named that way.
+
+=item *
+
+Files larger than 5 MB, XML text larger than 5 MB, and text that unpacks to more
+than 5 MB, are refused.
 
 =back
 
@@ -771,10 +778,12 @@ sub _lookup_contact :Protected {
 	my $found = $whois->lookup_ip($ip);
 
 	# The provider table knows which owners refuse e-mail reports.  It is asked
-	# about the reverse-DNS name first, and about the owner name when there is
-	# no reverse-DNS name; a missing name is not a hostname to look up.
+	# about the reverse-DNS name first, then about the owner name, then about
+	# the domain of the abuse address WHOIS gave; a missing name is not a
+	# hostname to look up.
 	my $entry = length($found->{'rdns'}) ? $whois->provider_for_host($found->{'rdns'}) : undef;
 	$entry ||= $self->_provider_from_org($found->{'org'}, $whois);
+	$entry ||= $self->_provider_from_abuse($found->{'abuse'}, $whois);
 
 	return {
 		'rdns'    => $found->{'rdns'},
@@ -785,6 +794,22 @@ sub _lookup_contact :Protected {
 		'form'    => $entry ? ($entry->{'form'} // $EMPTY) : $EMPTY,
 		'note'    => $entry ? ($entry->{'note'} // $EMPTY) : $EMPTY,
 	};
+}
+
+# The abuse address WHOIS gives is at the owner's own domain - abuse@mobinet.mn
+# - so the table is asked about that domain too.  A network name such as
+# MOBINET-MN carries no domain, and this is then the only way to the entry.
+# The address is used to find the name only: an address WHOIS gave is never
+# replaced by one from the table.
+sub _provider_from_abuse :Private {
+	my ($self, $abuse, $whois) = @_;
+
+	return unless(defined($abuse) && length($abuse));
+
+	my ($host) = $abuse =~ /\@([^\@\s]+)\z/;
+	return unless(defined($host) && $host =~ /\./);
+
+	return $whois->provider_for_host($host);
 }
 
 # "DigitalOcean, LLC" is not a hostname, but its first word almost always is
@@ -821,7 +846,9 @@ sub _provider_from_org :Private {
 # -----------------------------------------------------------------------
 
 # Read one report file.  autodie turns a failed open into an exception, so the
-# size test comes first: it gives a message a person can act on.
+# size test comes first: it gives a message a person can act on.  A reporter may
+# compress a report, so .gz and .zip are unpacked here: everything above this
+# point then sees XML text and nothing needs to know how the report arrived.
 sub _read_file :Private {
 	my ($self, $path) = @_;
 
@@ -832,14 +859,87 @@ sub _read_file :Private {
 	croak("Cannot read $path: too large to be a report ($size bytes)")
 		if(defined($size) && $size > $MAX_FILE_BYTES);
 
-	open(my $fh, '<', $path);
-	local $/;
-	my $xml = <$fh>;
-	close($fh);
+	my $xml;
+	if($path =~ /\.gz\z/i) {
+		$xml = $self->_read_gzip($path);
+	} elsif($path =~ /\.zip\z/i) {
+		$xml = $self->_read_zip($path);
+	} else {
+		open(my $fh, '<', $path);
+		local $/;
+		$xml = <$fh>;
+		close($fh);
+	}
 
 	croak("Cannot read $path: the file is empty") unless(defined($xml) && $xml =~ /\S/);
 
 	return $xml;
+}
+
+# A .gz report is one gzip stream, so it is unpacked in one go.
+sub _read_gzip :Private {
+	my ($self, $path) = @_;
+
+	eval { require IO::Uncompress::Gunzip; 1 }
+		or croak("Cannot read $path: it is gzipped, and IO::Uncompress::Gunzip is not installed");
+
+	my $stream = IO::Uncompress::Gunzip->new($path)
+		or croak("Cannot read $path: it is not gzip data ($IO::Uncompress::Gunzip::GunzipError)");
+
+	return $self->_read_stream($stream, $path);
+}
+
+# A .zip report may hold more than one file.  The entry named *.xml is the
+# report; what a zipper put beside it is not.  When no entry is named that way,
+# the first file is read, since it is the only candidate there is.
+sub _read_zip :Private {
+	my ($self, $path) = @_;
+
+	eval { require IO::Uncompress::Unzip; 1 }
+		or croak("Cannot read $path: it is zipped, and IO::Uncompress::Unzip is not installed");
+
+	my $zip = IO::Uncompress::Unzip->new($path)
+		or croak("Cannot read $path: it is not zip data ($IO::Uncompress::Unzip::UnzipError)");
+
+	my @entries;
+	my $status = 1;
+	while($status > 0) {
+		my $head = $zip->getHeaderInfo();
+		my $name = $head->{'Name'} // $EMPTY;
+		# A directory holds nothing to read, so it is not a candidate.
+		unless($name =~ m{/\z}) {
+			push @entries, { 'name' => $name, 'xml' => $self->_read_stream($zip, $path) };
+		}
+		$status = $zip->nextStream();
+		croak("Cannot read $path: the zip file is damaged") if($status < 0);
+	}
+
+	croak("Cannot read $path: the zip file holds no report") unless(@entries);
+
+	my ($report) = grep { $_->{'name'} =~ /\.xml\z/i } @entries;
+	$report //= $entries[0];
+
+	return $report->{'xml'};
+}
+
+# Read all of one compression stream.  A small file can unpack into a large
+# amount of text, so the limit applies to what is unpacked, not to the file.
+sub _read_stream :Private {
+	my ($self, $stream, $path) = @_;
+
+	my $text = $EMPTY;
+	while(1) {
+		my $chunk = $EMPTY;
+		my $got = $stream->read($chunk);
+		croak("Cannot read $path: the compressed data is damaged")
+			if(!defined($got) || $got < 0);
+		last unless($got > 0);
+		$text .= $chunk;
+		croak("Cannot read $path: the report is too large after it is unpacked")
+			if(length($text) > $MAX_XML_BYTES);
+	}
+
+	return $text;
 }
 
 # Turn XML text into a tree.  XML::PP gives back the root element; the callers
@@ -1051,7 +1151,10 @@ C<parse_report()> was called with nothing, or with C<undef>.
 =item C<Cannot read ...>
 
 The file is missing, is a directory, is not readable, is empty, or is larger
-than 5 MB.  The message names the file and the reason.
+than 5 MB.  A compressed file that is damaged, that unpacks to more than 5 MB,
+or whose module is not installed, is refused the same way.  A file that holds
+plain XML under a compressed name is read, because the unpacking passes it
+through.  The message names the file and the reason.
 
 =item C<... is not a DMARC report>
 

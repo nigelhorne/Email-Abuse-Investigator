@@ -243,6 +243,44 @@ subtest 'a file that is not a report is passed over' => sub {
 	like($stdout, qr/1 report\(s\) read/, 'and only the report was read');
 };
 
+subtest 'a gzipped or a zipped report is read' => sub {
+	# The error variables below are each named once, which is enough.
+	no warnings 'once';
+
+	my $dir = File::Spec->catdir($TMP, 'compressed');
+	mkdir($dir) or die "Cannot mkdir $dir: $!";
+
+	# The same report three ways.  A reporter may compress a report, and the
+	# compression must change nothing in what is found.
+	my $xml = slurp($FORGED);
+	write_file(File::Spec->catfile($dir, 'bandsman-forgeries.xml'), $xml);
+
+	require IO::Compress::Gzip;
+	IO::Compress::Gzip::gzip(\$xml => File::Spec->catfile($dir, 'bandsman-forgeries.xml.gz'))
+		or die "Cannot write the gzip report: $IO::Compress::Gzip::GzipError";
+
+	require IO::Compress::Zip;
+	IO::Compress::Zip::zip(
+		\$xml => File::Spec->catfile($dir, 'bandsman-forgeries.xml.zip'),
+		'Name' => 'bandsman-forgeries.xml',
+	) or die "Cannot write the zip report: $IO::Compress::Zip::ZipError";
+
+	my $list = File::Spec->catfile($TMP, 'compressed-list.txt');
+	my ($status, $stdout, $stderr) = run_script(
+		'--dir' => $dir, '--ours' => $OURS, '--xarf' => 'none', '--file-list' => $list,
+	);
+
+	is($status, 1, 'exit status 1');
+	like($stdout, qr/3 report\(s\) read/, 'all three files are read');
+	like($stdout, qr/8 forging address\(es\)/, 'and the forgeries are found in them');
+	is($stderr, '', 'nothing on stderr');
+
+	my @listed = grep { length } split(/\n/, slurp($list));
+	is(scalar(@listed), 3, 'the caller is told about all three');
+	ok(scalar(grep { /\.xml\.gz\z/ } @listed), 'the gzipped report is named');
+	ok(scalar(grep { /\.xml\.zip\z/ } @listed), 'the zipped report is named');
+};
+
 subtest 'the file list names the reports that were read' => sub {
 	my $dir = report_dir('listed', $FORGED);
 	my $list = File::Spec->catfile($TMP, 'read-files.txt');
