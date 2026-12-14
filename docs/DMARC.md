@@ -1,0 +1,214 @@
+# Design: ingest DMARC reports
+
+Status: proposal, not built. Written 14 Dec 2026.
+
+## Why
+
+`Mail::Send::DKIM`'s `bin/dmarc-report.pl` reads DMARC aggregate reports and
+prints a summary. That summary is for a person. It does not find the abuse
+contact for a forger, and it does not write a report to send.
+
+`Email::Abuse::Investigator` already knows how to find abuse contacts for an
+IP address and how to write the text an abuse desk needs. DMARC reports say
+which addresses forged a domain. So the two halves fit together:
+
+    DMARC report (XML) -> which IPs forged us -> who owns each IP
+                       -> abuse report text + X-ARF attachments
+
+The first real case was `bandsman.co.uk` on 12 Dec 2026: 23 forged messages
+from 8 addresses, 6 of them at DigitalOcean. The abuse text and X-ARF files
+were made by hand. This design makes the program do that work.
+
+## Non-goals
+
+- Do not sign or send mail. The program writes files; the user sends them.
+- Do not replace `dmarc-report.pl`. That tool stays the daily human summary.
+- Do not parse raw email. DMARC reports are XML, not RFC 2822.
+
+## Where the code goes
+
+A new module in this distribution:
+
+    lib/Email/Abuse/Investigator/DMARC.pm
+
+It is a separate class, not new methods on `Investigator.pm`. That file is
+already 5010 lines, and a DMARC report is not an email message. The class
+reuses `%PROVIDER_ABUSE` and the WHOIS code; it does not reuse `parse_email()`.
+
+New CLI:
+
+    bin/dmarc_abuse
+
+Dependencies: `XML::LibXML` if present, else `XML::PP` (the fallback
+`dmarc-report.pl` already uses). `IO::Uncompress::Gunzip` and `Archive::Zip`
+are optional, for `.xml.gz` and `.zip` reports.
+
+## Data model
+
+`parse_report()` returns a list of records. Each record is a hashref:
+
+    {
+        reporter     => 'google.com',
+        report_id    => '13379040774448370744',
+        domain       => 'bandsman.co.uk',
+        begin        => 1797033600,
+        end          => 1797119999,
+        policy       => { p => 'quarantine', sp => '', pct => 100, adkim => 'r', aspf => 'r' },
+        source_ip    => '64.227.112.18',
+        count        => 6,
+        disposition  => 'quarantine',
+        dkim         => 'fail',
+        spf          => 'fail',
+        header_from  => 'bandsman.co.uk',
+        dkim_auth    => [ { domain => 'bandsman.co.uk', selector => '202611', result => 'pass' } ],
+        spf_auth     => [ { domain => 'bandsman.co.uk', result => 'pass' } ],
+        source_file  => '/home/njh/dmarc-archive/google.com!bandsman.co.uk!...xml',
+    }
+
+Missing tags become empty strings, never `undef`, so report code does not
+warn. Yahoo reports have no `sp` tag and no `version` tag; the parser must
+accept both.
+
+## Public methods
+
+    my $dmarc = Email::Abuse::Investigator::DMARC->new(
+        ours    => [ '67.205.23.146', '34.201.186.177' ],  # required
+        timeout => 10,
+    );
+
+    $dmarc->parse_report($path_or_xml);   # one file, or one string
+    my @records = $dmarc->records();      # every record, all files
+    my @bad     = $dmarc->forgeries();    # records not from `ours` that failed DMARC
+    my @groups  = $dmarc->abuse_groups(); # grouped by abuse contact
+    my $text    = $dmarc->report();       # human summary, like dmarc-report.pl
+    my @files   = $dmarc->xarf(format => 'v3');  # writes JSON files, returns paths
+
+Rules:
+
+- `ours` is required. Without it, the class croaks. A check that guesses which
+  addresses are mine can call my own mail a forgery.
+- A record is a **forgery** when its `source_ip` is not in `ours` and
+  `dkim` or `spf` is `fail`.
+- A record is **unknown** when its IP is not in `ours` but DMARC passed. Report
+  it for review; do not send an abuse report.
+- A record from `ours` that failed is **my own fault**, not abuse. Report it as
+  a config problem.
+
+## Finding the abuse contact
+
+For each forger IP:
+
+1. Use the WHOIS/RDAP lookup that `Investigator.pm` already has. That code is
+   `:Protected` today. Move it into `Email::Abuse::Investigator::Whois` so both
+   classes call one place. Keep the same `:Protected` seam names so the
+   existing tests and stubs keep working.
+2. Map the owner name to a `%PROVIDER_ABUSE` key where possible
+   (`DigitalOcean` -> `digitalocean.com`).
+3. If the table entry has a `form`, the group is form-first. DigitalOcean is
+   form-first: email reports there, X-ARF included, usually get only the
+   automatic "use the web form" reply.
+
+## Grouping
+
+One group per abuse contact, not one per IP. Six DigitalOcean addresses become
+one email with six attachments, because one abuse desk reads them.
+
+    {
+        contact  => 'abuse@digitalocean.com',
+        form     => 'https://www.digitalocean.com/company/contact/abuse',
+        form_first => 1,
+        ips      => [ { ip => '64.227.112.18', count => 6 }, ... ],
+        total    => 23,
+    }
+
+## CLI
+
+    bin/dmarc_abuse --ours 67.205.23.146,34.201.186.177 \
+                    --dir ~/dmarc-archive \
+                    --out ~/dmarc-abuse/2026-12-12 \
+                    --xarf v3
+
+Flags mirror `dmarc-report.pl` where they overlap:
+
+| Flag | Meaning |
+|---|---|
+| `--ours` | my sending addresses (`DMARC_EXPECTED` also works) |
+| `--dir` | directory of report files |
+| `--file-list FILE` | write the list of files read, one per line |
+| `--out DIR` | where to write the abuse text and X-ARF files |
+| `--xarf v3\|v4\|none` | X-ARF version, default `v3` |
+| `--dry-run` | print, write nothing |
+
+Exit status: 0 clean, 1 forgery found, 2 usage error. Same as
+`dmarc-report.pl`, so the cron wrapper can treat both the same way.
+
+`--file-list` is an **output** list. It must never overwrite a report. Copy the
+guard from `dmarc-report.pl`: refuse a path that ends in `.xml`, `.xml.gz` or
+`.zip`, is a directory, or already holds bytes.
+
+## Output files
+
+    OUT/
+      report.txt                      email body, ready to paste
+      v3/bandsman.co.uk-2026-12-12-64.227.112.18.xarf.json
+      v3/...
+
+The X-ARF writer is its own small class (`...::DMARC::XARF`) with one method
+per version, because the two schemas differ:
+
+- v3: `Version`, `ReporterInfo`, `Report{ReportClass, ReportType, SourceIp,
+  SourcePort, SmtpMailFromAddress, Samples[]}`. DigitalOcean's reply links v3.
+- v4: `xarf_version`, `report_id`, `reporter`, `sender`, `source_identifier`,
+  `category: messaging`, `type: spam`, `protocol: smtp`, `smtp_from`,
+  `evidence[]`. This is the current standard at <https://xarf.org>.
+
+Both versions embed the original DMARC report as base64 evidence, with a
+SHA-256 hash and the byte size, so the receiver can prove it is unchanged.
+
+## Linking to Mail-Send-DKIM
+
+The two distributions stay separate. There is no compile-time dependency in
+either direction. They meet at the report files:
+
+- `dmarc-weekly.sh` already reads `$HOME/Downloads` and archives to
+  `$HOME/dmarc-archive`.
+- A second cron line, or one extra call in the wrapper, runs `dmarc_abuse`
+  over the new archive files. The wrapper passes `--file-list` to record what
+  it read.
+- `dmarc_abuse` keeps a small state file (`~/.dmarc-abuse-seen`) of report
+  paths already turned into abuse reports, so a daily run does not send the
+  same report twice.
+
+If the X-ARF writer later proves useful on its own, move it into a small
+`Email::Abuse::XARF` distribution. Do that only when a second caller exists.
+
+## Tests
+
+Add to `t/` with no network calls:
+
+- `t/dmarc.t` — parse fixtures: the clean Google report for `concert-bands.co.uk`
+  (one record, DKIM pass), the Yahoo report (no `sp`, no `version` tag), and the
+  12 Dec `bandsman.co.uk` report (8 records, all forgeries). Check counts,
+  sorting, and that missing tags become empty strings.
+- Forgery rules: `ours` match, unknown-but-passing sender, my own failing
+  record.
+- Grouping: six DigitalOcean IPs collapse into one group.
+- `--file-list` refusal cases, copied from `t/dmarc-report.t`.
+- X-ARF output: check the JSON shape by hand. Validate against the published
+  schema only when a JSON schema validator is installed; skip otherwise.
+- CLI tests via `IPC::Open3` with the `File::Temp` stderr pattern already used
+  in `t/abuse_check.t`.
+
+Fixtures go in `t/conf/dmarc/`. Strip the base64 evidence from large fixtures
+where the exact bytes do not matter.
+
+## Build order
+
+1. Parser and `records()` with tests. No network.
+2. Forgery rules and `forgeries()`.
+3. WHOIS move to `...::Whois`, then `abuse_groups()`.
+4. X-ARF v3 writer, then v4.
+5. `bin/dmarc_abuse`, then the cron hook in `dmarc-weekly.sh`.
+
+Each step passes `prove -lr t/` and `perlcritic --severity 3 lib/` before the
+next one starts.
