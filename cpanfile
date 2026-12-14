@@ -2,10 +2,15 @@
 
 requires 'perl', '5.010';
 
+requires 'Digest::SHA';
+requires 'File::Path';
+requires 'File::Spec';
 requires 'IO::Socket::INET';
+requires 'JSON::PP';
 requires 'MIME::Base64';
 requires 'MIME::QuotedPrint';
 requires 'Object::Configure';
+requires 'POSIX';
 requires 'Params::Get';
 requires 'Params::Validate::Strict', '0.34';
 requires 'Readonly';

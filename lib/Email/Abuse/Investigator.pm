@@ -320,6 +320,8 @@ Readonly::Array my @REDIRECT_HOST_SUFFIXES => qw(
 # Curated table of provider abuse contacts.  Entries with only a 'form'
 # key (no 'email') require web-form submission; abuse_contacts() suppresses
 # email addresses for those providers and form_contacts() surfaces them.
+# An optional 'name' key holds the owner's company name, for owners whose
+# WHOIS answer gives a network name instead, such as DIGITALOCEAN-157-230-0-0.
 my %PROVIDER_ABUSE = (
 	# Google / Gmail
 	'google.com'        => { email => 'abuse@google.com',      note => 'Also report Gmail accounts via https://support.google.com/mail/contact/abuse' },
@@ -386,6 +388,7 @@ my %PROVIDER_ABUSE = (
 	# even when the message carries X-ARF attachments.  Confirmed Dec 2026 with
 	# both X-ARF v3 and v4 files.  The web form reaches a person, so prefer it.
 	'digitalocean.com'  => {
+		name        => 'DigitalOcean',
 		email       => 'abuse@digitalocean.com',
 		form        => 'https://www.digitalocean.com/company/contact/abuse',
 		form_paste  => 'Select the abuse type (Spam or Other Abuse). Give one source '
@@ -2215,6 +2218,58 @@ sub _compute_abuse_contacts :Private {
 }
 
 # -----------------------------------------------------------------------
+# Public: provider table lookup
+# -----------------------------------------------------------------------
+
+=head2 provider_abuse_for_host()
+
+Looks one hostname up in the provider table.  Use this when you have a
+hostname but no parsed message: for example, the owner name that WHOIS gave
+for an address that forged a domain, or a domain from a DMARC report.
+
+=head3 Usage
+
+    my $entry = $analyser->provider_abuse_for_host('digitalocean.com');
+    printf "use the form at %s\n", $entry->{form} if $entry && $entry->{form};
+
+=head3 Arguments
+
+=over 4
+
+=item C<$host> (string, required)
+
+A hostname or domain.  Subdomains are stripped from the left until an entry
+matches, so C<exitfed.wixsite.com> finds the C<wixsite.com> entry.  An empty
+host is refused.
+
+=back
+
+=head3 Returns
+
+A hashref for the matching table entry, with whichever of C<name>,
+C<email>, C<form>, C<note>, C<form_paste> and C<form_upload> the entry has.
+C<name> is the owner's company name, kept for owners whose WHOIS answer gives
+a network name instead.  C<undef> when no entry matches.
+
+=head3 Side Effects
+
+None.  The table is in memory.  Unlike C<abuse_contacts()> and
+C<form_contacts()>, this method does not read a message and makes no network
+call.
+
+=cut
+
+sub provider_abuse_for_host {
+	my $self = shift;
+	my $host = shift;
+
+	croak('provider_abuse_for_host() needs a hostname')
+		unless(defined($host) && length($host));
+
+	return $self->_provider_abuse_for_host($host);
+}
+
+# -----------------------------------------------------------------------
 # Public: form contacts (providers that require web-form submission)
 # -----------------------------------------------------------------------
 
@@ -3824,7 +3879,8 @@ sub _reverse_dns :Protected {
 # Purpose:
 #   Enrich an IP address with organisation name, abuse contact, and country
 #   code.  Tries RDAP first (if LWP is available), then falls back to raw
-#   WHOIS via IANA referral.  Results are cached in CHI if available.
+#   WHOIS via IANA referral for whichever of the organisation and the abuse
+#   address RDAP did not give.  Results are cached in CHI if available.
 #
 # Entry criteria:
 #   $ip -- a defined IPv4 or IPv6 address string.
@@ -3843,13 +3899,22 @@ sub _whois_ip :Protected {
 
 	my $result = $HAS_LWP ? $self->_rdap_lookup($ip) : {};
 
-	# Fall back to raw WHOIS if RDAP returned no organisation
-	unless ($result->{org}) {
+	# Fall back to raw WHOIS if RDAP returned neither an organisation nor an
+	# abuse address.  Some RDAP answers name the network but leave the abuse
+	# contact out, and the abuse contact is the point of the lookup.
+	unless ($result->{org} && $result->{abuse}) {
 		my $raw = $self->_raw_whois($ip, 'whois.iana.org');
 		if ($raw) {
 			my ($ref) = $raw =~ /whois:\s*([\w.-]+)/i;
 			my $detail = $ref ? $self->_raw_whois($ip, $ref) : $raw;
-			$result = $self->_parse_whois_text($detail) if $detail;
+			if ($detail) {
+				my $more = $self->_parse_whois_text($detail);
+				# Keep what RDAP found; fill only the gaps from WHOIS
+				foreach my $key (qw(org abuse country)) {
+					$result->{$key} = $more->{$key}
+						if (!$result->{$key} && $more->{$key});
+				}
+			}
 		}
 	}
 

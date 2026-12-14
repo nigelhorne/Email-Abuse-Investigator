@@ -2,6 +2,19 @@ Revision history for Email-Abuse-Investigator
 
 0.15
 	[Enhancements]
+	- Step 4 of docs/DMARC.md is built: xarf() writes X-ARF version 3 and
+	  version 4 reports from abuse_groups(), one file per forging address,
+	  in a v3/ or v4/ subdirectory of the output directory.  Each file
+	  embeds the DMARC report it came from as base64 evidence.  Version 4
+	  adds the SHA-256 and the byte size; version 3 has no field for them,
+	  so they go into the sample description.  A second run over the same
+	  report writes the same bytes.  New class
+	  Email::Abuse::Investigator::DMARC::XARF builds the documents;
+	  xarf() writes them.  New requirement: JSON::PP.
+	  Tests in t/xarf.t replace the one network-touching method, so they
+	  make no network call.
+
+	[Enhancements]
 	- %PROVIDER_ABUSE: digitalocean.com now records that its abuse mailbox
 	  usually refuses reports, even when they carry X-ARF v3 or v4 attachments
 	  (seen Dec 2026: only the automatic "use the web form" reply came back).
@@ -11,6 +24,28 @@ Revision history for Email-Abuse-Investigator
 
 	- docs/DMARC.md: design for ingesting DMARC aggregate reports, so the
 	  addresses that forged a domain can be turned into abuse reports.
+
+	- Step 3 of that design is built: abuse_groups() finds who owns each forger
+	  address and groups the forgeries by abuse contact, so six DigitalOcean
+	  addresses become one group rather than six reports.  A group says
+	  whether the owner wants the web form instead of e-mail.  An address in
+	  two reports is counted once.  Tests replace the one network-touching
+	  method, so they make no network call.
+
+	- abuse_groups(): a group now takes its org from the provider table when
+	  the table names the owner, so the DigitalOcean group reads DigitalOcean
+	  and not DIGITALOCEAN-157-230-0-0.  The raw WHOIS name is kept on each
+	  entry in ips.  New optional 'name' key in %PROVIDER_ABUSE holds the
+	  company name; _lookup_contact() returns it as 'owner'.
+
+	- New Email::Abuse::Investigator::Whois: looks up the owner of an address,
+	  and the provider table entry for a hostname.  It is a subclass of
+	  Email::Abuse::Investigator, so it reuses the parent's :Protected WHOIS
+	  code and adds no network code of its own.
+
+	- Email::Abuse::Investigator->provider_abuse_for_host($host) is new and
+	  public: it looks a hostname up in the provider table with no message to
+	  parse and no network call.
 
 	- Step 2 of that design is built: classification() sorts each record into
 	  ours, forgery, unknown or own_failure, and forgeries(), unknown_senders()

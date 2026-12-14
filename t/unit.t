@@ -1885,4 +1885,44 @@ subtest 'risk_assessment() — LOW level when score is 2..4' => sub {
 	restore_net();
 };
 
+# =============================================================================
+# provider_abuse_for_host() — public provider-table lookup
+# =============================================================================
+subtest 'provider_abuse_for_host() — known, subdomain, unknown and empty host' => sub {
+	my $a = Email::Abuse::Investigator->new();
+
+	# Known host: the whole table entry comes back, not just the address.
+	my $known = $a->provider_abuse_for_host('digitalocean.com');
+	ok defined $known, 'known host returns an entry';
+	is ref $known, 'HASH', 'entry is a hashref';
+	is $known->{email}, 'abuse@digitalocean.com', 'known host gives its abuse address';
+	like $known->{form}, qr{^https://}, 'known host gives its web form';
+	ok length $known->{form_paste}, 'known host gives the form paste note';
+
+	# A subdomain strips from the left to its parent entry.
+	my $sub = $a->provider_abuse_for_host('mail.digitalocean.com');
+	ok defined $sub, 'subdomain returns an entry';
+	is $sub->{email}, $known->{email}, 'subdomain gives the parent abuse address';
+	is_deeply $sub, $known, 'subdomain gives the same entry as the parent';
+
+	# An unknown host has no entry, so the method returns undef.
+	my $unknown = $a->provider_abuse_for_host('unknown.example.org');
+	is $unknown, undef, 'unknown host returns undef';
+
+	# POD: "An empty host is refused."
+	my $empty = eval { $a->provider_abuse_for_host('') };
+	is $empty, undef, 'empty host returns no entry';
+	like $@, qr/needs a hostname/, 'empty host is refused with a clear message';
+
+	my $undef_host = eval { $a->provider_abuse_for_host(undef) };
+	is $undef_host, undef, 'undef host returns no entry';
+	like $@, qr/needs a hostname/, 'undef host is refused with a clear message';
+
+	# POD: no message is read and no network call is made.
+	my $no_email = Email::Abuse::Investigator->new();
+	is $no_email->provider_abuse_for_host('digitalocean.com')->{email},
+		'abuse@digitalocean.com',
+		'lookup works on an object with no parsed message';
+};
+
 done_testing();

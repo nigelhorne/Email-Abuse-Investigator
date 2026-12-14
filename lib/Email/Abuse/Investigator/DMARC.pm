@@ -6,6 +6,9 @@ use autodie qw(:all);
 
 use Carp qw(croak);
 use File::Basename qw(basename);
+use File::Path qw(make_path);
+use File::Spec;
+use JSON::PP;
 use Params::Get;
 use Params::Validate::Strict 0.34;
 use Readonly;
@@ -13,6 +16,7 @@ use XML::PP;
 
 BEGIN { $Sub::Private::config{mode} = 'enforce' }
 use Sub::Private;
+use Sub::Protected;
 
 =head1 NAME
 
@@ -48,6 +52,13 @@ our $VERSION = '0.15';
 		printf "forgery: %s, %d message(s)\n", $bad->{source_ip}, $bad->{count};
 	}
 
+	# One group per abuse desk, not one per address
+	foreach my $group ($dmarc->abuse_groups()) {
+		printf "%s: %d message(s) from %d address(es)\n",
+			length($group->{contact}) ? $group->{contact} : '(no contact found)',
+			$group->{total}, scalar(@{ $group->{ips} });
+	}
+
 =head1 DESCRIPTION
 
 This class reads DMARC aggregate reports, the XML files that mailbox
@@ -68,8 +79,14 @@ mail that failed is a configuration problem, and mail from an address that
 nobody knows but that passed is a question to look at, not abuse; the class
 keeps all three apart.
 
-Steps 1 and 2 of F<docs/DMARC.md> are built: reading reports, and the forgery
-rules.  Abuse-contact lookup and X-ARF output come later.
+Last, it finds who owns each forging address and groups the forgeries by abuse
+contact, so a hoster with six bad addresses gets one report instead of six.
+The provider table that L<Email::Abuse::Investigator> keeps says which owners
+want a web form rather than e-mail.
+
+Steps 1, 2, 3 and 4 of F<docs/DMARC.md> are built: reading reports, the
+forgery rules, abuse-contact grouping, and X-ARF output.  The command line
+program comes later.
 
 =cut
 
@@ -92,6 +109,11 @@ Readonly::Scalar my $EMPTY => '';
 
 # The one result that means a check passed
 Readonly::Scalar my $PASS => 'pass';
+
+# Domain endings tried when an owner name has to be turned into a hostname:
+# "DigitalOcean, LLC" is asked about as digitalocean.com, digitalocean.net and
+# so on.  The provider table answers the questions it knows.
+Readonly::Array my @PROVIDER_HOST_SUFFIXES => qw(.com .net .org .co.uk);
 
 =head1 METHODS
 
@@ -486,6 +508,242 @@ sub own_failures {
 	return grep { $self->classification($_) eq 'own_failure' } $self->records();
 }
 
+=head2 abuse_groups
+
+	my @groups = $dmarc->abuse_groups();
+
+Takes every forgery, finds who owns the source address, and puts the records
+that go to the same abuse desk into one group.  Six addresses at one hoster
+become one group, not six.
+
+Each group is a hashref:
+
+	contact     the abuse e-mail address, lower case; empty when none was found
+	org         the organisation that owns the addresses
+	form        the web form to use instead of e-mail, when the owner has one
+	form_first  true when the group must go through the form
+	note        the provider table's advice for this owner
+	ips         an arrayref of { ip, count, rdns, org, country }
+	total       how many messages the group stands for
+
+C<org> is the name from the provider table when the table knows the owner, and
+the name WHOIS gave otherwise, so a group is labelled C<DigitalOcean> rather
+than C<DIGITALOCEAN-157-230-0-0>.  The C<org> of each entry in C<ips> is
+always the raw name from WHOIS, so the network name is not lost.
+
+An address that appears in more than one report appears once in C<ips>, with
+its counts added.  C<total> is the sum of those counts.
+
+A group whose C<contact> is empty means no abuse address was found.  Those
+records need a person; they are not ready to send.  When the contact is empty
+the owner name keeps the records apart, and when that is empty too the address
+does, so unrelated forgeries never share a group.
+
+Groups come back in the order their first record was read, so the output is
+the same on every run.
+
+=head3 Arguments
+
+None.  C<parse_report()> must have been called first.
+
+=head3 Returns
+
+A list of hashrefs, empty when there is no forgery.
+
+=head3 Side Effects
+
+One reverse-DNS, RDAP or WHOIS lookup per forgery address, unless the lookup
+method is replaced (see L</SUBCLASSING>).  Results may come from the parent
+class's one-hour cache.
+
+=cut
+
+sub abuse_groups {
+	my $self = $_[0];
+
+	my (%by_contact, @order);
+	foreach my $record ($self->forgeries()) {
+		my $ip = $record->{'source_ip'};
+		my $found = $self->_lookup_contact($ip) || {};
+
+		my $contact = lc($found->{'abuse'} // $EMPTY);
+
+		# A WHOIS answer can name the network, not the company, as
+		# DIGITALOCEAN-157-230-0-0 does, so the provider table's name is
+		# preferred for the group.  Each address keeps the raw name.
+		my $owner = $found->{'owner'};
+		$owner = $found->{'org'} unless(defined($owner) && length($owner));
+		$owner //= $EMPTY;
+
+		# One group per abuse desk.  When no desk was found, records are kept
+		# apart by owner, and by address when even the owner is unknown, so
+		# that unrelated forgeries are never added to one pile.
+		my $key = length($contact) ? $contact : lc($owner);
+		$key = $ip unless(length($key));
+
+		if(!exists($by_contact{$key})) {
+			$by_contact{$key} = {
+				'contact'    => $contact,
+				'org'        => $owner,
+				'form'       => $found->{'form'} // $EMPTY,
+				'form_first' => length($found->{'form'} // $EMPTY) ? 1 : 0,
+				'note'       => $found->{'note'} // $EMPTY,
+				'ips'        => [],
+				'total'      => 0,
+				'_seen'      => {},
+			};
+			push @order, $key;
+		}
+
+		my $group = $by_contact{$key};
+		my $entry = $group->{'_seen'}{$ip};
+		if(!$entry) {
+			$entry = {
+				'ip'      => $ip,
+				'count'   => 0,
+				'rdns'    => $found->{'rdns'} // $EMPTY,
+				'org'     => $found->{'org'} // $EMPTY,
+				'country' => $found->{'country'} // $EMPTY,
+			};
+			$group->{'_seen'}{$ip} = $entry;
+			push @{ $group->{'ips'} }, $entry;
+		}
+
+		my $count = $record->{'count'} // 0;
+		$entry->{'count'} += $count;
+		$group->{'total'} += $count;
+	}
+
+	my @groups;
+	foreach my $key (@order) {
+		my $group = $by_contact{$key};
+		delete($group->{'_seen'});
+		push @groups, $group;
+	}
+
+	return @groups;
+}
+
+=head2 xarf
+
+	my @files = $dmarc->xarf(
+		dir     => "$ENV{HOME}/dmarc-abuse/2026-12-12",
+		contact => 'alerts@example.org',
+	);
+
+Writes X-ARF reports, the JSON files that an abuse desk can act on.  One file
+is written for each address in each abuse group, because one abuse desk
+watches one address at a time.  The original DMARC report goes into each file
+as base64 evidence.
+
+Files go in a subdirectory of C<dir> named after the format, so a run with
+C<format =E<gt> 'v3'> writes C<DIR/v3/> and leaves C<DIR/v4/> alone.  The name
+of a file is the domain, the first day of the report period and the address:
+C<bandsman.co.uk-2026-12-12-64.227.112.18.xarf.json>.
+
+A run over the same report twice writes the same bytes, so a second run does
+not look like a second incident.  The version 4 C<report_id> is made from the
+domain, the address and the report ids for that reason.
+
+A record that was read from text, not from a file, has no file to embed.  Its
+report carries an empty evidence list, and the description says what the
+report held.  Reports for sending come from files, so this only happens in a
+test.
+
+=head3 Arguments
+
+=over 4
+
+=item C<dir> (string, required)
+
+The directory to write under.  It is made if it does not exist.
+
+=item C<contact> (string, required)
+
+The address that the reports come from.  An X-ARF report must say who reports
+the abuse, so an empty address is refused.
+
+=item C<format> (string, optional)
+
+C<v3> or C<v4>.  The default is C<v3>, the version that some abuse desks still
+link to.  Any other value is refused.
+
+=item C<groups> (arrayref of hashrefs, optional)
+
+The groups to write.  They default to C<abuse_groups()>.  Pass the groups from
+an earlier call to write the files again without a second set of lookups.
+
+=back
+
+=head3 Returns
+
+The paths of the files written, in group order, then in address order.
+
+=head3 Side Effects
+
+Makes the output directory and writes one file per forging address.  It makes
+the lookups that C<abuse_groups()> makes, unless the groups are given.
+
+=cut
+
+sub xarf {
+	my $self = shift;
+	my $args = { @_ };
+
+	my $dir = $args->{'dir'};
+	croak('xarf() needs a directory to write to') unless(defined($dir) && length($dir));
+
+	my $format = defined($args->{'format'}) ? $args->{'format'} : 'v3';
+	croak("xarf() does not know the format '$format': use v3 or v4")
+		unless($format eq 'v3' || $format eq 'v4');
+
+	my $contact = $args->{'contact'};
+	croak('xarf() needs the address to report from') unless(defined($contact) && length($contact));
+
+	require Email::Abuse::Investigator::DMARC::XARF;
+
+	my $writer = Email::Abuse::Investigator::DMARC::XARF->new(
+		'contact' => $contact,
+		'ours'    => $self->{'ours'},
+	);
+
+	my $groups = $args->{'groups'} // [ $self->abuse_groups() ];
+
+	my $where = File::Spec->catdir($dir, $format);
+	make_path($where) unless(-d $where);
+
+	my $json = JSON::PP->new->canonical->pretty->utf8;
+	my @records = $self->forgeries();
+
+	my @written;
+	foreach my $group (@{ $groups }) {
+		my @built = ($format eq 'v4')
+			? $writer->v4($group, \@records)
+			: $writer->v3($group, \@records);
+
+		foreach my $built (@built) {
+			my $path = File::Spec->catfile($where, $built->{'name'});
+			open(my $fh, '>:raw', $path);
+			print {$fh} $json->encode($built->{'document'}), "\n";
+			close($fh);
+			push @written, $path;
+		}
+	}
+
+	return @written;
+}
+
+=head1 SUBCLASSING
+
+C<_lookup_contact()> is the one method that may touch the network.  It is
+marked C<:Protected>, so a subclass may replace it: tests do that, and so can
+a caller with its own WHOIS source.  It takes an address and returns a hashref
+with the keys C<abuse>, C<org>, C<rdns>, C<country>, C<form>, C<note> and,
+when the provider table knows the owner's company name, C<owner>.  C<owner>
+is preferred for a group's C<org>; C<org> is always the raw WHOIS name.
+
+=cut
+
 # Is this address one of the addresses that send my mail?
 sub _is_ours :Private {
 	my ($self, $ip) = @_;
@@ -498,6 +756,64 @@ sub _is_ours :Private {
 	}
 
 	return 0;
+}
+
+# Who owns this address, and where does a report go?  The one place in this
+# class that may touch the network, so it is the one place tests replace.
+sub _lookup_contact :Protected {
+	my ($self, $ip) = @_;
+
+	require Email::Abuse::Investigator::Whois;
+
+	$self->{'_whois'} //= Email::Abuse::Investigator::Whois->new();
+	my $whois = $self->{'_whois'};
+
+	my $found = $whois->lookup_ip($ip);
+
+	# The provider table knows which owners refuse e-mail reports.  It is asked
+	# about the reverse-DNS name first, and about the owner name when there is
+	# no reverse-DNS name; a missing name is not a hostname to look up.
+	my $entry = length($found->{'rdns'}) ? $whois->provider_for_host($found->{'rdns'}) : undef;
+	$entry ||= $self->_provider_from_org($found->{'org'}, $whois);
+
+	return {
+		'rdns'    => $found->{'rdns'},
+		'org'     => $found->{'org'},
+		'owner'   => $entry ? ($entry->{'name'} // $EMPTY) : $EMPTY,
+		'country' => $found->{'country'},
+		'abuse'   => length($found->{'abuse'}) ? $found->{'abuse'} : ($entry && $entry->{'email'} ? $entry->{'email'} : $EMPTY),
+		'form'    => $entry ? ($entry->{'form'} // $EMPTY) : $EMPTY,
+		'note'    => $entry ? ($entry->{'note'} // $EMPTY) : $EMPTY,
+	};
+}
+
+# "DigitalOcean, LLC" is not a hostname, but its first word almost always is
+# the owner's domain, so that is how the provider table is asked.
+sub _provider_from_org :Private {
+	my ($self, $org, $whois) = @_;
+
+	return unless(defined($org) && length($org));
+
+	my $name = lc($org);
+	$name =~ s/[,\(].*//s;
+	$name =~ s/[^a-z0-9]+//g;
+
+	return unless(length($name));
+
+	# Some WHOIS answers give a network name rather than a company name, such
+	# as DIGITALOCEAN-157-230-0-0, so the part before the digits is tried too.
+	my @names = ($name);
+	(my $stem = $name) =~ s/\d+\z//;
+	push @names, $stem if(length($stem) && $stem ne $name);
+
+	foreach my $candidate (@names) {
+		foreach my $suffix (@PROVIDER_HOST_SUFFIXES) {
+			my $entry = $whois->provider_for_host($candidate . $suffix);
+			return $entry if($entry);
+		}
+	}
+
+	return;
 }
 
 # -----------------------------------------------------------------------

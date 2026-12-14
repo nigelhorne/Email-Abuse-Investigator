@@ -28,10 +28,15 @@ WriteMakefile(
 		'ExtUtils::MakeMaker' => 6.64,	# Minimum version for TEST_REQUIRES
 	}, PREREQ_PM => {
 		'autodie' => 0,
+		'Digest::SHA' => 0,
+		'File::Path' => 0,
+		'File::Spec' => 0,
 		'IO::Socket::INET' => 0,
+		'JSON::PP' => 0,
 		'MIME::QuotedPrint' => 0,
 		'MIME::Base64' => 0,
 		'Object::Configure' => 0,
+		'POSIX' => 0,
 		'Params::Get' => 0,
 		'Params::Validate::Strict' => 0.34,
 		'Readonly' => 0,

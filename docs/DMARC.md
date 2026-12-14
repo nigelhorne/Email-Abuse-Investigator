@@ -1,9 +1,16 @@
 # Design: ingest DMARC reports
 
-Status: steps 1 and 2 are built (`lib/Email/Abuse/Investigator/DMARC.pm` with
-`new()`, `parse_report()`, `records()`, `classification()`, `forgeries()`,
-`unknown_senders()` and `own_failures()`, plus tests and fixtures). Steps 3 to 5
-are not built. Written 14 Dec 2026.
+Status: steps 1, 2, 3 and 4 are built (`lib/Email/Abuse/Investigator/DMARC.pm`
+with `new()`, `parse_report()`, `records()`, `classification()`, `forgeries()`,
+`unknown_senders()`, `own_failures()`, `abuse_groups()` and `xarf()`, plus
+`lib/Email/Abuse/Investigator/Whois.pm` and
+`lib/Email/Abuse/Investigator/DMARC/XARF.pm`). Step 5 is not built.
+Written 14 Dec 2026.
+
+The WHOIS move is done as an adapter, not a move: `...::Whois` is a subclass of
+`Email::Abuse::Investigator` that calls the parent's `:Protected` seams, so the
+network code still lives in one file. A real move can follow when a third
+caller appears.
 
 Step 1 uses `XML::PP` as a hard requirement, not the optional parser described
 below. `XML::PP` is pure Perl, so it installs everywhere, and one parser means
@@ -91,7 +98,11 @@ accept both.
     my @broken  = $dmarc->own_failures();            # mine, and DMARC failed
     my @groups  = $dmarc->abuse_groups(); # grouped by abuse contact
     my $text    = $dmarc->report();       # human summary, like dmarc-report.pl
-    my @files   = $dmarc->xarf(format => 'v3');  # writes JSON files, returns paths
+    my @files   = $dmarc->xarf(           # writes JSON files, returns paths
+        dir     => '/home/njh/dmarc-abuse/2026-12-12',
+        contact => 'alerts@bandsman.co.uk',
+        format  => 'v3',
+    );
 
 Rules:
 

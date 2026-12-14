@@ -4,6 +4,8 @@ Changes
 cpanfile
 lib/Email/Abuse/Investigator.pm
 lib/Email/Abuse/Investigator/DMARC.pm
+lib/Email/Abuse/Investigator/DMARC/XARF.pm
+lib/Email/Abuse/Investigator/Whois.pm
 LICENSE
 Makefile.PL
 MANIFEST			This list of files
@@ -37,3 +39,5 @@ t/pod-coverage.t
 t/pod.t
 t/submit_script.t
 t/unit.t
+t/whois.t
+t/xarf.t

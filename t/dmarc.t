@@ -421,4 +421,236 @@ subtest 'classification() refuses what is not a record' => sub {
 		qr/needs one record/, 'a plain address, not a record';
 };
 
+# Run $code with the one network-touching method replaced by a table lookup,
+# so grouping can be tested without a network.
+sub with_lookup {
+	my ($map, $code) = @_;
+
+	local *Email::Abuse::Investigator::DMARC::_lookup_contact = sub {
+		my ($self, $ip) = @_;
+		return $map->{$ip};
+	};
+
+	return $code->();
+}
+
+my %DIGITALOCEAN = (
+	'org'     => 'DigitalOcean, LLC',
+	'rdns'    => '1453822.cloudwaysapps.com',
+	'abuse'   => 'abuse@digitalocean.com',
+	'country' => 'US',
+	'form'    => 'https://www.digitalocean.com/company/contact/abuse',
+	'note'    => 'Cloud host -- use the web form',
+);
+
+subtest 'six DigitalOcean addresses become one group' => sub {
+	my $dmarc = new_reader();
+	$dmarc->parse_report($FORGED);
+
+	my %map;
+	foreach my $ip (qw(64.227.112.18 167.99.176.209 159.223.238.217 157.230.88.49 134.209.124.108 143.198.103.106)) {
+		$map{$ip} = { %DIGITALOCEAN };
+	}
+	$map{'124.243.185.192'} = {
+		'org' => 'Huawei Cloud', 'abuse' => 'abuse@huawei.com', 'country' => 'SG', 'rdns' => '',
+	};
+	$map{'202.131.237.181'} = {
+		'org' => 'Mobinet LLC', 'abuse' => '', 'country' => 'MN', 'rdns' => '',
+	};
+
+	my @groups = with_lookup(\%map, sub { $dmarc->abuse_groups() });
+
+	is(scalar(@groups), 3, 'eight forgeries become three groups');
+
+	my $do = $groups[0];
+	is($do->{contact}, 'abuse@digitalocean.com', 'the DigitalOcean group goes to one address');
+	is(scalar(@{ $do->{ips} }), 6, 'it holds six addresses, not six groups');
+	is($do->{total}, 23, 'and 23 messages');
+	is($do->{form_first}, 1, 'the owner wants the web form');
+	like($do->{form}, qr/digitalocean\.com/, 'the form is named');
+	is($do->{org}, 'DigitalOcean, LLC', 'the owner is named');
+
+	my @ips = map { $_->{ip} } @{ $do->{ips} };
+	is_deeply(
+		\@ips,
+		[ qw(157.230.88.49 64.227.112.18 167.99.176.209 134.209.124.108 143.198.103.106 159.223.238.217) ],
+		'the addresses are in the order they were read'
+	);
+	is($do->{ips}[1]{count}, 6, 'each address keeps its own count');
+
+	is($groups[1]{contact}, 'abuse@huawei.com', 'a second owner is a second group');
+	is($groups[1]{total}, 11, 'with its own total');
+	is($groups[1]{form_first}, 0, 'and no form is needed');
+
+	is($groups[2]{contact}, '', 'the owner with no abuse address has an empty contact');
+	is($groups[2]{total}, 5, 'and its messages are still counted');
+
+	my $grand = 0;
+	$grand += $_->{total} for @groups;
+	is($grand, 39, 'every forged message is in exactly one group');
+};
+
+subtest 'a group is named by the provider table, and each address keeps the WHOIS name' => sub {
+	my $dmarc = new_reader();
+	$dmarc->parse_report(make_report(records => [
+		[ '157.230.88.49', 4, 'fail', 'fail' ],
+		[ '64.227.112.18', 2, 'fail', 'fail' ],
+	]));
+
+	# What the lookup returns for a DigitalOcean address: the network name,
+	# and the company name that the provider table knows.
+	my %map = map {
+		$_ => {
+			'org'   => 'DIGITALOCEAN-157-230-0-0',
+			'owner' => 'DigitalOcean',
+			'abuse' => 'abuse@digitalocean.com',
+		}
+	} qw(157.230.88.49 64.227.112.18);
+
+	my @groups = with_lookup(\%map, sub { $dmarc->abuse_groups() });
+
+	is(scalar(@groups), 1, 'one group, because the contact is shared');
+	is($groups[0]{org}, 'DigitalOcean', 'the group takes the provider table name');
+	is(scalar(@{ $groups[0]{ips} }), 2, 'both addresses are listed');
+	is($groups[0]{ips}[0]{org}, 'DIGITALOCEAN-157-230-0-0',
+		'the address keeps the raw WHOIS name');
+	is($groups[0]{ips}[1]{org}, 'DIGITALOCEAN-157-230-0-0',
+		'and so does the second address');
+	is($groups[0]{total}, 6, 'both are counted');
+};
+
+subtest 'an address in two reports is counted once' => sub {
+	my $dmarc = new_reader();
+	$dmarc->parse_report(make_report(records => [ [ '91.198.174.20', 2, 'fail', 'fail' ] ]));
+	$dmarc->parse_report(make_report(records => [ [ '91.198.174.20', 3, 'fail', 'fail' ] ]));
+
+	my %map = ('91.198.174.20' => { 'org' => 'Example Hosting', 'abuse' => 'abuse@example.com' });
+	my @groups = with_lookup(\%map, sub { $dmarc->abuse_groups() });
+
+	is(scalar(@groups), 1, 'one group');
+	is(scalar(@{ $groups[0]{ips} }), 1, 'one address, not two');
+	is($groups[0]{ips}[0]{count}, 5, 'the counts are added');
+	is($groups[0]{total}, 5, 'and so is the total');
+};
+
+subtest 'records with no contact are grouped together and marked empty' => sub {
+	my $dmarc = new_reader();
+	$dmarc->parse_report(make_report(records => [
+		[ '203.0.113.8',  1, 'fail', 'fail' ],
+		[ '203.0.113.9',  2, 'fail', 'fail' ],
+	]));
+
+	my %map = (
+		'203.0.113.8' => { 'org' => 'Same Host', 'abuse' => '' },
+		'203.0.113.9' => { 'org' => 'Same Host', 'abuse' => '' },
+	);
+	my @groups = with_lookup(\%map, sub { $dmarc->abuse_groups() });
+
+	is(scalar(@groups), 1, 'one group with nothing to send to');
+	is($groups[0]{contact}, '', 'the contact is empty');
+	is(scalar(@{ $groups[0]{ips} }), 2, 'both addresses are listed');
+	is($groups[0]{total}, 3, 'and both are counted');
+};
+
+subtest 'records with no contact are kept apart by owner' => sub {
+	my $dmarc = new_reader();
+	$dmarc->parse_report(make_report(records => [
+		[ '203.0.113.8', 1, 'fail', 'fail' ],
+		[ '203.0.113.9', 2, 'fail', 'fail' ],
+	]));
+
+	my %map = (
+		'203.0.113.8' => { 'org' => 'One Host' },
+		'203.0.113.9' => { 'org' => 'Another Host' },
+	);
+	my @groups = with_lookup(\%map, sub { $dmarc->abuse_groups() });
+
+	is(scalar(@groups), 2, 'two owners with no contact are two groups, not one pile');
+	is($groups[0]{org}, 'One Host', 'the first owner');
+	is($groups[1]{org}, 'Another Host', 'the second owner');
+};
+
+subtest 'only forgeries are grouped' => sub {
+	my $dmarc = new_reader();
+	$dmarc->parse_report(make_report(records => [
+		[ '67.205.23.146',  1, 'pass', 'pass' ],  # mine
+		[ '34.201.186.177', 2, 'fail', 'fail' ],  # mine, failing
+		[ '91.198.174.20',  3, 'pass', 'pass' ],  # unknown
+		[ '64.227.112.18',  4, 'fail', 'fail' ],  # forgery
+	]));
+
+	my %map = map { $_ => { 'abuse' => "abuse\@$_.example" } } qw(67.205.23.146 34.201.186.177 91.198.174.20 64.227.112.18);
+	my @groups = with_lookup(\%map, sub { $dmarc->abuse_groups() });
+
+	is(scalar(@groups), 1, 'one group');
+	is($groups[0]{contact}, 'abuse@64.227.112.18.example', 'the group is the forgery, not my own mail');
+	is($groups[0]{total}, 4, 'with only the forged messages');
+};
+
+subtest 'the lookup is asked only about forging addresses' => sub {
+	my $dmarc = new_reader();
+	$dmarc->parse_report(make_report(records => [
+		[ '67.205.23.146',  1, 'pass', 'pass' ],
+		[ '34.201.186.177', 2, 'fail', 'fail' ],
+		[ '91.198.174.20',  3, 'pass', 'pass' ],
+		[ '64.227.112.18',  4, 'fail', 'fail' ],
+	]));
+
+	my @asked;
+	my %map = ('64.227.112.18' => { 'abuse' => 'abuse@example.com' });
+	with_lookup(\%map, sub {
+		# A wrapper around the injected lookup, to see who it is asked about
+		local *Email::Abuse::Investigator::DMARC::_lookup_contact = sub {
+			my ($self, $ip) = @_;
+			push @asked, $ip;
+			return $map{$ip};
+		};
+		$dmarc->abuse_groups();
+	});
+
+	is_deeply(\@asked, [ '64.227.112.18' ], 'only the forging address was looked up');
+};
+
+subtest 'the default lookup copes with an address that has no reverse-DNS name' => sub {
+	require Email::Abuse::Investigator::Whois;
+
+	my $dmarc = new_reader();
+
+	# The two network seams of the parent class are stubbed, so this test of
+	# the default lookup makes no network call.
+	local *Email::Abuse::Investigator::_reverse_dns = sub { return };
+	local *Email::Abuse::Investigator::_whois_ip = sub {
+		return { 'org' => 'DigitalOcean, LLC', 'abuse' => '', 'country' => 'US' };
+	};
+
+	my $found = $dmarc->_lookup_contact('192.0.2.10');
+
+	is($found->{org}, 'DigitalOcean, LLC', 'the owner comes from WHOIS');
+	is($found->{owner}, 'DigitalOcean', 'and the provider table names the owner');
+	is($found->{abuse}, 'abuse@digitalocean.com',
+		'with no rDNS name, the owner name finds the table, and the table gives the address');
+	like($found->{form}, qr{digitalocean\.com/company/contact}, 'the form is carried through');
+};
+
+subtest 'the owner name finds the provider table' => sub {
+	require Email::Abuse::Investigator::Whois;
+	my $whois = Email::Abuse::Investigator::Whois->new();
+
+	my $dmarc = new_reader();
+	my $entry = $dmarc->_provider_from_org('DigitalOcean, LLC', $whois);
+
+	ok($entry, 'a known owner is found');
+	like($entry->{form}, qr/digitalocean\.com/, 'and its web form comes back');
+	like($entry->{note}, qr/web form/, 'so does the reason to use it');
+
+	my $network_name = $dmarc->_provider_from_org('DIGITALOCEAN-157-230-0-0', $whois);
+	ok($network_name, 'a WHOIS network name finds the owner too');
+	like($network_name->{form}, qr{digitalocean\.com}, 'and gives the web form');
+	is($network_name->{name}, 'DigitalOcean', 'and the company name to show instead');
+
+	is($dmarc->_provider_from_org('New Dream Network, LLC', $whois), undef,
+		'an owner that is not in the table gives nothing');
+	is($dmarc->_provider_from_org('', $whois), undef, 'an empty owner name gives nothing');
+};
+
 done_testing();
