@@ -1,10 +1,11 @@
 # Design: ingest DMARC reports
 
-Status: steps 1, 2, 3 and 4 are built (`lib/Email/Abuse/Investigator/DMARC.pm`
+Status: steps 1, 2, 3, 4 and 5 are built (`lib/Email/Abuse/Investigator/DMARC.pm`
 with `new()`, `parse_report()`, `records()`, `classification()`, `forgeries()`,
 `unknown_senders()`, `own_failures()`, `abuse_groups()` and `xarf()`, plus
-`lib/Email/Abuse/Investigator/Whois.pm` and
-`lib/Email/Abuse/Investigator/DMARC/XARF.pm`). Step 5 is not built.
+`lib/Email/Abuse/Investigator/Whois.pm`,
+`lib/Email/Abuse/Investigator/DMARC/XARF.pm` and `bin/dmarc_abuse`). The cron
+hook in `dmarc-weekly.sh` is not built.
 Written 14 Dec 2026.
 
 The WHOIS move is done as an adapter, not a move: `...::Whois` is a subclass of
@@ -155,10 +156,14 @@ Flags mirror `dmarc-report.pl` where they overlap:
 |---|---|
 | `--ours` | my sending addresses (`DMARC_EXPECTED` also works) |
 | `--dir` | directory of report files |
+| `--contact` | the address the reports come from (`DMARC_CONTACT` also works) |
 | `--file-list FILE` | write the list of files read, one per line |
 | `--out DIR` | where to write the abuse text and X-ARF files |
 | `--xarf v3\|v4\|none` | X-ARF version, default `v3` |
 | `--dry-run` | print, write nothing |
+
+`--contact` and `--out` are needed when X-ARF files are written. Only `*.xml`
+is read: gzipped and zipped reports are not read yet.
 
 Exit status: 0 clean, 1 forgery found, 2 usage error. Same as
 `dmarc-report.pl`, so the cron wrapper can treat both the same way.
@@ -170,7 +175,7 @@ guard from `dmarc-report.pl`: refuse a path that ends in `.xml`, `.xml.gz` or
 ## Output files
 
     OUT/
-      report.txt                      email body, ready to paste
+      report.txt                      the summary the run printed
       v3/bandsman.co.uk-2026-12-12-64.227.112.18.xarf.json
       v3/...
 
@@ -185,6 +190,9 @@ per version, because the two schemas differ:
 
 Both versions embed the original DMARC report as base64 evidence, with a
 SHA-256 hash and the byte size, so the receiver can prove it is unchanged.
+
+`t/xarf-schema.t` checks the output against the published schemas: `v3/spam.schema.json`
+(draft-07) and `v4/types/messaging-spam.json` (draft 2020-12).
 
 ## Linking to Mail-Send-DKIM
 
@@ -215,8 +223,14 @@ Add to `t/` with no network calls:
   record.
 - Grouping: six DigitalOcean IPs collapse into one group.
 - `--file-list` refusal cases, copied from `t/dmarc-report.t`.
-- X-ARF output: check the JSON shape by hand. Validate against the published
-  schema only when a JSON schema validator is installed; skip otherwise.
+- CLI: `t/dmarc_abuse.t` runs the programme as a program and replaces the WHOIS
+  lookup, so the tests make no network call.  It covers the three exit statuses,
+  `--xarf v3` and `v4`, `--xarf none`, `--dry-run`, the file list guard and the
+  arguments that are refused.
+- X-ARF output: check the JSON shape by hand in `t/xarf.t`. Then check it
+  against the published schema in `t/xarf-schema.t`, which skips when no JSON
+  schema validator is installed. The schemas are copies in `t/conf/xarf/`, so
+  the test makes no network call; the validator it uses is `ajv-cli`.
 - CLI tests via `IPC::Open3` with the `File::Temp` stderr pattern already used
   in `t/abuse_check.t`.
 
@@ -229,7 +243,7 @@ where the exact bytes do not matter.
 2. Forgery rules and `forgeries()`.
 3. WHOIS move to `...::Whois`, then `abuse_groups()`.
 4. X-ARF v3 writer, then v4.
-5. `bin/dmarc_abuse`, then the cron hook in `dmarc-weekly.sh`.
+5. `bin/dmarc_abuse` (built), then the cron hook in `dmarc-weekly.sh`.
 
 Each step passes `prove -lr t/` and `perlcritic --severity 3 lib/` before the
 next one starts.

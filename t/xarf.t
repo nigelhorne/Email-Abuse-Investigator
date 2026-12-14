@@ -133,6 +133,10 @@ subtest 'xarf() writes one v3 file for each forging address' => sub {
 
 	like($doc->{Report}{ReporterNotes}, qr/6 message\(s\) from 64\.227\.112\.18/,
 		'the notes hold the message count and the address');
+	like($doc->{Report}{ReporterNotes}, qr/Google DMARC report \S+ covers /,
+		'the notes name the reporter as Google, not Google.com');
+	unlike($doc->{Report}{ReporterNotes}, qr/Google\.com/,
+		'and never as a domain name');
 	like($doc->{Report}{ReporterNotes}, qr/bandsman\.co\.uk sends mail only from 67\.205\.23\.146 and 34\.201\.186\.177/,
 		'the notes say which addresses are mine');
 	like($doc->{Report}{ReporterNotes}, qr/does not record the envelope sender/,
@@ -146,6 +150,8 @@ subtest 'xarf() writes one v3 file for each forging address' => sub {
 		'the evidence is the report file, byte for byte');
 	like($sample->{Description}, qr/SHA-256 [0-9a-f]{64}, \d+ bytes\.$/,
 		'version 3 has no hash field, so the hash and size are in the description');
+	like($sample->{Description}, qr/\AGoogle DMARC aggregate report for bandsman\.co\.uk, /,
+		'the sample names the reporter as Google, not Google.com');
 };
 
 subtest 'xarf() writes v4 files with a hash next to the evidence' => sub {
@@ -179,6 +185,8 @@ subtest 'xarf() writes v4 files with a hash next to the evidence' => sub {
 	is($doc->{sender}{contact}, $CONTACT, 'and who sends the report');
 
 	like($doc->{description}, qr/6 message\(s\) from 64\.227\.112\.18/, 'the description');
+	like($doc->{description}, qr/Google DMARC report \S+ covers /,
+		'the description names the reporter as Google, not Google.com');
 
 	is(scalar(@{ $doc->{evidence} }), 1, 'one piece of evidence');
 	my $evidence = $doc->{evidence}[0];
@@ -290,6 +298,18 @@ XML
 	is($doc->{source_identifier}, '192.0.2.10', 'but it still says which address it is about');
 	like($files[0], qr{example\.org-2026-12-12-192\.0\.2\.10\.xarf\.json$},
 		'and the file is named after the report domain');
+};
+
+subtest 'the reporter name loses only the public suffix' => sub {
+	my $writer = Email::Abuse::Investigator::DMARC::XARF->new(contact => $CONTACT);
+
+	is($writer->_reporter_name('google.com'), 'Google', 'a plain domain');
+	is($writer->_reporter_name('yahoo.com'), 'Yahoo', 'and another one');
+	is($writer->_reporter_name('example.co.uk'), 'Example', 'a two-part public suffix');
+	is($writer->_reporter_name('mail.example.org'), 'Mail.example',
+		'an inner label is kept');
+	is($writer->_reporter_name('Google LLC'), 'Google LLC', 'a name with a space is left alone');
+	is($writer->_reporter_name(''), 'The reporter', 'an empty reporter has a fallback');
 };
 
 subtest 'xarf() refuses what it cannot write' => sub {

@@ -2,28 +2,25 @@ Revision history for Email-Abuse-Investigator
 
 0.15
 	[Enhancements]
-	- Step 4 of docs/DMARC.md is built: xarf() writes X-ARF version 3 and
-	  version 4 reports from abuse_groups(), one file per forging address,
-	  in a v3/ or v4/ subdirectory of the output directory.  Each file
-	  embeds the DMARC report it came from as base64 evidence.  Version 4
-	  adds the SHA-256 and the byte size; version 3 has no field for them,
-	  so they go into the sample description.  A second run over the same
-	  report writes the same bytes.  New class
-	  Email::Abuse::Investigator::DMARC::XARF builds the documents;
-	  xarf() writes them.  New requirement: JSON::PP.
-	  Tests in t/xarf.t replace the one network-touching method, so they
-	  make no network call.
-
-	[Enhancements]
-	- %PROVIDER_ABUSE: digitalocean.com now records that its abuse mailbox
-	  usually refuses reports, even when they carry X-ARF v3 or v4 attachments
-	  (seen Dec 2026: only the automatic "use the web form" reply came back).
-	  The entry keeps abuse@digitalocean.com but gains form, form_paste and
-	  form_upload keys, so form_contacts() surfaces the web form that a person
-	  reads.  No API change.
-
 	- docs/DMARC.md: design for ingesting DMARC aggregate reports, so the
 	  addresses that forged a domain can be turned into abuse reports.
+
+	- Step 1 of that design is built: Email::Abuse::Investigator::DMARC reads a
+	  DMARC aggregate report with new(), parse_report() and records().  Each
+	  record carries the report fields (reporter, period, published policy) as
+	  well as its own row, so a caller never looks in two places.  A tag the
+	  report leaves out is an empty string, never undef: Yahoo reports have no
+	  sp tag.  No network calls.  Tests and fixtures in t/dmarc.t and
+	  t/conf/dmarc/.  New requirement: XML::PP.
+
+	- Step 2 of that design is built: classification() sorts each record into
+	  ours, forgery, unknown or own_failure, and forgeries(), unknown_senders()
+	  and own_failures() return the records of each kind.  An address is mine
+	  only when it matches an entry in ours exactly; a CIDR block is not
+	  matched yet.  My own mail that failed is a configuration problem, and
+	  mail from an unknown address that passed is a question to look at, so
+	  neither is called a forgery.  A record with no source address cannot be
+	  a forgery.
 
 	- Step 3 of that design is built: abuse_groups() finds who owns each forger
 	  address and groups the forgeries by abuse contact, so six DigitalOcean
@@ -47,22 +44,38 @@ Revision history for Email-Abuse-Investigator
 	  public: it looks a hostname up in the provider table with no message to
 	  parse and no network call.
 
-	- Step 2 of that design is built: classification() sorts each record into
-	  ours, forgery, unknown or own_failure, and forgeries(), unknown_senders()
-	  and own_failures() return the records of each kind.  An address is mine
-	  only when it matches an entry in ours exactly; a CIDR block is not
-	  matched yet.  My own mail that failed is a configuration problem, and
-	  mail from an unknown address that passed is a question to look at, so
-	  neither is called a forgery.  A record with no source address cannot be
-	  a forgery.
+	- %PROVIDER_ABUSE: digitalocean.com now records that its abuse mailbox
+	  usually refuses reports, even when they carry X-ARF v3 or v4 attachments
+	  (seen Dec 2026: only the automatic "use the web form" reply came back).
+	  The entry keeps abuse@digitalocean.com but gains form, form_paste and
+	  form_upload keys, so form_contacts() surfaces the web form that a person
+	  reads.  No API change.
 
-	- Step 1 of that design is built: Email::Abuse::Investigator::DMARC reads a
-	  DMARC aggregate report with new(), parse_report() and records().  Each
-	  record carries the report fields (reporter, period, published policy) as
-	  well as its own row, so a caller never looks in two places.  A tag the
-	  report leaves out is an empty string, never undef: Yahoo reports have no
-	  sp tag.  No network calls.  Tests and fixtures in t/dmarc.t and
-	  t/conf/dmarc/.  New requirement: XML::PP.
+	- Step 4 of docs/DMARC.md is built: xarf() writes X-ARF version 3 and
+	  version 4 reports from abuse_groups(), one file per forging address,
+	  in a v3/ or v4/ subdirectory of the output directory.  Each file
+	  embeds the DMARC report it came from as base64 evidence.  Version 4
+	  adds the SHA-256 and the byte size; version 3 has no field for them,
+	  so they go into the sample description.  A second run over the same
+	  report writes the same bytes.  The text names the reporter by its short
+	  name, so a report from google.com reads as Google and not Google.com.
+	  New class
+	  Email::Abuse::Investigator::DMARC::XARF builds the documents;
+	  xarf() writes them.  New requirement: JSON::PP.
+	  Tests in t/xarf.t replace the one network-touching method, so they
+	  make no network call.  t/xarf-schema.t checks the files against the
+	  published X-ARF schemas, which are copied into t/conf/xarf/; it skips
+	  when no JSON schema validator is installed.
+
+	- Step 5 of docs/DMARC.md is built: bin/dmarc_abuse reads a directory of
+	  reports, groups the forgeries by abuse contact and writes the X-ARF
+	  files and report.txt.  It exits 0 when no forgery was found, 1 when one
+	  was, and 2 when the arguments cannot be used.  --xarf none turns the
+	  JSON files off, and --dry-run writes nothing.  --file-list is written,
+	  never read, so it refuses a report name, a directory and a file that
+	  already holds something, as dmarc-report.pl does.  Tests in
+	  t/dmarc_abuse.t run it as a program with the WHOIS lookup replaced, so
+	  they make no network call.
 
 	- %PROVIDER_ABUSE: added wix.com and wixsite.com (abuse@wix.com) and
 	  change.org (abuse@change.org).  Wix-hosted spam sites appear under

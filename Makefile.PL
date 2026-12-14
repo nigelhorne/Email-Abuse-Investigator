@@ -22,7 +22,7 @@ WriteMakefile(
 	'LIBS' => [''],	# e.g., '-lm'
 	'DEFINE' => '',	# e.g., '-DHAVE_SOMETHING'
 	'INC' => '',	# e.g., '-I/usr/include/other'
-	EXE_FILES => ['bin/abuse_check', 'bin/submit_abuse_report'],
+	EXE_FILES => ['bin/abuse_check', 'bin/dmarc_abuse', 'bin/submit_abuse_report'],
 	PL_FILES	=> {},
 	CONFIGURE_REQUIRES => {
 		'ExtUtils::MakeMaker' => 6.64,	# Minimum version for TEST_REQUIRES

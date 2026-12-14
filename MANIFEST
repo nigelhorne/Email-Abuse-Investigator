@@ -1,4 +1,5 @@
 bin/abuse_check
+bin/dmarc_abuse
 bin/submit_abuse_report
 Changes
 cpanfile
@@ -20,8 +21,14 @@ t/conf/risk_assessment.yml
 t/conf/dmarc/bandsman-forgeries.xml
 t/conf/dmarc/google-clean.xml
 t/conf/dmarc/yahoo-no-sp.xml
+t/conf/xarf/README.md
+t/conf/xarf/v3/spam.schema.json
+t/conf/xarf/v3/xarf_shared.schema.json
+t/conf/xarf/v4/types/messaging-spam.json
+t/conf/xarf/v4/xarf-core.json
 t/critic.t
 t/dmarc.t
+t/dmarc_abuse.t
 t/edge_cases.t
 t/eof.t
 t/eol.t
@@ -40,4 +47,5 @@ t/pod.t
 t/submit_script.t
 t/unit.t
 t/whois.t
+t/xarf-schema.t
 t/xarf.t

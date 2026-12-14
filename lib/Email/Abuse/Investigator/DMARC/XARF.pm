@@ -49,6 +49,9 @@ receiver can check the claim.  Version 4 carries a SHA-256 hash and the byte
 size next to the evidence.  Version 3 has no field for them, so they are
 written into the sample description.
 
+The text names the reporter by its short name: a reporter domain loses its
+public suffix, so C<google.com> reads as C<Google> and not C<Google.com>.
+
 This class reads the report files and builds JSON in memory.  It opens no file
 for writing and makes no network call.  C<Email::Abuse::Investigator::DMARC-E<gt>xarf()>
 writes the files.
@@ -280,9 +283,7 @@ sub _description {
 	push @parts, sprintf('Forged email used %s as the header From domain.',
 		length($facts->{'domain'}) ? $facts->{'domain'} : 'my domain');
 
-	my $reporter = $facts->{'reporter'};
-	$reporter = 'The reporter' unless(length($reporter));
-	$reporter = ucfirst($reporter);
+	my $reporter = $self->_reporter_name($facts->{'reporter'});
 
 	my $ids = join(', ', @{ $facts->{'reports'} });
 	if(length($ids)) {
@@ -310,6 +311,22 @@ sub _description {
 	return join(' ', @parts);
 }
 
+# The reporter as a person reads it.  A reporter that is a bare domain loses
+# its public suffix, so google.com becomes Google and not Google.com.  A name
+# with a space in it is left alone, because it is already a name.
+sub _reporter_name {
+	my ($self, $reporter) = @_;
+
+	return 'The reporter' unless(defined($reporter) && length($reporter));
+
+	if($reporter =~ m{\A[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,}\z}) {
+		$reporter =~ s{\.[A-Za-z]{2,}\z}{};
+		$reporter =~ s{\.(?:co|com|net|org|ac|gov|edu)\z}{}i;
+	}
+
+	return ucfirst($reporter);
+}
+
 # "2026-12-12 00:00 to 2026-12-12 23:59 UTC"
 sub _period {
 	my ($self, $facts) = @_;
@@ -330,7 +347,7 @@ sub _evidence {
 		my $hash = sha256_hex($bytes);
 
 		my $where = sprintf('%s DMARC aggregate report for %s, %s',
-			(length($report->{'reporter'}) ? ucfirst($report->{'reporter'}) : 'A'),
+			(length($report->{'reporter'}) ? $self->_reporter_name($report->{'reporter'}) : 'A'),
 			length($facts->{'domain'}) ? $facts->{'domain'} : 'my domain',
 			strftime('%Y-%m-%d', gmtime($facts->{'begin'})));
 		$where .= sprintf(', report id %s', $report->{'report_id'})
