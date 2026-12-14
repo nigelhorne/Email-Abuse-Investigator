@@ -2,6 +2,17 @@ Revision history for Email-Abuse-Investigator
 
 0.15
 	[Enhancements]
+	- %PROVIDER_ABUSE: digitalocean.com now records that its abuse mailbox
+	  usually refuses reports, even when they carry X-ARF v3 or v4 attachments
+	  (seen Dec 2026: only the automatic "use the web form" reply came back).
+	  The entry keeps abuse@digitalocean.com but gains form, form_paste and
+	  form_upload keys, so form_contacts() surfaces the web form that a person
+	  reads.  No API change.
+
+	- docs/DMARC.md: design for ingesting DMARC aggregate reports, so the
+	  addresses that forged a domain can be turned into abuse reports.  Not
+	  built yet.
+
 	- %PROVIDER_ABUSE: added wix.com and wixsite.com (abuse@wix.com) and
 	  change.org (abuse@change.org).  Wix-hosted spam sites appear under
 	  *.wixsite.com subdomains; without the wixsite.com entry the subdomain

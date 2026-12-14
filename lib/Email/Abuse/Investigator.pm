@@ -381,8 +381,23 @@ my %PROVIDER_ABUSE = (
 	'ovh.com'           => { email => 'abuse@ovh.com',         note => 'OVH hosting' },
 	# Hetzner
 	'hetzner.com'       => { email => 'abuse@hetzner.com',     note => 'Hetzner hosting' },
-	# Digital Ocean
-	'digitalocean.com'  => { email => 'abuse@digitalocean.com',note => 'DO abuse form: https://www.digitalocean.com/company/contact/#abuse' },
+	# Digital Ocean -- email reports are usually refused: abuse@digitalocean.com
+	# runs automated tooling and sends back a standard "use the web form" reply,
+	# even when the message carries X-ARF attachments.  Confirmed Dec 2026 with
+	# both X-ARF v3 and v4 files.  The web form reaches a person, so prefer it.
+	'digitalocean.com'  => {
+		email       => 'abuse@digitalocean.com',
+		form        => 'https://www.digitalocean.com/company/contact/abuse',
+		form_paste  => 'Select the abuse type (Spam or Other Abuse). Give one source '
+		             . 'IP per submission. Paste the source IP, the date, and the '
+		             . 'DKIM/SPF failure lines from the report below.',
+		form_upload => 'Attach the report as .txt or .pdf. An X-ARF JSON file can also '
+		             . 'be attached. The form is read by a person; the abuse mailbox is '
+		             . 'read by a robot that only accepts X-ARF and then usually refuses.',
+		note        => 'Cloud host -- email reports, including X-ARF attachments, '
+		             . 'usually get only the automatic reply; use the web form: '
+		             . 'https://www.digitalocean.com/company/contact/abuse',
+	},
 	# Linode / Akamai
 	'linode.com'        => { email => 'abuse@linode.com',      note => 'Linode/Akamai Cloud' },
 	# Constant Contact
