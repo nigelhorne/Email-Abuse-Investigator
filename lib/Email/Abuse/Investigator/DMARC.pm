@@ -115,6 +115,11 @@ Readonly::Scalar my $PASS => 'pass';
 # so on.  The provider table answers the questions it knows.
 Readonly::Array my @PROVIDER_HOST_SUFFIXES => qw(.com .net .org .co.uk);
 
+# The five registries that hand out addresses.  An abuse address at one of
+# these is a referral: it sends a person back to the registry's own search and
+# never reaches the owner of the address, so it is not a contact.
+Readonly::Array my @REGISTRY_DOMAINS => qw(afrinic.net apnic.net arin.net lacnic.net ripe.net);
+
 =head1 METHODS
 
 =head2 new
@@ -541,6 +546,10 @@ always the raw name from WHOIS, so the network name is not lost.
 An address that appears in more than one report appears once in C<ips>, with
 its counts added.  C<total> is the sum of those counts.
 
+An address at a registry, such as C<no-email@apnic.net> or C<abuse@ripe.net>,
+is a referral and never the owner's abuse desk, so it does not become a
+contact.
+
 A group whose C<contact> is empty means no abuse address was found.  Those
 records need a person; they are not ready to send.  When the contact is empty
 the owner name keeps the records apart, and when that is empty too the address
@@ -785,15 +794,43 @@ sub _lookup_contact :Protected {
 	$entry ||= $self->_provider_from_org($found->{'org'}, $whois);
 	$entry ||= $self->_provider_from_abuse($found->{'abuse'}, $whois);
 
+	# A registry's own mailbox is a referral, not an abuse desk.  APNIC answers
+	# with no-email@apnic.net and search-apnic-not-arin@apnic.net, and a RIPE
+	# answer can name abuse@ripe.net.  Such an address tells a person to search
+	# again, and never reaches the owner, so the table's address is used
+	# instead, or the group is left for a person to look at.
+	my $abuse = defined($found->{'abuse'}) ? $found->{'abuse'} : $EMPTY;
+	$abuse = $EMPTY if($self->_is_referral($abuse));
+
 	return {
 		'rdns'    => $found->{'rdns'},
 		'org'     => $found->{'org'},
 		'owner'   => $entry ? ($entry->{'name'} // $EMPTY) : $EMPTY,
 		'country' => $found->{'country'},
-		'abuse'   => length($found->{'abuse'}) ? $found->{'abuse'} : ($entry && $entry->{'email'} ? $entry->{'email'} : $EMPTY),
+		'abuse'   => length($abuse) ? $abuse : ($entry && $entry->{'email'} ? $entry->{'email'} : $EMPTY),
 		'form'    => $entry ? ($entry->{'form'} // $EMPTY) : $EMPTY,
 		'note'    => $entry ? ($entry->{'note'} // $EMPTY) : $EMPTY,
 	};
+}
+
+# An address at a registry, or the no-email@ placeholder that means "there is
+# none", is a referral and never the owner's abuse desk.
+sub _is_referral :Private {
+	my ($self, $address) = @_;
+
+	return 0 unless(defined($address) && length($address));
+
+	my ($local, $host) = $address =~ /\A([^\@]*)\@([^\@\s]+)\z/;
+	return 0 unless(defined($host));
+
+	return 1 if(lc($local) eq 'no-email');
+
+	$host = lc($host);
+	foreach my $registry (@REGISTRY_DOMAINS) {
+		return 1 if($host eq $registry || $host =~ /\.\Q$registry\E\z/);
+	}
+
+	return 0;
 }
 
 # The abuse address WHOIS gives is at the owner's own domain - abuse@mobinet.mn
@@ -819,22 +856,32 @@ sub _provider_from_org :Private {
 
 	return unless(defined($org) && length($org));
 
-	my $name = lc($org);
-	$name =~ s/[,\(].*//s;
-	$name =~ s/[^a-z0-9]+//g;
+	# Some WHOIS answers give a network name rather than a company name, and
+	# such a name can end in a two-letter region code: DIGITALOCEAN-AP is
+	# DigitalOcean's APNIC network, and HUAWEI-CLOUD-SG is Huawei's Singapore
+	# one.  The code is dropped, so the name before it is tried as well.
+	my @raw = ($org);
+	(my $base = $org) =~ s/-[A-Za-z]{2}\z//;
+	push @raw, $base if($base ne $org);
 
-	return unless(length($name));
+	foreach my $raw (@raw) {
+		my $name = lc($raw);
+		$name =~ s/[,\(].*//s;
+		$name =~ s/[^a-z0-9]+//g;
 
-	# Some WHOIS answers give a network name rather than a company name, such
-	# as DIGITALOCEAN-157-230-0-0, so the part before the digits is tried too.
-	my @names = ($name);
-	(my $stem = $name) =~ s/\d+\z//;
-	push @names, $stem if(length($stem) && $stem ne $name);
+		next unless(length($name));
 
-	foreach my $candidate (@names) {
-		foreach my $suffix (@PROVIDER_HOST_SUFFIXES) {
-			my $entry = $whois->provider_for_host($candidate . $suffix);
-			return $entry if($entry);
+		# A network name can also end in digits, as DIGITALOCEAN-157-230-0-0
+		# does, so the part before the digits is tried too.
+		my @names = ($name);
+		(my $stem = $name) =~ s/\d+\z//;
+		push @names, $stem if(length($stem) && $stem ne $name);
+
+		foreach my $candidate (@names) {
+			foreach my $suffix (@PROVIDER_HOST_SUFFIXES) {
+				my $entry = $whois->provider_for_host($candidate . $suffix);
+				return $entry if($entry);
+			}
 		}
 	}
 

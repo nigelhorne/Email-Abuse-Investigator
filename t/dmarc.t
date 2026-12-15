@@ -754,4 +754,67 @@ subtest 'an owner whose WHOIS name is a network name is still named by the table
 	is($dmarc->_provider_from_abuse('', $whois), undef, 'and an empty address gives nothing');
 };
 
+subtest 'a network name that ends in a region code finds the provider table' => sub {
+	require Email::Abuse::Investigator::Whois;
+	my $whois = Email::Abuse::Investigator::Whois->new();
+
+	# DigitalOcean's APNIC network, as live WHOIS named it on 8 December 2026.
+	my $dmarc = new_reader();
+	my $entry = $dmarc->_provider_from_org('DIGITALOCEAN-AP', $whois);
+
+	ok($entry, 'the APNIC network name finds the owner');
+	is($entry->{name}, 'DigitalOcean', 'and gives the company name');
+	like($entry->{form}, qr{digitalocean\.com/company/contact}, 'and the web form');
+};
+
+subtest 'an address at a registry is no contact' => sub {
+	my $dmarc = new_reader();
+
+	ok($dmarc->_is_referral('no-email@apnic.net'), 'APNIC placeholder address');
+	ok($dmarc->_is_referral('search-apnic-not-arin@apnic.net'), 'APNIC search referral address');
+	ok($dmarc->_is_referral('abuse@ripe.net'), 'RIPE referral address');
+	ok($dmarc->_is_referral('no-email@example.net'), 'the placeholder name at any domain');
+	ok(!$dmarc->_is_referral('abuse@digitalocean.com'), 'an owner address is not a referral');
+	ok(!$dmarc->_is_referral('abuse@ripe.net.example.org'), 'a name that ends the same way is not one');
+	ok(!$dmarc->_is_referral(''), 'and an empty address is not one');
+};
+
+subtest 'a DigitalOcean APNIC address goes to the form, not to APNIC' => sub {
+	require Email::Abuse::Investigator::Whois;
+
+	my $dmarc = new_reader();
+
+	# A DIGITALOCEAN-AP answer: the network name, and APNIC's referral mailbox.
+	local *Email::Abuse::Investigator::_reverse_dns = sub { return };
+	local *Email::Abuse::Investigator::_whois_ip = sub {
+		return { 'org' => 'DIGITALOCEAN-AP', 'abuse' => 'no-email@apnic.net', 'country' => 'SG' };
+	};
+
+	my $found = $dmarc->_lookup_contact('103.253.144.10');
+
+	is($found->{org}, 'DIGITALOCEAN-AP', 'the raw WHOIS name is kept');
+	is($found->{owner}, 'DigitalOcean', 'the provider table names the owner');
+	is($found->{abuse}, 'abuse@digitalocean.com', 'the referral address is not the contact');
+	like($found->{form}, qr{digitalocean\.com/company/contact}, 'and the web form comes back');
+};
+
+subtest 'a referral address leaves a group with no contact' => sub {
+	my $dmarc = new_reader();
+	$dmarc->parse_report(make_report(records => [ [ '203.0.113.8', 2, 'fail', 'fail' ] ]));
+
+	# WHOIS gives the registry's own mailbox for an owner the table does not
+	# know, so the group waits for a person.
+	local *Email::Abuse::Investigator::_reverse_dns = sub { return };
+	local *Email::Abuse::Investigator::_whois_ip = sub {
+		return { 'org' => 'RIPE-NCC-END', 'abuse' => 'abuse@ripe.net', 'country' => 'NL' };
+	};
+
+	my @groups = $dmarc->abuse_groups();
+
+	is(scalar(@groups), 1, 'one group');
+	is($groups[0]{contact}, '', 'the registry mailbox is no contact');
+	is($groups[0]{form_first}, 0, 'and no web form is known');
+	is($groups[0]{total}, 2, 'the messages are still counted');
+};
+
 done_testing();

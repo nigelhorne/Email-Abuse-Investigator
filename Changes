@@ -2,6 +2,39 @@ Revision history for Email-Abuse-Investigator
 
 0.15
 	[Enhancements]
+	- An abuse address at one of the five registries (apnic.net, arin.net,
+	  ripe.net, lacnic.net, afrinic.net), or the placeholder no-email@, is
+	  now treated as no contact: a report there only tells the registry to
+	  search again, and never reaches the owner.  The provider table's
+	  address is used instead, or the group is listed as one for a person.
+	  A WHOIS network name that ends in a two-letter region code, such as
+	  DIGITALOCEAN-AP, now finds its provider table entry, so DigitalOcean's
+	  form rule applies to its APNIC networks too.
+
+	- New Email::Abuse::Investigator::Sender holds the MIME envelope, the null
+	  reverse-path and the SMTP conversation that submit_abuse_report and
+	  submit_dmarc_report share, so the mail code has one copy to fix.  Each
+	  script now says only which parts go in the message.  No change to what
+	  either script sends.
+
+	- New bin/submit_dmarc_report sends the abuse reports instead of leaving
+	  them for a person to send: it reads the DMARC aggregate reports named on
+	  the command line, groups the forgeries by abuse desk, and sends one
+	  message to each desk with one X-ARF report attached for each address.
+	  --xarf v3 (the default) or v4 picks the version, -i asks before each
+	  message, --bcc keeps a copy, and --smtp names the relay.  --ours, or
+	  DMARC_EXPECTED, says which addresses send your mail, because a guess
+	  there would call your own mail a forgery.  --from is required: an X-ARF
+	  report must say who reports the abuse.  A group with no abuse address is
+	  named on stderr and not sent.  A desk that asks for its web form and
+	  refuses e-mail, as DigitalOcean does, is not sent to: the form URL and
+	  the address are printed instead, because e-mail to such a desk usually
+	  gets only the automatic reply.  New --email-form-desks sends to those
+	  desks anyway and says again that the message may be refused.  Exit
+	  status: 0 when all were sent, 1 when one failed, 2 for a usage error.
+	  Tests in t/submit_dmarc_script.t replace the WHOIS lookup and use a stub
+	  SMTP server on the loopback address, so they make no network call.
+
 	- docs/DMARC.md: design for ingesting DMARC aggregate reports, so the
 	  addresses that forged a domain can be turned into abuse reports.
 

@@ -127,13 +127,21 @@ For each forger IP:
    existing tests and stubs keep working.
 2. Map the owner name to a `%PROVIDER_ABUSE` key where possible
    (`DigitalOcean` -> `digitalocean.com`). WHOIS can name the network rather
-   than the company (`MOBINET-MN`, `HUAWEI-CLOUD-SG`), so the table is asked
+   than the company (`MOBINET-MN`, `HUAWEI-CLOUD-SG`, `DIGITALOCEAN-AP`), so a
+   trailing two-letter region code is dropped, and the table is asked
    about three things: the reverse-DNS name, the owner name, then the domain
    of the abuse address WHOIS gave (`abuse@mobinet.mn`). An entry's `name`
    key then labels the group, and the raw WHOIS name stays on each address.
 3. If the table entry has a `form`, the group is form-first. DigitalOcean is
    form-first: email reports there, X-ARF included, usually get only the
    automatic "use the web form" reply.
+
+An abuse address at a registry (`no-email@apnic.net`,
+`search-apnic-not-arin@apnic.net`, `abuse@ripe.net`), or the placeholder
+`no-email@` at any domain, is a referral and not a desk: it sends a person back
+to the registry's own search and never reaches the owner. Such an address is
+no contact, so the table's address and form are used instead, and a group with
+nothing else waits for a person.
 
 ## Grouping
 
@@ -177,6 +185,30 @@ Exit status: 0 clean, 1 forgery found, 2 usage error. Same as
 `--file-list` is an **output** list. It must never overwrite a report. Copy the
 guard from `dmarc-report.pl`: refuse a path that ends in `.xml`, `.xml.gz` or
 `.zip`, is a directory, or already holds bytes.
+
+## Sending the reports
+
+`bin/submit_dmarc_report` (built) sends what `dmarc_abuse` writes, so a week of
+forgeries does not wait for a person with a mail client:
+
+    submit_dmarc_report -i --bcc --from abuse@example.org \
+                        --smtp mail.example.org:2525 --xarf=v4 \
+                        ~/Downloads/*.xml
+
+Its flags are the same where they overlap: `--ours`, `--from`, `--smtp`,
+`--xarf v3|v4`, `--dry-run`, plus `-i`, `--bcc` and `--bcc-to` from
+`submit_abuse_report`. One message goes to each abuse desk, with one X-ARF
+file attached for each address, which is the grouping already described above.
+Exit status 0 means every message was sent, 1 means one failed, 2 is a usage
+error.
+
+A group that is **form-first** is not e-mailed by default. DigitalOcean is one:
+its mailbox answers e-mail, X-ARF included, with the standard "use the web
+form" reply, so a person must put the report in the form. The run prints the
+form URL and the address it left alone, and the exit status stays 0, because a
+skipped desk is not a failed send. `--email-form-desks` sends to those desks
+anyway and repeats the warning with the form URL beside it, for the case where
+a reply from the desk is still worth having.
 
 ## Output files
 
@@ -241,6 +273,9 @@ Add to `t/` with no network calls:
   lookup, so the tests make no network call.  It covers the three exit statuses,
   `--xarf v3` and `v4`, `--xarf none`, `--dry-run`, the file list guard and the
   arguments that are refused.
+- Sending: `t/submit_dmarc_script.t` replaces the same lookup and runs a stub
+  SMTP server on the loopback address, so it checks the envelope recipients,
+  the `--bcc` copy and the attached X-ARF files without a network call.
 - X-ARF output: check the JSON shape by hand in `t/xarf.t`. Then check it
   against the published schema in `t/xarf-schema.t`, which skips when no JSON
   schema validator is installed. The schemas are copies in `t/conf/xarf/`, so
@@ -260,6 +295,8 @@ where the exact bytes do not matter.
 5. `bin/dmarc_abuse` (built), then the cron hook in `dmarc-weekly.sh` (built;
    its tests are in `Mail-Send-DKIM`'s `t/dmarc-weekly.t`, with a stand-in for
    `dmarc_abuse`).
+6. `bin/submit_dmarc_report` (built), which sends the reports that
+   `dmarc_abuse` writes.
 
 Each step passes `prove -lr t/` and `perlcritic --severity 3 lib/` before the
 next one starts.

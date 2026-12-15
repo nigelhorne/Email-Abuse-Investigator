@@ -44,12 +44,12 @@ use open qw(:std :encoding(UTF-8));
 
 use Getopt::Long qw(GetOptions);
 use Pod::Usage   qw(pod2usage);
-use Net::SMTP;
 use MIME::Base64 qw(encode_base64);
 use POSIX        qw(strftime);
 use File::Basename qw(basename);
 use lib '.';     # find Email/Abuse/Investigator.pm in development tree
 use Email::Abuse::Investigator;
+use Email::Abuse::Investigator::Sender;
 
 # -----------------------------------------------------------------------
 # Command-line options
@@ -390,79 +390,34 @@ sub _read_tty {
 # -----------------------------------------------------------------------
 # _send_report( %args ) -> bool
 #
-# Send a single ARF-compliant abuse report via SMTP.
+# Send a single ARF-compliant abuse report.  The MIME envelope, the null
+# reverse-path and the SMTP conversation come from
+# Email::Abuse::Investigator::Sender, which submit_dmarc_report also uses, so
+# the mail code has one copy.
+#
 # Returns 1 on success, 0 on failure.
 # Errors are printed to STDERR; the caller continues to the next recipient.
-#
-# Envelope sender is the null reverse-path (<>) per RFC 6650 s.3, which
-# requires this to prevent mail loops and DSN storms.  The From: header
-# still carries the reporter's address for human reply purposes.
 # -----------------------------------------------------------------------
 sub _send_report {
     my (%a) = @_;
 
-    my $date = strftime('%a, %d %b %Y %H:%M:%S +0000', gmtime);
-    my $msg_id = sprintf '<%s.%d@%s>',
-        strftime('%Y%m%d%H%M%S', gmtime),
-        $$,
-        do { (my $h = $a{from}) =~ s/.*\@//; $h };
-
-    my $mail = _build_mime_message(
-        date     => $date,
-        from     => $a{from},
-        to       => $a{to},
-        bcc      => $a{bcc},
-        subject  => $a{subject},
-        msg_id   => $msg_id,
-        body     => $a{body},
-        original => $a{original},
-        inv      => $a{inv},
+    my $sender = Email::Abuse::Investigator::Sender->new(
+        from    => $a{from},
+        bcc     => $a{bcc},
+        timeout => $a{timeout},
     );
+
+    my $mail = _build_mime_message($sender, %a);
 
     # Developer aid: set SUBMIT_ABUSE_DUMP_MIME=path to write the raw MIME
     # message to a file for inspection (e.g. SUBMIT_ABUSE_DUMP_MIME=/tmp/out.eml).
-    if (my $dump = $ENV{SUBMIT_ABUSE_DUMP_MIME}) {
-        if (open my $fh, '>', $dump) {
-            print $fh $mail;
-            close $fh;
-            warn "MIME message written to $dump\n";
-        }
-    }
-
-    my $smtp = eval {
-        Net::SMTP->new(
-            $a{smtp_host},
-            Port    => $a{smtp_port},
-            Timeout => $a{timeout},
-        );
-    };
-
-    unless ($smtp) {
-        warn "SMTP connect to $a{smtp_host}:$a{smtp_port} failed: $@\n";
-        return 0;
-    }
-
-    my $ok = eval {
-        # Null reverse-path per RFC 6650 s.3 -- prevents DSN/mail loops
-        $smtp->mail( '' )         or die "MAIL FROM failed\n";
-        $smtp->to(   $a{to} )     or die "RCPT TO failed\n";
-        $smtp->to(   $a{bcc} )    or die "RCPT TO (bcc) failed\n"
-            if $a{bcc};
-        $smtp->data()             or die "DATA failed\n";
-        $smtp->datasend($mail)    or die "datasend failed\n";
-        $smtp->dataend()          or die "dataend failed\n";
-        $smtp->quit();
-        1;
-    };
-
-    unless ($ok) {
-        my $err = $@ || 'unknown SMTP error';
-        $err =~ s/\s+$//;
-        warn "SMTP error sending to $a{to}: $err\n";
-        return 0;
-    }
-
-    return 1;
+    return $sender->send(
+        smtp_host => $a{smtp_host},
+        smtp_port => $a{smtp_port},
+        to        => $a{to},
+        message   => $mail,
+        dump_env  => 'SUBMIT_ABUSE_DUMP_MIME',
+    );
 }
 
 # -----------------------------------------------------------------------
@@ -540,10 +495,11 @@ sub _build_feedback_report {
 }
 
 # -----------------------------------------------------------------------
-# _build_mime_message( %args ) -> string
+# _build_mime_message( $sender, %args ) -> string
 #
 # Constructs a fully RFC 5965 compliant multipart/report MIME message
-# suitable for transmission via Net::SMTP->datasend().
+# suitable for transmission via Net::SMTP->datasend().  The envelope and the
+# boundaries come from $sender; this sub only says which parts go inside.
 #
 # Three-part structure per RFC 5965 s.2:
 #   Part 1  text/plain; charset=UTF-8  -- human-readable abuse report
@@ -554,11 +510,7 @@ sub _build_feedback_report {
 # Part 2 uses 7bit encoding (required by RFC 5965 s.3).
 # -----------------------------------------------------------------------
 sub _build_mime_message {
-    my (%a) = @_;
-
-    # Boundary unique per message; must not appear in any part body
-    my $boundary = sprintf 'arf_report_%s_%d',
-        strftime('%Y%m%d%H%M%S', gmtime), $$;
+    my ($sender, %a) = @_;
 
     # Normalise line endings to CRLF throughout, then encode to raw UTF-8
     # bytes.  Net::SMTP->datasend() calls syswrite() on a raw socket and
@@ -572,62 +524,53 @@ sub _build_mime_message {
     }
     my $feedback_report = _build_feedback_report($a{inv});
 
-    # ---- Outer envelope headers ----
-    my @msg;
-    push @msg, "Date: $a{date}";
-    push @msg, "From: $a{from}";
-    push @msg, "To: $a{to}";
-    push @msg, "Subject: $a{subject}";
-    push @msg, "Message-ID: $a{msg_id}";
-    push @msg, "MIME-Version: 1.0";
-    # multipart/report with report-type=feedback-report per RFC 5965 s.2
-    push @msg, "Content-Type: multipart/report;";
-    push @msg, "    report-type=feedback-report;";
-    push @msg, "    boundary=\"$boundary\"";
-    push @msg, "X-Mailer: Email::Abuse::Investigator submit_abuse_report";
-    push @msg, "X-Report-Monitor: $a{bcc}" if $a{bcc};
-    push @msg, "";
-
-    # Preamble for non-MIME clients
-    push @msg, "This is an ARF (Abuse Reporting Format) feedback report.";
-    push @msg, "See https://datatracker.ietf.org/doc/html/rfc5965";
-    push @msg, "";
-
-    # ---- Part 1: human-readable summary (RFC 5965 s.2 "first part") ----
-    push @msg, "--$boundary";
-    push @msg, "Content-Type: text/plain; charset=UTF-8";
-    push @msg, "Content-Transfer-Encoding: 8bit";
-    push @msg, "Content-Disposition: inline";
-    push @msg, "";
-    push @msg, $body_crlf;
-
-    # ---- Part 2: ARF machine-readable metadata (RFC 5965 s.3) ----
-    push @msg, "--$boundary";
-    push @msg, "Content-Type: message/feedback-report";
-    push @msg, "Content-Transfer-Encoding: 7bit";   # required by RFC 5965
-    push @msg, "";
-    push @msg, $feedback_report;
-
-    # ---- Part 3: original spam message (RFC 5965 s.2 "third part") ----
-    # Use base64 encoding so Outlook and other clients reliably show
-    # it as a downloadable .eml attachment rather than rendering it
-    # inline or discarding it.
-    my $original_b64 = MIME::Base64::encode_base64($original_crlf, "\r\n");
-    push @msg, "--$boundary";
-    push @msg, "Content-Type: application/octet-stream; name=\"original_message.eml.txt\"";
-    push @msg, "Content-Transfer-Encoding: base64";
-    push @msg, "Content-Disposition: attachment;";
-    push @msg, "    filename=\"original_message.eml.txt\"";
-    push @msg, "Content-Description: Original spam/phishing message";
-    push @msg, "";
-    push @msg, $original_b64;
-
-    # Closing boundary
-    push @msg, "--${boundary}--";
-    push @msg, "";
+    my $result = $sender->build(
+        to           => $a{to},
+        subject      => $a{subject},
+        # multipart/report with report-type=feedback-report per RFC 5965 s.2
+        content_type => [ 'multipart/report', 'report-type=feedback-report' ],
+        boundary_name => 'arf_report',
+        x_mailer     => 'Email::Abuse::Investigator submit_abuse_report',
+        # Preamble for non-MIME clients
+        preamble     => [
+            'This is an ARF (Abuse Reporting Format) feedback report.',
+            'See https://datatracker.ietf.org/doc/html/rfc5965',
+        ],
+        parts => [
+            # Part 1: human-readable summary (RFC 5965 s.2 "first part")
+            {
+                headers => [
+                    'Content-Type: text/plain; charset=UTF-8',
+                    'Content-Transfer-Encoding: 8bit',
+                    'Content-Disposition: inline',
+                ],
+                body => $body_crlf,
+            },
+            # Part 2: ARF machine-readable metadata (RFC 5965 s.3)
+            {
+                headers => [
+                    'Content-Type: message/feedback-report',
+                    'Content-Transfer-Encoding: 7bit',   # required by RFC 5965
+                ],
+                body => $feedback_report,
+            },
+            # Part 3: original spam message (RFC 5965 s.2 "third part").
+            # Base64 encoding makes Outlook and other clients show it as a
+            # downloadable attachment rather than render or discard it.
+            {
+                headers => [
+                    'Content-Type: application/octet-stream; name="original_message.eml.txt"',
+                    'Content-Transfer-Encoding: base64',
+                    'Content-Disposition: attachment;',
+                    '    filename="original_message.eml.txt"',
+                    'Content-Description: Original spam/phishing message',
+                ],
+                body => MIME::Base64::encode_base64($original_crlf, "\r\n"),
+            },
+        ],
+    );
 
     require Encode;
-    my $result = join("\r\n", @msg);
     return Encode::encode('UTF-8', $result);
 }
 
@@ -834,6 +777,9 @@ failures; exit status 0 is returned if all attempted sends succeeded.
 =head1 SEE ALSO
 
 L<Email::Abuse::Investigator>
+
+L<Email::Abuse::Investigator::Sender>, which builds the message and sends it
+through the relay for both this script and C<submit_dmarc_report>
 
 RFC 5965 -- An Extensible Format for Email Feedback Reports (ARF):
 L<https://datatracker.ietf.org/doc/html/rfc5965>
