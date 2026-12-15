@@ -1,0 +1,11 @@
+# Paths that .github/workflows/codeql4perl.yml leaves out of the scan.
+#
+# One regular expression per line, matched against the absolute path of each
+# file; text after # is a comment, as is a blank line.  Every expression
+# becomes one --exclude argument.
+#
+# Test code is not shipped: its helpers run tools found on the test runner's
+# PATH, so scanning it reports the test environment rather than the program.
+# The remaining findings in bin/ and lib/ are accepted in
+# .github/codeql4perl-baseline.sarif.
+/t/
