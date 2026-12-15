@@ -1056,7 +1056,7 @@ Approximate LCSAJ segments: 69<br>
 </span><span class="">  764: sub _is_ours :Private {
 </span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">765 → 770 → 774</span></span>  765: 	my ($self, $ip) = @_;
 </span><span class="">  766: 
-</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths.">  767: 	return 0 unless(defined($ip) &amp;&amp; length($ip));
+</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values.">  767: 	return 0 unless(defined($ip) &amp;&amp; length($ip));
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -1134,7 +1134,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  821: 	return 0 unless(defined($address) &amp;&amp; length($address));
 </span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  822: 
 </span><span class="">  823: 	my ($local, $host) = $address =~ /\A([^\@]*)\@([^\@\s]+)\z/;
-</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values.">  824: 	return 0 unless(defined($host));
+</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths.">  824: 	return 0 unless(defined($host));
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -1186,7 +1186,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  852: # &quot;DigitalOcean, LLC&quot; is not a hostname, but its first word almost always is
 </span><span class="">  853: # the owner&#39;s domain, so that is how the provider table is asked.
 </span><span class="">  854: sub _provider_from_org :Private {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">855 → 867 → 888</span></span>  855: 	my ($self, $org, $whois) = @_;
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">855 → 867 → 894</span></span>  855: 	my ($self, $org, $whois) = @_;
 </span><span class="">  856: 
 </span><span class="">  857: 	return unless(defined($org) &amp;&amp; length($org));
 </span><span class="">  858: 
@@ -1199,190 +1199,190 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  865: 	push @raw, $base if($base ne $org);
 </span><span class="">  866: 
 </span><span class="">  867: 	foreach my $raw (@raw) {
-</span><span class="">  868: 		my $name = lc($raw);
-</span><span class="">  869: 		$name =~ s/[,\(].*//s;
-</span><span class="">  870: 		$name =~ s/[^a-z0-9]+//g;
-</span><span class="">  871: 
-</span><span class="">  872: 		next unless(length($name));
+</span><span class="">  868: 		# Some networks are named after something other than the owner&#39;s
+</span><span class="">  869: 		# domain, such as SD-VIN for OVH US or CLOUDWEBMANAGE-EU-FR for
+</span><span class="">  870: 		# Cloud Web Manage.  The table&#39;s netnames list names those networks.
+</span><span class="">  871: 		my $by_network = $whois-&gt;provider_abuse_for_network($raw);
+</span><span class="">  872: 		return $by_network if($by_network);
 </span><span class="">  873: 
-</span><span class="">  874: 		# A network name can also end in digits, as DIGITALOCEAN-157-230-0-0
-</span><span class="">  875: 		# does, so the part before the digits is tried too.
-</span><span class="">  876: 		my @names = ($name);
-</span><span class="">  877: 		(my $stem = $name) =~ s/\d+\z//;
-</span><span class="">  878: 		push @names, $stem if(length($stem) &amp;&amp; $stem ne $name);
+</span><span class="">  874: 		my $name = lc($raw);
+</span><span class="">  875: 		$name =~ s/[,\(].*//s;
+</span><span class="">  876: 		$name =~ s/[^a-z0-9]+//g;
+</span><span class="">  877: 
+</span><span class="">  878: 		next unless(length($name));
 </span><span class="">  879: 
-</span><span class="">  880: 		foreach my $candidate (@names) {
-</span><span class="">  881: 			foreach my $suffix (@PROVIDER_HOST_SUFFIXES) {
-</span><span class="">  882: 				my $entry = $whois-&gt;provider_for_host($candidate . $suffix);
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  883: 				return $entry if($entry);
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  884: 			}
-</span><span class="">  885: 		}
-</span><span class="">  886: 	}
-</span><span class="">  887: 
-</span><span class="">  888: 	return;
-</span><span class="">  889: }
-</span><span class="">  890: 
-</span><span class="">  891: # -----------------------------------------------------------------------
-</span><span class="">  892: # Reading and parsing
-</span><span class="">  893: # -----------------------------------------------------------------------
-</span><span class="">  894: 
-</span><span class="">  895: # Read one report file.  autodie turns a failed open into an exception, so the
-</span><span class="">  896: # size test comes first: it gives a message a person can act on.  A reporter may
-</span><span class="">  897: # compress a report, so .gz and .zip are unpacked here: everything above this
-</span><span class="">  898: # point then sees XML text and nothing needs to know how the report arrived.
-</span><span class="">  899: sub _read_file :Private {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">900 → 910 → 921</span></span>  900: 	my ($self, $path) = @_;
-</span><span class="">  901: 
-</span><span class="">  902: 	croak(&quot;Cannot read $path: it is not a plain file&quot;) unless(-f $path);
-</span><span class="">  903: 	croak(&quot;Cannot read $path: it is not readable&quot;) unless(-r $path);
-</span><span class="">  904: 
-</span><span class="">  905: 	my $size = -s $path;
-</span><span class="">  906: 	croak(&quot;Cannot read $path: too large to be a report ($size bytes)&quot;)
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  907: 		if(defined($size) &amp;&amp; $size &gt; $MAX_FILE_BYTES);
-</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class="">  908: 
-</span><span class="">  909: 	my $xml;
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  910: 	if($path =~ /\.gz\z/i) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  911: 		$xml = $self-&gt;_read_gzip($path);
-</span><span class="">  912: 	} elsif($path =~ /\.zip\z/i) {
-</span><span class="">  913: 		$xml = $self-&gt;_read_zip($path);
-</span><span class="">  914: 	} else {
-</span><span class="">  915: 		open(my $fh, &#39;&lt;&#39;, $path);
-</span><span class="">  916: 		local $/;
-</span><span class="">  917: 		$xml = &lt;$fh&gt;;
-</span><span class="">  918: 		close($fh);
-</span><span class="">  919: 	}
-</span><span class="">  920: 
-</span><span class="">  921: 	croak(&quot;Cannot read $path: the file is empty&quot;) unless(defined($xml) &amp;&amp; $xml =~ /\S/);
-</span><span class="">  922: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  923: 	return $xml;
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  924: }
-</span><span class="">  925: 
-</span><span class="">  926: # A .gz report is one gzip stream, so it is unpacked in one go.
-</span><span class="">  927: sub _read_gzip :Private {
-</span><span class="">  928: 	my ($self, $path) = @_;
-</span><span class="">  929: 
-</span><span class="">  930: 	eval { require IO::Uncompress::Gunzip; 1 }
-</span><span class="">  931: 		or croak(&quot;Cannot read $path: it is gzipped, and IO::Uncompress::Gunzip is not installed&quot;);
-</span><span class="">  932: 
-</span><span class="">  933: 	my $stream = IO::Uncompress::Gunzip-&gt;new($path)
-</span><span class="">  934: 		or croak(&quot;Cannot read $path: it is not gzip data ($IO::Uncompress::Gunzip::GunzipError)&quot;);
+</span><span class="">  880: 		# A network name can also end in digits, as DIGITALOCEAN-157-230-0-0
+</span><span class="">  881: 		# does, so the part before the digits is tried too.
+</span><span class="">  882: 		my @names = ($name);
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  883: 		(my $stem = $name) =~ s/\d+\z//;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  884: 		push @names, $stem if(length($stem) &amp;&amp; $stem ne $name);
+</span><span class="">  885: 
+</span><span class="">  886: 		foreach my $candidate (@names) {
+</span><span class="">  887: 			foreach my $suffix (@PROVIDER_HOST_SUFFIXES) {
+</span><span class="">  888: 				my $entry = $whois-&gt;provider_for_host($candidate . $suffix);
+</span><span class="">  889: 				return $entry if($entry);
+</span><span class="">  890: 			}
+</span><span class="">  891: 		}
+</span><span class="">  892: 	}
+</span><span class="">  893: 
+</span><span class="">  894: 	return;
+</span><span class="">  895: }
+</span><span class="">  896: 
+</span><span class="">  897: # -----------------------------------------------------------------------
+</span><span class="">  898: # Reading and parsing
+</span><span class="">  899: # -----------------------------------------------------------------------
+</span><span class="">  900: 
+</span><span class="">  901: # Read one report file.  autodie turns a failed open into an exception, so the
+</span><span class="">  902: # size test comes first: it gives a message a person can act on.  A reporter may
+</span><span class="">  903: # compress a report, so .gz and .zip are unpacked here: everything above this
+</span><span class="">  904: # point then sees XML text and nothing needs to know how the report arrived.
+</span><span class="">  905: sub _read_file :Private {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">906 → 916 → 927</span></span>  906: 	my ($self, $path) = @_;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  907: 
+</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class="">  908: 	croak(&quot;Cannot read $path: it is not a plain file&quot;) unless(-f $path);
+</span><span class="">  909: 	croak(&quot;Cannot read $path: it is not readable&quot;) unless(-r $path);
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  910: 
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  911: 	my $size = -s $path;
+</span><span class="">  912: 	croak(&quot;Cannot read $path: too large to be a report ($size bytes)&quot;)
+</span><span class="">  913: 		if(defined($size) &amp;&amp; $size &gt; $MAX_FILE_BYTES);
+</span><span class="">  914: 
+</span><span class="">  915: 	my $xml;
+</span><span class="">  916: 	if($path =~ /\.gz\z/i) {
+</span><span class="">  917: 		$xml = $self-&gt;_read_gzip($path);
+</span><span class="">  918: 	} elsif($path =~ /\.zip\z/i) {
+</span><span class="">  919: 		$xml = $self-&gt;_read_zip($path);
+</span><span class="">  920: 	} else {
+</span><span class="">  921: 		open(my $fh, &#39;&lt;&#39;, $path);
+</span><span class="">  922: 		local $/;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  923: 		$xml = &lt;$fh&gt;;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  924: 		close($fh);
+</span><span class="">  925: 	}
+</span><span class="">  926: 
+</span><span class="">  927: 	croak(&quot;Cannot read $path: the file is empty&quot;) unless(defined($xml) &amp;&amp; $xml =~ /\S/);
+</span><span class="">  928: 
+</span><span class="">  929: 	return $xml;
+</span><span class="">  930: }
+</span><span class="">  931: 
+</span><span class="">  932: # A .gz report is one gzip stream, so it is unpacked in one go.
+</span><span class="">  933: sub _read_gzip :Private {
+</span><span class="">  934: 	my ($self, $path) = @_;
 </span><span class="">  935: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  936: 	return $self-&gt;_read_stream($stream, $path);
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  937: }
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  936: 	eval { require IO::Uncompress::Gunzip; 1 }
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  937: 		or croak(&quot;Cannot read $path: it is gzipped, and IO::Uncompress::Gunzip is not installed&quot;);
 </span><span class="">  938: 
-</span><span class="">  939: # A .zip report may hold more than one file.  The entry named *.xml is the
-</span><span class="">  940: # report; what a zipper put beside it is not.  When no entry is named that way,
-</span><span class="">  941: # the first file is read, since it is the only candidate there is.
-</span><span class="">  942: sub _read_zip :Private {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">943 → 953 → 964</span></span>  943: 	my ($self, $path) = @_;
+</span><span class="">  939: 	my $stream = IO::Uncompress::Gunzip-&gt;new($path)
+</span><span class="">  940: 		or croak(&quot;Cannot read $path: it is not gzip data ($IO::Uncompress::Gunzip::GunzipError)&quot;);
+</span><span class="">  941: 
+</span><span class="">  942: 	return $self-&gt;_read_stream($stream, $path);
+</span><span class="">  943: }
 </span><span class="">  944: 
-</span><span class="">  945: 	eval { require IO::Uncompress::Unzip; 1 }
-</span><span class="">  946: 		or croak(&quot;Cannot read $path: it is zipped, and IO::Uncompress::Unzip is not installed&quot;);
-</span><span class="">  947: 
-</span><span class="">  948: 	my $zip = IO::Uncompress::Unzip-&gt;new($path)
-</span><span class="">  949: 		or croak(&quot;Cannot read $path: it is not zip data ($IO::Uncompress::Unzip::UnzipError)&quot;);
+</span><span class="">  945: # A .zip report may hold more than one file.  The entry named *.xml is the
+</span><span class="">  946: # report; what a zipper put beside it is not.  When no entry is named that way,
+</span><span class="">  947: # the first file is read, since it is the only candidate there is.
+</span><span class="">  948: sub _read_zip :Private {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">949 → 959 → 970</span></span>  949: 	my ($self, $path) = @_;
 </span><span class="">  950: 
-</span><span class="">  951: 	my @entries;
-</span><span class="">  952: 	my $status = 1;
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  953: 	while($status &gt; 0) {
-</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class="">  954: 		my $head = $zip-&gt;getHeaderInfo();
-</span><span class="">  955: 		my $name = $head-&gt;{&#39;Name&#39;} // $EMPTY;
-</span><span class="">  956: 		# A directory holds nothing to read, so it is not a candidate.
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  957: 		unless($name =~ m{/\z}) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  958: 			push @entries, { &#39;name&#39; =&gt; $name, &#39;xml&#39; =&gt; $self-&gt;_read_stream($zip, $path) };
-</span><span class="">  959: 		}
-</span><span class="">  960: 		$status = $zip-&gt;nextStream();
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  961: 		croak(&quot;Cannot read $path: the zip file is damaged&quot;) if($status &lt; 0);
-</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class="">  962: 	}
-</span><span class="">  963: 
-</span><span class="">  964: 	croak(&quot;Cannot read $path: the zip file holds no report&quot;) unless(@entries);
-</span><span class="">  965: 
-</span><span class="">  966: 	my ($report) = grep { $_-&gt;{&#39;name&#39;} =~ /\.xml\z/i } @entries;
-</span><span class="">  967: 	$report //= $entries[0];
-</span><span class="">  968: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  969: 	return $report-&gt;{&#39;xml&#39;};
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  970: }
+</span><span class="">  951: 	eval { require IO::Uncompress::Unzip; 1 }
+</span><span class="">  952: 		or croak(&quot;Cannot read $path: it is zipped, and IO::Uncompress::Unzip is not installed&quot;);
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  953: 
+</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class="">  954: 	my $zip = IO::Uncompress::Unzip-&gt;new($path)
+</span><span class="">  955: 		or croak(&quot;Cannot read $path: it is not zip data ($IO::Uncompress::Unzip::UnzipError)&quot;);
+</span><span class="">  956: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  957: 	my @entries;
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  958: 	my $status = 1;
+</span><span class="">  959: 	while($status &gt; 0) {
+</span><span class="">  960: 		my $head = $zip-&gt;getHeaderInfo();
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  961: 		my $name = $head-&gt;{&#39;Name&#39;} // $EMPTY;
+</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class="">  962: 		# A directory holds nothing to read, so it is not a candidate.
+</span><span class="">  963: 		unless($name =~ m{/\z}) {
+</span><span class="">  964: 			push @entries, { &#39;name&#39; =&gt; $name, &#39;xml&#39; =&gt; $self-&gt;_read_stream($zip, $path) };
+</span><span class="">  965: 		}
+</span><span class="">  966: 		$status = $zip-&gt;nextStream();
+</span><span class="">  967: 		croak(&quot;Cannot read $path: the zip file is damaged&quot;) if($status &lt; 0);
+</span><span class="">  968: 	}
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  969: 
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  970: 	croak(&quot;Cannot read $path: the zip file holds no report&quot;) unless(@entries);
 </span><span class="">  971: 
-</span><span class="">  972: # Read all of one compression stream.  A small file can unpack into a large
-</span><span class="">  973: # amount of text, so the limit applies to what is unpacked, not to the file.
-</span><span class="">  974: sub _read_stream :Private {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">975 → 978 → 989</span></span>  975: 	my ($self, $stream, $path) = @_;
-</span><span class="">  976: 
-</span><span class="">  977: 	my $text = $EMPTY;
-</span><span class="">  978: 	while(1) {
-</span><span class="">  979: 		my $chunk = $EMPTY;
-</span><span class="">  980: 		my $got = $stream-&gt;read($chunk);
-</span><span class="">  981: 		croak(&quot;Cannot read $path: the compressed data is damaged&quot;)
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  982: 			if(!defined($got) || $got &lt; 0);
-</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  983: 		last unless($got &gt; 0);
-</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class="">  984: 		$text .= $chunk;
-</span><span class="">  985: 		croak(&quot;Cannot read $path: the report is too large after it is unpacked&quot;)
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  986: 			if(length($text) &gt; $MAX_XML_BYTES);
-</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class="">  987: 	}
-</span><span class="">  988: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  989: 	return $text;
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  990: }
-</span><span class="">  991: 
-</span><span class="">  992: # Turn XML text into a tree.  XML::PP gives back the root element; the callers
-</span><span class="">  993: # below expect a node with children, so the root is wrapped.
-</span><span class="">  994: sub _parse_xml :Private {
-</span><span class="">  995: 	my ($self, $xml, $file) = @_;
-</span><span class="">  996: 
-</span><span class="">  997: 	my $where = length($file) ? $file : &#39;the text&#39;;
-</span><span class="">  998: 
-</span><span class="">  999: 	croak(&quot;$where is too large to be a report&quot;)
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."> 1000: 		if(length($xml) &gt; $MAX_XML_BYTES);
-</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class=""> 1001: 
-</span><span class=""> 1002: 	# A DMARC report is a &lt;feedback&gt; document.  Saying so is clearer than
-</span><span class=""> 1003: 	# letting the XML parser complain about a CSV or a mail.
-</span><span class=""> 1004: 	croak(&quot;$where is not a DMARC report: no feedback element&quot;)
-</span><span class=""> 1005: 		unless($xml =~ /&lt;(?:[A-Za-z_][\w.-]*:)?feedback[\s\/&gt;]/);
-</span><span class=""> 1006: 
-</span><span class=""> 1007: 	# XML::PP writes its complaints to STDERR and then returns what it managed
-</span><span class=""> 1008: 	# to read, so STDERR is held in a string for the length of the parse: a
-</span><span class=""> 1009: 	# report with a mismatched closing tag is not a report.
-</span><span class=""> 1010: 	my $warnings = $EMPTY;
-</span><span class=""> 1011: 	my $root;
-</span><span class=""> 1012: 	{
-</span><span class=""> 1013: 		# A local glob gives a fresh handle, so the real STDERR comes back
-</span><span class=""> 1014: 		# when this block ends, even if the parse throws.
-</span><span class=""> 1015: 		local *STDERR;
-</span><span class=""> 1016: 		open(STDERR, &#39;&gt;&#39;, \$warnings);
-</span><span class=""> 1017: 		$root = eval { XML::PP-&gt;new()-&gt;parse($xml) };
-</span><span class=""> 1018: 		my $error = $@;
-</span><span class=""> 1019: 		croak(&quot;$where is not a DMARC report: &quot;, _first_line($error)) if($error);
-</span><span class=""> 1020: 	}
-</span><span class=""> 1021: 
-</span><span class=""> 1022: 	croak(&quot;$where is not a DMARC report: the XML is broken (&quot;, _first_line($warnings), &#39;)&#39;)
-</span><span class=""> 1023: 		if($warnings =~ /Parsing Error/);
-</span><span class=""> 1024: 	croak(&quot;$where is not a DMARC report: the root element is not feedback&quot;)
-</span><span class=""> 1025: 		unless(ref($root) eq &#39;HASH&#39; &amp;&amp; ($root-&gt;{&#39;name&#39;} // $EMPTY) eq &#39;feedback&#39;);
-</span><span class=""> 1026: 
-</span><span class=""> 1027: 	return { &#39;children&#39; =&gt; [ $root ] };
-</span><span class=""> 1028: }
-</span><span class=""> 1029: 
-</span><span class=""> 1030: # Every element below $node, in document order, with the given local name.
-</span><span class=""> 1031: # Reporters differ in whether they use a namespace prefix, so the prefix is
-</span><span class=""> 1032: # not part of the match.
-</span><span class=""> 1033: sub _descendants :Private {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">1034 → 1037 → 1043</span></span> 1034: 	my ($node, $name) = @_;
+</span><span class="">  972: 	my ($report) = grep { $_-&gt;{&#39;name&#39;} =~ /\.xml\z/i } @entries;
+</span><span class="">  973: 	$report //= $entries[0];
+</span><span class="">  974: 
+</span><span class="">  975: 	return $report-&gt;{&#39;xml&#39;};
+</span><span class="">  976: }
+</span><span class="">  977: 
+</span><span class="">  978: # Read all of one compression stream.  A small file can unpack into a large
+</span><span class="">  979: # amount of text, so the limit applies to what is unpacked, not to the file.
+</span><span class="">  980: sub _read_stream :Private {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">981 → 984 → 995</span></span>  981: 	my ($self, $stream, $path) = @_;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  982: 
+</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  983: 	my $text = $EMPTY;
+</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class="">  984: 	while(1) {
+</span><span class="">  985: 		my $chunk = $EMPTY;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  986: 		my $got = $stream-&gt;read($chunk);
+</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class="">  987: 		croak(&quot;Cannot read $path: the compressed data is damaged&quot;)
+</span><span class="">  988: 			if(!defined($got) || $got &lt; 0);
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  989: 		last unless($got &gt; 0);
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  990: 		$text .= $chunk;
+</span><span class="">  991: 		croak(&quot;Cannot read $path: the report is too large after it is unpacked&quot;)
+</span><span class="">  992: 			if(length($text) &gt; $MAX_XML_BYTES);
+</span><span class="">  993: 	}
+</span><span class="">  994: 
+</span><span class="">  995: 	return $text;
+</span><span class="">  996: }
+</span><span class="">  997: 
+</span><span class="">  998: # Turn XML text into a tree.  XML::PP gives back the root element; the callers
+</span><span class="">  999: # below expect a node with children, so the root is wrapped.
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."> 1000: sub _parse_xml :Private {
+</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class=""> 1001: 	my ($self, $xml, $file) = @_;
+</span><span class=""> 1002: 
+</span><span class=""> 1003: 	my $where = length($file) ? $file : &#39;the text&#39;;
+</span><span class=""> 1004: 
+</span><span class=""> 1005: 	croak(&quot;$where is too large to be a report&quot;)
+</span><span class=""> 1006: 		if(length($xml) &gt; $MAX_XML_BYTES);
+</span><span class=""> 1007: 
+</span><span class=""> 1008: 	# A DMARC report is a &lt;feedback&gt; document.  Saying so is clearer than
+</span><span class=""> 1009: 	# letting the XML parser complain about a CSV or a mail.
+</span><span class=""> 1010: 	croak(&quot;$where is not a DMARC report: no feedback element&quot;)
+</span><span class=""> 1011: 		unless($xml =~ /&lt;(?:[A-Za-z_][\w.-]*:)?feedback[\s\/&gt;]/);
+</span><span class=""> 1012: 
+</span><span class=""> 1013: 	# XML::PP writes its complaints to STDERR and then returns what it managed
+</span><span class=""> 1014: 	# to read, so STDERR is held in a string for the length of the parse: a
+</span><span class=""> 1015: 	# report with a mismatched closing tag is not a report.
+</span><span class=""> 1016: 	my $warnings = $EMPTY;
+</span><span class=""> 1017: 	my $root;
+</span><span class=""> 1018: 	{
+</span><span class=""> 1019: 		# A local glob gives a fresh handle, so the real STDERR comes back
+</span><span class=""> 1020: 		# when this block ends, even if the parse throws.
+</span><span class=""> 1021: 		local *STDERR;
+</span><span class=""> 1022: 		open(STDERR, &#39;&gt;&#39;, \$warnings);
+</span><span class=""> 1023: 		$root = eval { XML::PP-&gt;new()-&gt;parse($xml) };
+</span><span class=""> 1024: 		my $error = $@;
+</span><span class=""> 1025: 		croak(&quot;$where is not a DMARC report: &quot;, _first_line($error)) if($error);
+</span><span class=""> 1026: 	}
+</span><span class=""> 1027: 
+</span><span class=""> 1028: 	croak(&quot;$where is not a DMARC report: the XML is broken (&quot;, _first_line($warnings), &#39;)&#39;)
+</span><span class=""> 1029: 		if($warnings =~ /Parsing Error/);
+</span><span class=""> 1030: 	croak(&quot;$where is not a DMARC report: the root element is not feedback&quot;)
+</span><span class=""> 1031: 		unless(ref($root) eq &#39;HASH&#39; &amp;&amp; ($root-&gt;{&#39;name&#39;} // $EMPTY) eq &#39;feedback&#39;);
+</span><span class=""> 1032: 
+</span><span class=""> 1033: 	return { &#39;children&#39; =&gt; [ $root ] };
+</span><span class=""> 1034: }
 </span><span class=""> 1035: 
-</span><span class=""> 1036: 	my @found;
-</span><span class=""> 1037: 	foreach my $child (@{ $node-&gt;{&#39;children&#39;} || [] }) {
-</span><span class=""> 1038: 		next unless(defined($child-&gt;{&#39;name&#39;}));
-</span><span class=""> 1039: 		push @found, $child if($child-&gt;{&#39;name&#39;} eq $name);
-</span><span class=""> 1040: 		push @found, _descendants($child, $name);
-</span><span class=""> 1041: 	}
-</span><span class=""> 1042: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."> 1043: 	return @found;
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class=""> 1044: }
-</span><span class=""> 1045: 
-</span><span class=""> 1046: # The first non-empty text under a named descendant.  A reporter that repeats
-</span><span class=""> 1047: # an element would otherwise make the joined text look like one value.
-</span><span class=""> 1048: sub _text_in :Private {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">1049 → 1053 → 1058</span></span> 1049: 	my ($node, $name) = @_;
-</span><span class=""> 1050: 
-</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 1051: 	return $EMPTY unless($node);
+</span><span class=""> 1036: # Every element below $node, in document order, with the given local name.
+</span><span class=""> 1037: # Reporters differ in whether they use a namespace prefix, so the prefix is
+</span><span class=""> 1038: # not part of the match.
+</span><span class=""> 1039: sub _descendants :Private {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">1040 → 1043 → 1049</span></span> 1040: 	my ($node, $name) = @_;
+</span><span class=""> 1041: 
+</span><span class=""> 1042: 	my @found;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."> 1043: 	foreach my $child (@{ $node-&gt;{&#39;children&#39;} || [] }) {
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class=""> 1044: 		next unless(defined($child-&gt;{&#39;name&#39;}));
+</span><span class=""> 1045: 		push @found, $child if($child-&gt;{&#39;name&#39;} eq $name);
+</span><span class=""> 1046: 		push @found, _descendants($child, $name);
+</span><span class=""> 1047: 	}
+</span><span class=""> 1048: 
+</span><span class=""> 1049: 	return @found;
+</span><span class=""> 1050: }
+</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 1051: 
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -1404,30 +1404,30 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </pre>
 								</div>
 							</li></ul></details>
-<span class=""> 1052: 
-</span><span class=""> 1053: 	foreach my $found (_descendants($node, $name)) {
-</span><span class=""> 1054: 		my $text = _clean(_text_content($found));
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."> 1055: 		return $text if(length($text));
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class=""> 1056: 	}
-</span><span class=""> 1057: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."> 1058: 	return $EMPTY;
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class=""> 1059: }
-</span><span class=""> 1060: 
-</span><span class=""> 1061: # All the text under a node, joined.
-</span><span class=""> 1062: sub _text_content {
-</span><span class=""> 1063: 	my $node = shift;
-</span><span class=""> 1064: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."> 1065: 	return join($EMPTY, map {
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class=""> 1066: 		defined($_-&gt;{&#39;name&#39;}) ? _text_content($_) : ($_-&gt;{&#39;text&#39;} // $EMPTY)
-</span><span class=""> 1067: 	} @{ $node-&gt;{&#39;children&#39;} || [] });
-</span><span class=""> 1068: }
-</span><span class=""> 1069: 
-</span><span class=""> 1070: # Text from a report is somebody else&#39;s text: control characters in it must
-</span><span class=""> 1071: # not reach a terminal or a mail.
-</span><span class=""> 1072: sub _clean {
-</span><span class=""> 1073: 	my $text = shift;
-</span><span class=""> 1074: 
-</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths."> 1075: 	return $EMPTY unless defined $text;
+<span class=""> 1052: # The first non-empty text under a named descendant.  A reporter that repeats
+</span><span class=""> 1053: # an element would otherwise make the joined text look like one value.
+</span><span class=""> 1054: sub _text_in :Private {
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">1055 → 1059 → 1064</span></span> 1055: 	my ($node, $name) = @_;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class=""> 1056: 
+</span><span class=""> 1057: 	return $EMPTY unless($node);
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."> 1058: 
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class=""> 1059: 	foreach my $found (_descendants($node, $name)) {
+</span><span class=""> 1060: 		my $text = _clean(_text_content($found));
+</span><span class=""> 1061: 		return $text if(length($text));
+</span><span class=""> 1062: 	}
+</span><span class=""> 1063: 
+</span><span class=""> 1064: 	return $EMPTY;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."> 1065: }
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class=""> 1066: 
+</span><span class=""> 1067: # All the text under a node, joined.
+</span><span class=""> 1068: sub _text_content {
+</span><span class=""> 1069: 	my $node = shift;
+</span><span class=""> 1070: 
+</span><span class=""> 1071: 	return join($EMPTY, map {
+</span><span class=""> 1072: 		defined($_-&gt;{&#39;name&#39;}) ? _text_content($_) : ($_-&gt;{&#39;text&#39;} // $EMPTY)
+</span><span class=""> 1073: 	} @{ $node-&gt;{&#39;children&#39;} || [] });
+</span><span class=""> 1074: }
+</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 1075: 
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -1449,19 +1449,19 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </pre>
 								</div>
 							</li></ul></details>
-<span class=""> 1076: 
-</span><span class=""> 1077: 	$text =~ s/\A\s+//;
-</span><span class=""> 1078: 	$text =~ s/\s+\z//;
-</span><span class=""> 1079: 	$text =~ s/[\x00-\x1f\x7f]//g;
+<span class=""> 1076: # Text from a report is somebody else&#39;s text: control characters in it must
+</span><span class=""> 1077: # not reach a terminal or a mail.
+</span><span class=""> 1078: sub _clean {
+</span><span class=""> 1079: 	my $text = shift;
 </span><span class=""> 1080: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."> 1081: 	return $text;
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class=""> 1082: }
-</span><span class=""> 1083: 
-</span><span class=""> 1084: # The first line of an exception, for a one-line message.
-</span><span class=""> 1085: sub _first_line {
-</span><span class=""> 1086: 	my $error = shift;
-</span><span class=""> 1087: 
-</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths."> 1088: 	return $EMPTY unless defined $error;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."> 1081: 	return $EMPTY unless defined $text;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class=""> 1082: 
+</span><span class=""> 1083: 	$text =~ s/\A\s+//;
+</span><span class=""> 1084: 	$text =~ s/\s+\z//;
+</span><span class=""> 1085: 	$text =~ s/[\x00-\x1f\x7f]//g;
+</span><span class=""> 1086: 
+</span><span class=""> 1087: 	return $text;
+</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths."> 1088: }
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -1484,9 +1484,9 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 								</div>
 							</li></ul></details>
 <span class=""> 1089: 
-</span><span class=""> 1090: 	my ($line) = split(/\n/, $error);
-</span><span class=""> 1091: 
-</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths."> 1092: 	return $line // $EMPTY;
+</span><span class=""> 1090: # The first line of an exception, for a one-line message.
+</span><span class=""> 1091: sub _first_line {
+</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 1092: 	my $error = shift;
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -1508,14 +1508,14 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </pre>
 								</div>
 							</li></ul></details>
-<span class=""> 1093: }
-</span><span class=""> 1094: 
-</span><span class=""> 1095: # A number from a tag, or 0 when the tag is missing or is not a number.
-</span><span class=""> 1096: sub _number_at {
-</span><span class=""> 1097: 	my ($node, $name) = @_;
-</span><span class=""> 1098: 
-</span><span class=""> 1099: 	my $text = _text_in($node, $name);
-</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 1100: 	return 0 unless($text =~ /\A\d+\z/);
+<span class=""> 1093: 
+</span><span class=""> 1094: 	return $EMPTY unless defined $error;
+</span><span class=""> 1095: 
+</span><span class=""> 1096: 	my ($line) = split(/\n/, $error);
+</span><span class=""> 1097: 
+</span><span class=""> 1098: 	return $line // $EMPTY;
+</span><span class=""> 1099: }
+</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 1100: 
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -1537,141 +1537,147 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </pre>
 								</div>
 							</li></ul></details>
-<span class=""> 1101: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."> 1102: 	return 0 + $text;
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class=""> 1103: }
+<span class=""> 1101: # A number from a tag, or 0 when the tag is missing or is not a number.
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."> 1102: sub _number_at {
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class=""> 1103: 	my ($node, $name) = @_;
 </span><span class=""> 1104: 
-</span><span class=""> 1105: # Build the records for one parsed report and store them.
-</span><span class=""> 1106: sub _add_report :Private {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">1107 → 1131 → 1138</span></span> 1107: 	my ($self, $doc, $file) = @_;
-</span><span class=""> 1108: 
-</span><span class=""> 1109: 	my ($meta) = _descendants($doc, &#39;report_metadata&#39;);
-</span><span class=""> 1110: 	my ($policy) = _descendants($doc, &#39;policy_published&#39;);
-</span><span class=""> 1111: 	my ($range) = $meta ? _descendants($meta, &#39;date_range&#39;) : ();
-</span><span class=""> 1112: 
-</span><span class=""> 1113: 	my $reporter = $meta ? _text_in($meta, &#39;org_name&#39;) : $EMPTY;
-</span><span class=""> 1114: 	$reporter = _text_in($meta, &#39;email&#39;) if($meta &amp;&amp; !length($reporter));
-</span><span class=""> 1115: 
-</span><span class=""> 1116: 	my %published = map { $_ =&gt; _text_in($policy, $_) } @POLICY_TAGS;
-</span><span class=""> 1117: 	$published{&#39;pct&#39;} = _number_at($policy, &#39;pct&#39;) if($published{&#39;pct&#39;} =~ /\A\d+\z/);
+</span><span class=""> 1105: 	my $text = _text_in($node, $name);
+</span><span class=""> 1106: 	return 0 unless($text =~ /\A\d+\z/);
+</span><span class=""> 1107: 
+</span><span class=""> 1108: 	return 0 + $text;
+</span><span class=""> 1109: }
+</span><span class=""> 1110: 
+</span><span class=""> 1111: # Build the records for one parsed report and store them.
+</span><span class=""> 1112: sub _add_report :Private {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">1113 → 1137 → 1144</span></span> 1113: 	my ($self, $doc, $file) = @_;
+</span><span class=""> 1114: 
+</span><span class=""> 1115: 	my ($meta) = _descendants($doc, &#39;report_metadata&#39;);
+</span><span class=""> 1116: 	my ($policy) = _descendants($doc, &#39;policy_published&#39;);
+</span><span class=""> 1117: 	my ($range) = $meta ? _descendants($meta, &#39;date_range&#39;) : ();
 </span><span class=""> 1118: 
-</span><span class=""> 1119: 	my %report = (
-</span><span class=""> 1120: 		&#39;reporter&#39;    =&gt; $reporter,
-</span><span class=""> 1121: 		&#39;report_id&#39;   =&gt; $meta ? _text_in($meta, &#39;report_id&#39;) : $EMPTY,
-</span><span class=""> 1122: 		&#39;domain&#39;      =&gt; _text_in($policy, &#39;domain&#39;),
-</span><span class=""> 1123: 		&#39;begin&#39;       =&gt; _number_at($range, &#39;begin&#39;),
-</span><span class=""> 1124: 		&#39;end&#39;         =&gt; _number_at($range, &#39;end&#39;),
-</span><span class=""> 1125: 		&#39;policy&#39;      =&gt; \%published,
-</span><span class=""> 1126: 		&#39;source_file&#39; =&gt; $file,
-</span><span class=""> 1127: 	);
-</span><span class=""> 1128: 
-</span><span class=""> 1129: 	push @{ $self-&gt;{&#39;_files&#39;} }, $file if(length($file));
-</span><span class=""> 1130: 
-</span><span class=""> 1131: 	foreach my $record (_descendants($doc, &#39;record&#39;)) {
-</span><span class=""> 1132: 		push @{ $self-&gt;{&#39;_records&#39;} }, {
-</span><span class=""> 1133: 			%report,
-</span><span class=""> 1134: 			%{ _record_fields($record) },
-</span><span class=""> 1135: 		};
-</span><span class=""> 1136: 	}
-</span><span class=""> 1137: 
-</span><span class=""> 1138: 	return;
-</span><span class=""> 1139: }
-</span><span class=""> 1140: 
-</span><span class=""> 1141: # The fields that belong to one record, not to the report as a whole.
-</span><span class=""> 1142: sub _record_fields {
-</span><span class=""> 1143: 	my $record = shift;
-</span><span class=""> 1144: 
-</span><span class=""> 1145: 	my ($row) = _descendants($record, &#39;row&#39;);
-</span><span class=""> 1146: 	my ($evaluated) = $row ? _descendants($row, &#39;policy_evaluated&#39;) : ();
-</span><span class=""> 1147: 	my ($identifiers) = _descendants($record, &#39;identifiers&#39;);
-</span><span class=""> 1148: 	my ($auth) = _descendants($record, &#39;auth_results&#39;);
-</span><span class=""> 1149: 
-</span><span class=""> 1150: 	return {
-</span><span class=""> 1151: 		&#39;source_ip&#39;   =&gt; $row ? _text_in($row, &#39;source_ip&#39;) : $EMPTY,
-</span><span class=""> 1152: 		&#39;count&#39;       =&gt; $row ? _number_at($row, &#39;count&#39;) : 0,
-</span><span class=""> 1153: 		&#39;disposition&#39; =&gt; _text_in($evaluated, &#39;disposition&#39;),
-</span><span class=""> 1154: 		&#39;dkim&#39;        =&gt; _text_in($evaluated, &#39;dkim&#39;),
-</span><span class=""> 1155: 		&#39;spf&#39;         =&gt; _text_in($evaluated, &#39;spf&#39;),
-</span><span class=""> 1156: 		&#39;header_from&#39; =&gt; _text_in($identifiers, &#39;header_from&#39;),
-</span><span class=""> 1157: 		&#39;dkim_auth&#39;   =&gt; [ _auth_results($auth, &#39;dkim&#39;, qw(domain selector result)) ],
-</span><span class=""> 1158: 		&#39;spf_auth&#39;    =&gt; [ _auth_results($auth, &#39;spf&#39;, qw(domain result)) ],
-</span><span class=""> 1159: 	};
-</span><span class=""> 1160: }
-</span><span class=""> 1161: 
-</span><span class=""> 1162: # One entry per result of the given kind.  The keys differ between dkim and
-</span><span class=""> 1163: # spf, so they are passed in.
-</span><span class=""> 1164: sub _auth_results {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">1165 → 1170 → 1178</span></span> 1165: 	my ($auth, $kind, @keys) = @_;
-</span><span class=""> 1166: 
-</span><span class=""> 1167: 	return unless($auth);
-</span><span class=""> 1168: 
-</span><span class=""> 1169: 	my @results;
-</span><span class=""> 1170: 	foreach my $found (_descendants($auth, $kind)) {
-</span><span class=""> 1171: 		my %entry;
-</span><span class=""> 1172: 		foreach my $key (@keys) {
-</span><span class=""> 1173: 			$entry{$key} = _text_in($found, $key);
-</span><span class=""> 1174: 		}
-</span><span class=""> 1175: 		push @results, \%entry;
-</span><span class=""> 1176: 	}
-</span><span class=""> 1177: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."> 1178: 	return @results;
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class=""> 1179: }
-</span><span class=""> 1180: 
-</span><span class=""> 1181: =head1 DIAGNOSTICS
-</span><span class=""> 1182: 
-</span><span class=""> 1183: =over 4
-</span><span class=""> 1184: 
-</span><span class=""> 1185: =item C&lt;ours is required: give the addresses that send mail for your domains&gt;
+</span><span class=""> 1119: 	my $reporter = $meta ? _text_in($meta, &#39;org_name&#39;) : $EMPTY;
+</span><span class=""> 1120: 	$reporter = _text_in($meta, &#39;email&#39;) if($meta &amp;&amp; !length($reporter));
+</span><span class=""> 1121: 
+</span><span class=""> 1122: 	my %published = map { $_ =&gt; _text_in($policy, $_) } @POLICY_TAGS;
+</span><span class=""> 1123: 	$published{&#39;pct&#39;} = _number_at($policy, &#39;pct&#39;) if($published{&#39;pct&#39;} =~ /\A\d+\z/);
+</span><span class=""> 1124: 
+</span><span class=""> 1125: 	my %report = (
+</span><span class=""> 1126: 		&#39;reporter&#39;    =&gt; $reporter,
+</span><span class=""> 1127: 		&#39;report_id&#39;   =&gt; $meta ? _text_in($meta, &#39;report_id&#39;) : $EMPTY,
+</span><span class=""> 1128: 		&#39;domain&#39;      =&gt; _text_in($policy, &#39;domain&#39;),
+</span><span class=""> 1129: 		&#39;begin&#39;       =&gt; _number_at($range, &#39;begin&#39;),
+</span><span class=""> 1130: 		&#39;end&#39;         =&gt; _number_at($range, &#39;end&#39;),
+</span><span class=""> 1131: 		&#39;policy&#39;      =&gt; \%published,
+</span><span class=""> 1132: 		&#39;source_file&#39; =&gt; $file,
+</span><span class=""> 1133: 	);
+</span><span class=""> 1134: 
+</span><span class=""> 1135: 	push @{ $self-&gt;{&#39;_files&#39;} }, $file if(length($file));
+</span><span class=""> 1136: 
+</span><span class=""> 1137: 	foreach my $record (_descendants($doc, &#39;record&#39;)) {
+</span><span class=""> 1138: 		push @{ $self-&gt;{&#39;_records&#39;} }, {
+</span><span class=""> 1139: 			%report,
+</span><span class=""> 1140: 			%{ _record_fields($record) },
+</span><span class=""> 1141: 		};
+</span><span class=""> 1142: 	}
+</span><span class=""> 1143: 
+</span><span class=""> 1144: 	return;
+</span><span class=""> 1145: }
+</span><span class=""> 1146: 
+</span><span class=""> 1147: # The fields that belong to one record, not to the report as a whole.
+</span><span class=""> 1148: sub _record_fields {
+</span><span class=""> 1149: 	my $record = shift;
+</span><span class=""> 1150: 
+</span><span class=""> 1151: 	my ($row) = _descendants($record, &#39;row&#39;);
+</span><span class=""> 1152: 	my ($evaluated) = $row ? _descendants($row, &#39;policy_evaluated&#39;) : ();
+</span><span class=""> 1153: 	my ($identifiers) = _descendants($record, &#39;identifiers&#39;);
+</span><span class=""> 1154: 	my ($auth) = _descendants($record, &#39;auth_results&#39;);
+</span><span class=""> 1155: 
+</span><span class=""> 1156: 	return {
+</span><span class=""> 1157: 		&#39;source_ip&#39;   =&gt; $row ? _text_in($row, &#39;source_ip&#39;) : $EMPTY,
+</span><span class=""> 1158: 		&#39;count&#39;       =&gt; $row ? _number_at($row, &#39;count&#39;) : 0,
+</span><span class=""> 1159: 		&#39;disposition&#39; =&gt; _text_in($evaluated, &#39;disposition&#39;),
+</span><span class=""> 1160: 		&#39;dkim&#39;        =&gt; _text_in($evaluated, &#39;dkim&#39;),
+</span><span class=""> 1161: 		&#39;spf&#39;         =&gt; _text_in($evaluated, &#39;spf&#39;),
+</span><span class=""> 1162: 		&#39;header_from&#39; =&gt; _text_in($identifiers, &#39;header_from&#39;),
+</span><span class=""> 1163: 		&#39;dkim_auth&#39;   =&gt; [ _auth_results($auth, &#39;dkim&#39;, qw(domain selector result)) ],
+</span><span class=""> 1164: 		&#39;spf_auth&#39;    =&gt; [ _auth_results($auth, &#39;spf&#39;, qw(domain result)) ],
+</span><span class=""> 1165: 	};
+</span><span class=""> 1166: }
+</span><span class=""> 1167: 
+</span><span class=""> 1168: # One entry per result of the given kind.  The keys differ between dkim and
+</span><span class=""> 1169: # spf, so they are passed in.
+</span><span class=""> 1170: sub _auth_results {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">1171 → 1176 → 1184</span></span> 1171: 	my ($auth, $kind, @keys) = @_;
+</span><span class=""> 1172: 
+</span><span class=""> 1173: 	return unless($auth);
+</span><span class=""> 1174: 
+</span><span class=""> 1175: 	my @results;
+</span><span class=""> 1176: 	foreach my $found (_descendants($auth, $kind)) {
+</span><span class=""> 1177: 		my %entry;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."> 1178: 		foreach my $key (@keys) {
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class=""> 1179: 			$entry{$key} = _text_in($found, $key);
+</span><span class=""> 1180: 		}
+</span><span class=""> 1181: 		push @results, \%entry;
+</span><span class=""> 1182: 	}
+</span><span class=""> 1183: 
+</span><span class=""> 1184: 	return @results;
+</span><span class=""> 1185: }
 </span><span class=""> 1186: 
-</span><span class=""> 1187: C&lt;new()&gt; was called without C&lt;ours&gt;.  The class cannot tell your mail from a
-</span><span class=""> 1188: forgery without that list.
-</span><span class=""> 1189: 
-</span><span class=""> 1190: =item C&lt;ours holds an empty address&gt;
-</span><span class=""> 1191: 
-</span><span class=""> 1192: The C&lt;ours&gt; list holds an empty string.
-</span><span class=""> 1193: 
-</span><span class=""> 1194: =item C&lt;parse_report() needs a file name or XML text&gt;
+</span><span class=""> 1187: =head1 DIAGNOSTICS
+</span><span class=""> 1188: 
+</span><span class=""> 1189: =over 4
+</span><span class=""> 1190: 
+</span><span class=""> 1191: =item C&lt;ours is required: give the addresses that send mail for your domains&gt;
+</span><span class=""> 1192: 
+</span><span class=""> 1193: C&lt;new()&gt; was called without C&lt;ours&gt;.  The class cannot tell your mail from a
+</span><span class=""> 1194: forgery without that list.
 </span><span class=""> 1195: 
-</span><span class=""> 1196: C&lt;parse_report()&gt; was called with nothing, or with C&lt;undef&gt;.
+</span><span class=""> 1196: =item C&lt;ours holds an empty address&gt;
 </span><span class=""> 1197: 
-</span><span class=""> 1198: =item C&lt;Cannot read ...&gt;
+</span><span class=""> 1198: The C&lt;ours&gt; list holds an empty string.
 </span><span class=""> 1199: 
-</span><span class=""> 1200: The file is missing, is a directory, is not readable, is empty, or is larger
-</span><span class=""> 1201: than 5 MB.  A compressed file that is damaged, that unpacks to more than 5 MB,
-</span><span class=""> 1202: or whose module is not installed, is refused the same way.  A file that holds
-</span><span class=""> 1203: plain XML under a compressed name is read, because the unpacking passes it
-</span><span class=""> 1204: through.  The message names the file and the reason.
+</span><span class=""> 1200: =item C&lt;parse_report() needs a file name or XML text&gt;
+</span><span class=""> 1201: 
+</span><span class=""> 1202: C&lt;parse_report()&gt; was called with nothing, or with C&lt;undef&gt;.
+</span><span class=""> 1203: 
+</span><span class=""> 1204: =item C&lt;Cannot read ...&gt;
 </span><span class=""> 1205: 
-</span><span class=""> 1206: =item C&lt;... is not a DMARC report&gt;
-</span><span class=""> 1207: 
-</span><span class=""> 1208: The text has no C&lt;feedback&gt; element, is not valid XML, or has a different root
-</span><span class=""> 1209: element.
-</span><span class=""> 1210: 
-</span><span class=""> 1211: =item C&lt;classification() needs one record, as records() returns them&gt;
-</span><span class=""> 1212: 
-</span><span class=""> 1213: C&lt;classification()&gt; was given something that is not a hashref, or was given
-</span><span class=""> 1214: nothing.
-</span><span class=""> 1215: 
-</span><span class=""> 1216: =back
-</span><span class=""> 1217: 
-</span><span class=""> 1218: =head1 SEE ALSO
-</span><span class=""> 1219: 
-</span><span class=""> 1220: L&lt;Email::Abuse::Investigator&gt;, L&lt;XML::PP&gt;
+</span><span class=""> 1206: The file is missing, is a directory, is not readable, is empty, or is larger
+</span><span class=""> 1207: than 5 MB.  A compressed file that is damaged, that unpacks to more than 5 MB,
+</span><span class=""> 1208: or whose module is not installed, is refused the same way.  A file that holds
+</span><span class=""> 1209: plain XML under a compressed name is read, because the unpacking passes it
+</span><span class=""> 1210: through.  The message names the file and the reason.
+</span><span class=""> 1211: 
+</span><span class=""> 1212: =item C&lt;... is not a DMARC report&gt;
+</span><span class=""> 1213: 
+</span><span class=""> 1214: The text has no C&lt;feedback&gt; element, is not valid XML, or has a different root
+</span><span class=""> 1215: element.
+</span><span class=""> 1216: 
+</span><span class=""> 1217: =item C&lt;classification() needs one record, as records() returns them&gt;
+</span><span class=""> 1218: 
+</span><span class=""> 1219: C&lt;classification()&gt; was given something that is not a hashref, or was given
+</span><span class=""> 1220: nothing.
 </span><span class=""> 1221: 
-</span><span class=""> 1222: =head1 AUTHOR
+</span><span class=""> 1222: =back
 </span><span class=""> 1223: 
-</span><span class=""> 1224: Nigel Horne, C&lt;&lt; &lt;njh at bandsman.co.uk&gt; &gt;&gt;
+</span><span class=""> 1224: =head1 SEE ALSO
 </span><span class=""> 1225: 
-</span><span class=""> 1226: =head1 LICENSE AND COPYRIGHT
+</span><span class=""> 1226: L&lt;Email::Abuse::Investigator&gt;, L&lt;XML::PP&gt;
 </span><span class=""> 1227: 
-</span><span class=""> 1228: Copyright 2026 Nigel Horne.
+</span><span class=""> 1228: =head1 AUTHOR
 </span><span class=""> 1229: 
-</span><span class=""> 1230: This program is free software; you can redistribute it and/or modify it
-</span><span class=""> 1231: under the same terms as Perl itself.
-</span><span class=""> 1232: 
-</span><span class=""> 1233: =cut
-</span><span class=""> 1234: 
-</span><span class=""> 1235: 1;
+</span><span class=""> 1230: Nigel Horne, C&lt;&lt; &lt;njh at bandsman.co.uk&gt; &gt;&gt;
+</span><span class=""> 1231: 
+</span><span class=""> 1232: =head1 LICENSE AND COPYRIGHT
+</span><span class=""> 1233: 
+</span><span class=""> 1234: Copyright 2026 Nigel Horne.
+</span><span class=""> 1235: 
+</span><span class=""> 1236: This program is free software; you can redistribute it and/or modify it
+</span><span class=""> 1237: under the same terms as Perl itself.
+</span><span class=""> 1238: 
+</span><span class=""> 1239: =cut
+</span><span class=""> 1240: 
+</span><span class=""> 1241: 1;
 </span></pre>
 
 <script>
