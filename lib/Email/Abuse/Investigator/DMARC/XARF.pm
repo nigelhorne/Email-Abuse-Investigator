@@ -167,7 +167,17 @@ Builds X-ARF version 4 documents, the current standard.
 
 =head3 Arguments
 
-The same as C<v3()>.
+=over 4
+
+=item C<$group> (hashref, required)
+
+One group, as C<abuse_groups()> returns it.
+
+=item C<$records> (arrayref of hashrefs, required)
+
+The records, as C<records()> or C<forgeries()> returns them.
+
+=back
 
 =head3 Returns
 

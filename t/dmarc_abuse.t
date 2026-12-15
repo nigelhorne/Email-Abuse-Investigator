@@ -135,7 +135,11 @@ sub run_script {
 
 	waitpid($pid, 0);
 
-	return ($? >> 8, slurp($out), slurp($err));
+	# Windows writes \r\n to a text-mode handle; the tests compare with \n.
+	my ($stdout, $stderr) = (slurp($out), slurp($err));
+	s/\r\n/\n/g for $stdout, $stderr;
+
+	return ($? >> 8, $stdout, $stderr);
 }
 
 subtest 'a report with no forgery exits 0 and writes nothing' => sub {
@@ -276,7 +280,7 @@ subtest 'a gzipped or a zipped report is read' => sub {
 	like($stdout, qr/8 forging address\(es\)/, 'and the forgeries are found in them');
 	is($stderr, '', 'nothing on stderr');
 
-	my @listed = grep { length } split(/\n/, slurp($list));
+	my @listed = grep { length } split(/\r?\n/, slurp($list));
 	is(scalar(@listed), 3, 'the caller is told about all three');
 	ok(scalar(grep { /\.xml\.gz\z/ } @listed), 'the gzipped report is named');
 	ok(scalar(grep { /\.xml\.zip\z/ } @listed), 'the zipped report is named');
@@ -291,9 +295,9 @@ subtest 'the file list names the reports that were read' => sub {
 	);
 
 	is($status, 1, 'exit status 1');
-	my @listed = grep { length } split(/\n/, slurp($list));
+	my @listed = grep { length } split(/\r?\n/, slurp($list));
 	is(scalar(@listed), 1, 'one report is listed');
-	like($listed[0], qr{\A/}, 'the path is absolute');
+	ok(File::Spec->file_name_is_absolute($listed[0]), 'the path is absolute');
 	like($listed[0], qr/bandsman-forgeries\.xml\z/, 'and it names the report');
 };
 

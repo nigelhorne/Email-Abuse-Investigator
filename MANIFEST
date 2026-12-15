@@ -16,13 +16,13 @@ MANIFEST.SKIP
 README.md
 t/00-load.t
 t/abuse_check.t
-t/abuse_check.t
-t/conf/new.yml
-t/conf/originating_ip.yml
-t/conf/risk_assessment.yml
+t/all-fuzz.t
 t/conf/dmarc/bandsman-forgeries.xml
 t/conf/dmarc/google-clean.xml
 t/conf/dmarc/yahoo-no-sp.xml
+t/conf/new.yml
+t/conf/originating_ip.yml
+t/conf/risk_assessment.yml
 t/conf/xarf/README.md
 t/conf/xarf/v3/spam.schema.json
 t/conf/xarf/v3/xarf_shared.schema.json
