@@ -111,7 +111,7 @@ subtest 'xarf() writes one v3 file for each forging address' => sub {
 
 	my ($path) = grep { m{-64\.227\.112\.18\.xarf\.json$} } @files;
 	ok($path, 'the DigitalOcean address has a file');
-	like($path, qr{/v3/bandsman\.co\.uk-2026-12-12-64\.227\.112\.18\.xarf\.json$},
+	like($path, qr{[/\\]v3[/\\]bandsman\.co\.uk-2026-12-12-64\.227\.112\.18\.xarf\.json$},
 		'the name holds the domain, the day and the address');
 
 	my $doc = read_json($path);

@@ -9,7 +9,7 @@
 use strict;
 use warnings;
 
-use File::Basename qw(dirname);
+use File::Basename qw(basename dirname);
 use File::Copy qw(copy);
 use File::Spec;
 use File::Temp qw(tempdir);
@@ -61,7 +61,7 @@ sub report_dir {
 
 	my $dir = File::Spec->catdir($TMP, $name);
 	mkdir($dir) or die "Cannot mkdir $dir: $!";
-	copy($fixture, File::Spec->catfile($dir, (split(m{/}, $fixture))[-1]))
+	copy($fixture, File::Spec->catfile($dir, basename($fixture)))
 		or die "Cannot copy $fixture: $!";
 
 	return $dir;

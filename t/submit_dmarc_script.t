@@ -156,6 +156,8 @@ sub fake_smtp {
 
 	unless($pid) {
 		open(my $log_fh, '>', $log) or exit 1;
+		# Raw, so Windows does not turn the \r\n of the dialogue into \r\r\n.
+		binmode($log_fh);
 		my $selector = IO::Select->new($server);
 		# A quiet second ends the server, so a test never waits on it.
 		while(my @ready = $selector->can_read(2)) {
