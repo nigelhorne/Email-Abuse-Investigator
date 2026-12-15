@@ -46,6 +46,7 @@ t/mutant_killers.t
 t/mutation_survivors.t
 t/pod-coverage.t
 t/pod.t
+t/rdap.t
 t/submit_dmarc_script.t
 t/submit_script.t
 t/unit.t

@@ -798,6 +798,48 @@ subtest 'a DigitalOcean APNIC address goes to the form, not to APNIC' => sub {
 	like($found->{form}, qr{digitalocean\.com/company/contact}, 'and the web form comes back');
 };
 
+subtest 'network names that do not resemble the owner find their abuse desk' => sub {
+	require Email::Abuse::Investigator::Whois;
+	my $whois = Email::Abuse::Investigator::Whois->new();
+
+	is($whois->provider_abuse_for_network('SD-VIN')->{email}, 'abuse@ovh.us',
+		'SD-VIN is OVH US');
+	is($whois->provider_abuse_for_network('CLOUDWEBMANAGE-EU-FR')->{email}, 'abuse@cloudwm.com',
+		'CLOUDWEBMANAGE-EU-FR is Cloud Web Manage');
+	is($whois->provider_abuse_for_network('not-a-network'), undef,
+		'an unknown network name gives nothing');
+
+	my %expected = (
+		'113.30.191.115' => {
+			'rdns' => '', 'org' => 'CLOUDWEBMANAGE-EU-FR', 'abuse' => 'no-email@apnic.net',
+			'name' => 'Cloud Web Manage', 'contact' => 'abuse@cloudwm.com',
+		},
+		'144.202.73.92' => {
+			'rdns' => '144.202.73.92.vultrusercontent.com', 'org' => 'NET-144-202-72-0-23', 'abuse' => '',
+			'name' => 'Vultr', 'contact' => 'abuse@vultr.com',
+		},
+		'135.148.100.76' => {
+			'rdns' => 'ns1008247.ip-135-148-100.us', 'org' => 'SD-VIN', 'abuse' => '',
+			'name' => 'OVH US', 'contact' => 'abuse@ovh.us',
+		},
+	);
+
+	foreach my $ip (sort keys %expected) {
+		my $want = $expected{$ip};
+		my $dmarc = new_reader();
+
+		local *Email::Abuse::Investigator::_reverse_dns = sub { return $want->{'rdns'} };
+		local *Email::Abuse::Investigator::_whois_ip = sub {
+			return { 'org' => $want->{'org'}, 'abuse' => $want->{'abuse'}, 'country' => '' };
+		};
+
+		my $found = $dmarc->_lookup_contact($ip);
+		is($found->{org}, $want->{'org'}, "$ip keeps the raw WHOIS name");
+		is($found->{owner}, $want->{'name'}, "$ip is named by the provider table");
+		is($found->{abuse}, $want->{'contact'}, "$ip reports to the right abuse desk");
+	}
+};
+
 subtest 'a referral address leaves a group with no contact' => sub {
 	my $dmarc = new_reader();
 	$dmarc->parse_report(make_report(records => [ [ '203.0.113.8', 2, 'fail', 'fail' ] ]));

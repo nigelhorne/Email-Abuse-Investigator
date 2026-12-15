@@ -130,8 +130,11 @@ For each forger IP:
    than the company (`MOBINET-MN`, `HUAWEI-CLOUD-SG`, `DIGITALOCEAN-AP`), so a
    trailing two-letter region code is dropped, and the table is asked
    about three things: the reverse-DNS name, the owner name, then the domain
-   of the abuse address WHOIS gave (`abuse@mobinet.mn`). An entry's `name`
-   key then labels the group, and the raw WHOIS name stays on each address.
+   of the abuse address WHOIS gave (`abuse@mobinet.mn`). Some networks do not
+   resemble the owner's domain at all (`CLOUDWEBMANAGE-EU-FR` for Cloud Web
+   Manage, `SD-VIN` for OVH US); an entry lists those in its `netnames` array,
+   which `provider_abuse_for_network()` matches. An entry's `name` key then
+   labels the group, and the raw WHOIS name stays on each address.
 3. If the table entry has a `form`, the group is form-first. DigitalOcean is
    form-first: email reports there, X-ARF included, usually get only the
    automatic "use the web form" reply.

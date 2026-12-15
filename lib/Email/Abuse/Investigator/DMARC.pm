@@ -865,6 +865,12 @@ sub _provider_from_org :Private {
 	push @raw, $base if($base ne $org);
 
 	foreach my $raw (@raw) {
+		# Some networks are named after something other than the owner's
+		# domain, such as SD-VIN for OVH US or CLOUDWEBMANAGE-EU-FR for
+		# Cloud Web Manage.  The table's netnames list names those networks.
+		my $by_network = $whois->provider_abuse_for_network($raw);
+		return $by_network if($by_network);
+
 		my $name = lc($raw);
 		$name =~ s/[,\(].*//s;
 		$name =~ s/[^a-z0-9]+//g;

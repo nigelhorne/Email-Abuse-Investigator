@@ -8,6 +8,7 @@ use autodie qw(:all);
 # forwarded to phishing@fidelity.com
 
 use Carp qw(croak carp);
+use JSON::PP;
 use IO::Select;
 use IO::Socket::INET;
 BEGIN { $Sub::Private::config{mode} = 'enforce' }
@@ -381,6 +382,22 @@ my %PROVIDER_ABUSE = (
 	# OVH
 	'ovh.net'           => { email => 'abuse@ovh.net',         note => 'OVH hosting' },
 	'ovh.com'           => { email => 'abuse@ovh.com',         note => 'OVH hosting' },
+	# OVH US -- ARIN gives abuse@ovh.us for OVH US LLC, whose SD-VIN network
+	# does not resemble the domain.
+	'ovh.us'            => {
+		name     => 'OVH US',
+		email    => 'abuse@ovh.us',
+		netnames => [ 'SD-VIN' ],
+		note     => 'OVH US hosting',
+	},
+	# Cloud Web Manage (Kamatera) -- RIPE gives abuse@cloudwm.com for the
+	# CLOUDWEBMANAGE-EU networks, whose names do not resemble the domain.
+	'cloudwm.com'       => {
+		name     => 'Cloud Web Manage',
+		email    => 'abuse@cloudwm.com',
+		netnames => [ 'CLOUDWEBMANAGE-EU', 'CLOUDWEBMANAGE-EU-FR', 'CLOUDWEBMANAGE-EU-LO' ],
+		note     => 'Cloud Web Manage / Kamatera hosting',
+	},
 	# Hetzner
 	'hetzner.com'       => { email => 'abuse@hetzner.com',     note => 'Hetzner hosting' },
 	# Digital Ocean -- email reports are usually refused: abuse@digitalocean.com
@@ -449,7 +466,8 @@ my %PROVIDER_ABUSE = (
 	'exacttarget.com'     => { email => 'abuse@salesforce.com',    note => 'ExactTarget / Salesforce Marketing Cloud ESP' },
 	'et.exacttarget.com'  => { email => 'abuse@salesforce.com',    note => 'ExactTarget sending infrastructure' },
 	# Vultr
-	'vultr.com'           => { email => 'abuse@vultr.com',         note => 'Vultr hosting' },
+	'vultr.com'           => { name => 'Vultr', email => 'abuse@vultr.com', note => 'Vultr hosting' },
+	'vultrusercontent.com' => { name => 'Vultr', email => 'abuse@vultr.com', note => 'Vultr reverse-DNS domain' },
 	# Contabo
 	'contabo.com'         => { email => 'abuse@contabo.com',       note => 'Contabo hosting' },
 	# Leaseweb
@@ -2257,7 +2275,9 @@ host is refused.
 A hashref for the matching table entry, with whichever of C<name>,
 C<email>, C<form>, C<note>, C<form_paste> and C<form_upload> the entry has.
 C<name> is the owner's company name, kept for owners whose WHOIS answer gives
-a network name instead.  C<undef> when no entry matches.
+a network name instead.  Entries may also carry a C<netnames> arrayref naming
+the WHOIS networks they cover, for L</provider_abuse_for_network()>.
+C<undef> when no entry matches.
 
 =head3 Side Effects
 
@@ -2275,6 +2295,51 @@ sub provider_abuse_for_host {
 		unless(defined($host) && length($host));
 
 	return $self->_provider_abuse_for_host($host);
+}
+
+=head2 provider_abuse_for_network()
+
+Looks one WHOIS network name up in the provider table.  Some owners' networks
+are named after something other than the company, such as C<SD-VIN> for OVH US
+or C<CLOUDWEBMANAGE-EU-FR> for Cloud Web Manage; the entry's C<netnames> list
+names those networks.
+
+=head3 Usage
+
+    my $entry = $analyser->provider_abuse_for_network('SD-VIN');
+
+=head3 Arguments
+
+=over 4
+
+=item C<$name> (string, required)
+
+A WHOIS network name, such as C<SD-VIN>.  Case, spaces and punctuation are
+ignored.  An empty name is refused.
+
+=back
+
+=head3 Returns
+
+A hashref for the matching table entry, with whichever of C<name>,
+C<email>, C<form>, C<note>, C<form_paste> and C<form_upload> the entry has.
+C<undef> when no entry matches.
+
+=head3 Side Effects
+
+None.  The table is in memory.  No message is read and no network call is
+made.
+
+=cut
+
+sub provider_abuse_for_network {
+	my $self = shift;
+	my $name = shift;
+
+	croak('provider_abuse_for_network() needs a network name')
+		unless(defined($name) && length($name));
+
+	return $self->_provider_abuse_for_network($name);
 }
 
 # -----------------------------------------------------------------------
@@ -4044,24 +4109,151 @@ sub _rdap_lookup :Protected {
 	my $res = eval { $ua->get("https://rdap.arin.net/registry/ip/$safe_ip") };
 	return {} unless $res && $res->is_success();
 
-	my $j = $res->decoded_content();
+	return $self->_parse_rdap_json($res->decoded_content());
+}
+
+# Decode one RDAP answer.  The first "name" in an RDAP answer is the network
+# name (SD-VIN, NET-144-202-72-0-23), not the owner's company; the company is
+# in the registrant entity's vCard, and the abuse address is in the entity
+# whose role is "abuse" or in an email property marked as abuse.  The JSON is
+# decoded properly instead of matched with patterns, which missed both.
+sub _parse_rdap_json :Private {
+	my ($self, $text) = @_;
+
+	return {} unless(defined($text) && length($text));
+
+	my $data = eval { JSON::PP->new->decode($text) };
+	return {} unless(ref($data) eq 'HASH');
+
 	my %info;
-
-	# Extract organisation name from the JSON response
-	if ($j =~ /"name"\s*:\s*"([^"]+)"/)   { $info{org}    = $1 }
-	if ($j =~ /"handle"\s*:\s*"([^"]+)"/) { $info{handle} = $1 }
-
-	# Extract abuse email from the vcardArray contact block
-	if ($j =~ /"abuse".*?"email"\s*:\s*"([^"]+)"/s) {
-		$info{abuse} = $1;
-	} elsif ($j =~ /"email"\s*:\s*"([^@"]+@[^"]+)"/) {
-		$info{abuse} = $1;
+	if(defined($data->{'handle'}) && !ref($data->{'handle'}) && length($data->{'handle'})) {
+		$info{'handle'} = $data->{'handle'};
+	}
+	if(defined($data->{'country'}) && !ref($data->{'country'}) && $data->{'country'} =~ /\A([A-Za-z]{2})\z/) {
+		$info{'country'} = uc($1);
 	}
 
-	# Country code from the network's country field
-	if ($j =~ /"country"\s*:\s*"([A-Z]{2})"/) { $info{country} = $1 }
+	my ($registrant_org, $role_org, $other_org);
+	my ($abuse_role, $abuse_typed);
+
+	foreach my $entity (@{ $self->_rdap_entities($data) }) {
+		my %roles = map { lc($_) => 1 }
+			grep { defined($_) && !ref($_) } @{ $entity->{'roles'} || [] };
+
+		my ($email, $abuse_email) = $self->_rdap_entity_emails($entity);
+		if($roles{'abuse'}) {
+			$abuse_role //= $abuse_email // $email;
+		} else {
+			$abuse_typed //= $abuse_email;
+		}
+
+		my $org = $self->_rdap_entity_org($entity);
+		next unless(defined($org));
+		if($roles{'registrant'}) {
+			$registrant_org //= $org;
+		} elsif($roles{'abuse'} || $roles{'administrative'} || $roles{'technical'}) {
+			$role_org //= $org;
+		} else {
+			$other_org //= $org;
+		}
+	}
+
+	my $abuse = $abuse_role // $abuse_typed;
+	$info{'abuse'} = $abuse if(defined($abuse));
+
+	my $org = $registrant_org // $role_org // $other_org;
+	# No entity named a company: keep the answer's own name, as before, so a
+	# simple RDAP answer still says something.
+	if(!defined($org) && defined($data->{'name'}) && !ref($data->{'name'}) && length($data->{'name'})) {
+		$org = $data->{'name'};
+	}
+	$info{'org'} = $org if(defined($org));
 
 	return \%info;
+}
+
+# Every entity in an RDAP answer, including entities nested inside another
+# (ARIN puts the abuse contact inside the registrant entity).
+sub _rdap_entities :Private {
+	my ($self, $node, $out) = @_;
+
+	$out ||= [];
+	return $out unless(ref($node) eq 'HASH');
+
+	if(ref($node->{'entities'}) eq 'ARRAY') {
+		foreach my $entity (@{ $node->{'entities'} }) {
+			next unless(ref($entity) eq 'HASH');
+			push @{ $out }, $entity;
+			$self->_rdap_entities($entity, $out);
+		}
+	}
+
+	return $out;
+}
+
+# The vCard properties of one RDAP entity: first any email address, then any
+# email marked as an abuse address.
+sub _rdap_entity_emails :Private {
+	my ($self, $entity) = @_;
+
+	my $vcard = $entity->{'vcardArray'};
+	return unless(ref($vcard) eq 'ARRAY' && @{ $vcard } >= 2 && ref($vcard->[1]) eq 'ARRAY');
+
+	my ($first, $abuse);
+	foreach my $prop (@{ $vcard->[1] }) {
+		next unless(ref($prop) eq 'ARRAY' && @{ $prop } >= 4);
+		next unless(defined($prop->[0]) && !ref($prop->[0]) && lc($prop->[0]) eq 'email');
+
+		my $value = $prop->[3];
+		$value = $value->[0] if(ref($value) eq 'ARRAY');
+		next unless(defined($value) && !ref($value) && $value =~ /\A[^\@\s]+\@[^\@\s]+\z/);
+
+		my $is_abuse = 0;
+		if(ref($prop->[1]) eq 'HASH') {
+			my $type = $prop->[1]->{'type'};
+			my @types = ref($type) eq 'ARRAY' ? @{ $type } : (defined($type) ? ($type) : ());
+			$is_abuse = 1 if(grep { defined($_) && !ref($_) && lc($_) eq 'abuse' } @types);
+		}
+
+		$first //= $value;
+		$abuse //= $value if($is_abuse);
+	}
+
+	return ($first, $abuse);
+}
+
+# The company name in one RDAP entity's vCard.  An fn is used only when the
+# vCard says the entity is an organisation or a group: a person's name or a
+# maintainer handle such as CloudWebManage-MNT is not the owner's company.
+sub _rdap_entity_org :Private {
+	my ($self, $entity) = @_;
+
+	my $vcard = $entity->{'vcardArray'};
+	return unless(ref($vcard) eq 'ARRAY' && @{ $vcard } >= 2 && ref($vcard->[1]) eq 'ARRAY');
+
+	my ($fn, $org, $kind);
+	foreach my $prop (@{ $vcard->[1] }) {
+		next unless(ref($prop) eq 'ARRAY' && @{ $prop } >= 4);
+		next unless(defined($prop->[0]) && !ref($prop->[0]));
+		my $name = lc($prop->[0]);
+		next unless($name eq 'org' || $name eq 'fn' || $name eq 'kind');
+
+		my $value = $prop->[3];
+		$value = $value->[0] if(ref($value) eq 'ARRAY');
+		next unless(defined($value) && !ref($value));
+		$value =~ s/\A\s+//;
+		$value =~ s/\s+\z//;
+		next unless(length($value));
+
+		$org = $value if($name eq 'org' && !defined($org));
+		$fn = $value if($name eq 'fn' && !defined($fn));
+		$kind = lc($value) if($name eq 'kind' && !defined($kind));
+	}
+
+	return $org if(defined($org));
+	return $fn if(defined($fn) && (!defined($kind) || $kind eq 'org' || $kind eq 'group'));
+
+	return;
 }
 
 # _raw_whois( $query, $server ) -> string | undef
@@ -4268,6 +4460,39 @@ sub _parse_auth_results_cached :Private {
 # -----------------------------------------------------------------------
 # Private: provider-table lookups
 # -----------------------------------------------------------------------
+
+# _provider_abuse_for_network( $name ) -> hashref | undef
+#
+# Purpose:
+#   Look up a WHOIS network name in the C<netnames> lists of the provider
+#   table, for owners whose network names do not resemble their domains.
+#
+# Entry criteria:
+#   $name -- a defined network name such as 'SD-VIN'.
+#
+# Exit status:
+#   Returns the matching %PROVIDER_ABUSE entry hashref, undef otherwise.
+
+sub _provider_abuse_for_network :Private {
+	my ($self, $name) = @_;
+
+	(my $want = lc $name) =~ s/[^a-z0-9]+//g;
+	return unless(length($want));
+
+	my $overrides = $self->{provider_abuse} || {};
+	foreach my $table ($overrides, \%PROVIDER_ABUSE) {
+		foreach my $key (sort keys %{ $table }) {
+			my $entry = $table->{$key};
+			next unless(ref($entry) eq 'HASH' && $entry->{netnames});
+			foreach my $netname (@{ $entry->{netnames} }) {
+				(my $candidate = lc $netname) =~ s/[^a-z0-9]+//g;
+				return $entry if($candidate eq $want);
+			}
+		}
+	}
+
+	return;
+}
 
 # _provider_abuse_for_host( $host ) -> hashref | undef
 #

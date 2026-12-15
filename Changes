@@ -2,6 +2,21 @@ Revision history for Email-Abuse-Investigator
 
 0.15
 	[Enhancements]
+	- The RDAP lookup now decodes the JSON instead of matching it with
+	  patterns: the organisation comes from the registrant's vCard (falling
+	  back to a role object's company, not the network name), and the abuse
+	  desk comes from the entity with the abuse role or an email property
+	  marked abuse.  ARIN and RIPE answers such as Vultr's, OVH US's and
+	  Cloud Web Manage's now give the company and the address directly.
+
+	- %PROVIDER_ABUSE: added cloudwm.com (Cloud Web Manage,
+	  abuse@cloudwm.com), ovh.us (OVH US, abuse@ovh.us) and
+	  vultrusercontent.com (Vultr, abuse@vultr.com), so the forgers on
+	  CLOUDWEBMANAGE-EU-FR, SD-VIN and NET-144-202-72-0-23 have an abuse
+	  desk.  A WHOIS network name that does not resemble the owner's domain
+	  now finds its entry through a new optional netnames key and new
+	  provider_abuse_for_network().
+
 	- An abuse address at one of the five registries (apnic.net, arin.net,
 	  ripe.net, lacnic.net, afrinic.net), or the placeholder no-email@, is
 	  now treated as no contact: a report there only tells the registry to
