@@ -9,10 +9,10 @@ requires 'IO::Socket::INET';
 requires 'JSON::PP';
 requires 'MIME::Base64';
 requires 'MIME::QuotedPrint';
-requires 'Object::Configure';
+requires 'Object::Configure', '0.28';
 requires 'POSIX';
 requires 'Params::Get';
-requires 'Params::Validate::Strict', '0.34';
+requires 'Params::Validate::Strict', '0.44';
 requires 'Readonly';
 requires 'Readonly::Values::Months';
 requires 'Socket';
@@ -23,7 +23,7 @@ requires 'XML::PP';
 requires 'autodie';
 
 on 'configure' => sub {
-	requires 'ExtUtils::MakeMaker', '6.64';
+	requires 'ExtUtils::MakeMaker', '6.64';   # Minimum version for TEST_REQUIRES
 };
 
 on 'test' => sub {
@@ -34,7 +34,7 @@ on 'test' => sub {
 	requires 'POSIX';
 	requires 'Scalar::Util';
 	requires 'Test::DescribeMe';
-	requires 'Test::Mockingbird';
+	requires 'Test::Mockingbird', '0.15';
 	requires 'Test::Most';
 	requires 'Test::Needs';
 	requires 'Test::Returns';
