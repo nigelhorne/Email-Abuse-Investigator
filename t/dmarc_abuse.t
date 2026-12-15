@@ -83,7 +83,7 @@ write_file($RUNNER, <<'RUNNER');
 use strict;
 use warnings;
 
-my ($map_file, $script) = @ARGV;
+my ($map_file, $script, @args) = @ARGV;
 
 use Email::Abuse::Investigator::DMARC;
 
@@ -104,10 +104,11 @@ close($map);
 		return $map{$ip};
 	};
 	$0 = $script;
+	@ARGV = @args;
 	do $script;
 }
 
-die "the script returned without exiting\n";
+die "the script returned without exiting: " . ($@ || $!) . "\n";
 RUNNER
 
 # Run the programme, return (exit status, stdout, stderr).  Output goes to files

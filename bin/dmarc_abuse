@@ -23,7 +23,11 @@ use Pod::Usage qw(pod2usage);
 
 use Email::Abuse::Investigator::DMARC;
 
-my $home = $ENV{'HOME'} || (getpwuid($<))[7] || '.';
+# getpwuid is not implemented on Windows, where the profile directory is in
+# USERPROFILE instead.
+my $home = $ENV{'HOME'} || $ENV{'USERPROFILE'}
+	|| ($^O eq 'MSWin32' ? undef : (getpwuid($<))[7])
+	|| '.';
 my $DEFAULT_DIR = $ENV{'DMARC_DIR'} || "$home/Downloads";
 
 # The names a report may have.  A reporter sends XML, and may compress it first.
