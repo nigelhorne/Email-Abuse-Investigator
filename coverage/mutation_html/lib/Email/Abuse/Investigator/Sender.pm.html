@@ -662,7 +662,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  282: }
 </span><span class="">  283: 
 </span><span class="">  284: sub build {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">285 → 314 → 319</span></span>  285: 	my ($self, %args) = @_;
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">285 → 316 → 321</span></span>  285: 	my ($self, %args) = @_;
 </span><span class="">  286: 
 </span><span class="">  287: 	my $to      = $args{&#39;to&#39;};
 </span><span class="">  288: 	my $subject = $args{&#39;subject&#39;} // &#39;&#39;;
@@ -680,152 +680,157 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  300: 	my @msg;
 </span><span class="">  301: 	push @msg, &#39;Date: &#39; . strftime(&#39;%a, %d %b %Y %H:%M:%S +0000&#39;, gmtime);
 </span><span class="">  302: 	push @msg, &#39;From: &#39; . $self-&gt;{&#39;from&#39;};
-</span><span class="">  303: 	push @msg, &#39;To: &#39; . $to;
-</span><span class="">  304: 	push @msg, &#39;Subject: &#39; . $subject;
-</span><span class="">  305: 	push @msg, &#39;Message-ID: &#39; . sprintf(&#39;&lt;%s.%s@%s&gt;&#39;, $stamp, $unique, $host);
-</span><span class="">  306: 	push @msg, &#39;MIME-Version: 1.0&#39;;
-</span><span class="">  307: 	push @msg, &#39;Content-Type: &#39; . shift(@type) . &#39;;&#39;;
-</span><span class="">  308: 	push @msg, &quot;    $_;&quot; foreach(@type);
-</span><span class="">  309: 	push @msg, sprintf(&#39;    boundary=&quot;%s&quot;&#39;, $boundary);
-</span><span class="">  310: 	push @msg, &#39;X-Mailer: &#39; . ($args{&#39;x_mailer&#39;} // &#39;Email::Abuse::Investigator&#39;);
-</span><span class="">  311: 	push @msg, &#39;X-Report-Monitor: &#39; . $self-&gt;{&#39;bcc&#39;} if(length($self-&gt;{&#39;bcc&#39;}));
-</span><span class="">  312: 	push @msg, &#39;&#39;;
-</span><span class="">  313: 
-</span><span class="">  314: 	if($args{&#39;preamble&#39;}) {
-</span><span class="">  315: 		push @msg, @{ $args{&#39;preamble&#39;} };
-</span><span class="">  316: 		push @msg, &#39;&#39;;
-</span><span class="">  317: 	}
-</span><span class="">  318: 
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">319 → 319 → 326</span></span>  319: 	foreach my $part (@parts) {
-</span><span class="">  320: 		push @msg, &#39;--&#39; . $boundary;
-</span><span class="">  321: 		push @msg, @{ $part-&gt;{&#39;headers&#39;} // [] };
-</span><span class="">  322: 		push @msg, &#39;&#39;;
-</span><span class="">  323: 		push @msg, $part-&gt;{&#39;body&#39;} // &#39;&#39;;
-</span><span class="">  324: 	}
-</span><span class="">  325: 
-</span><span class="">  326: 	push @msg, &#39;--&#39; . $boundary . &#39;--&#39;;
-</span><span class="">  327: 	push @msg, &#39;&#39;;
-</span><span class="">  328: 
-</span><span class="">  329: 	return join(&quot;\r\n&quot;, @msg);
-</span><span class="">  330: }
-</span><span class="">  331: 
-</span><span class="">  332: sub send {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">333 → 339 → 348</span></span>  333: 	my ($self, %args) = @_;
-</span><span class="">  334: 
-</span><span class="">  335: 	my $to   = $args{&#39;to&#39;};
-</span><span class="">  336: 	my $mail = $args{&#39;message&#39;} // &#39;&#39;;
-</span><span class="">  337: 
-</span><span class="">  338: 	# Developer aid: a path in the named variable gets a copy of the message.
-</span><span class="">  339: 	if(my $var = $args{&#39;dump_env&#39;}) {
-</span><span class="">  340: 		my $path = $ENV{$var} // &#39;&#39;;
-</span><span class="">  341: 		if(length($path) &amp;&amp; open(my $fh, &#39;&gt;&#39;, $path)) {
-</span><span class="">  342: 			print {$fh} $mail;
-</span><span class="">  343: 			close($fh);
-</span><span class="">  344: 			warn &quot;MIME message written to $path\n&quot;;
-</span><span class="">  345: 		}
-</span><span class="">  346: 	}
-</span><span class="">  347: 
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">348 → 355 → 362</span></span>  348: 	my $smtp = eval {
-</span><span class="">  349: 		Net::SMTP-&gt;new(
-</span><span class="">  350: 			$args{&#39;smtp_host&#39;},
-</span><span class="">  351: 			&#39;Port&#39;    =&gt; $args{&#39;smtp_port&#39;},
-</span><span class="">  352: 			&#39;Timeout&#39; =&gt; $self-&gt;{&#39;timeout&#39;},
-</span><span class="">  353: 		);
-</span><span class="">  354: 	};
-</span><span class="">  355: 	unless($smtp) {
-</span><span class="">  356: 		my $why = $@ || &#39;no reason given&#39;;
-</span><span class="">  357: 		$why =~ s/\s+\z//;
-</span><span class="">  358: 		warn &quot;SMTP connect to $args{&#39;smtp_host&#39;}:$args{&#39;smtp_port&#39;} failed: $why\n&quot;;
-</span><span class="">  359: 		return 0;
-</span><span class="">  360: 	}
-</span><span class="">  361: 
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">362 → 374 → 381</span></span>  362: 	my $ok = eval {
-</span><span class="">  363: 		# Null reverse-path per RFC 6650 s.3: a report must not bounce.
-</span><span class="">  364: 		$smtp-&gt;mail(&#39;&#39;) or die &quot;MAIL FROM failed\n&quot;;
-</span><span class="">  365: 		$smtp-&gt;to($to)  or die &quot;RCPT TO failed\n&quot;;
-</span><span class="">  366: 		$smtp-&gt;to($self-&gt;{&#39;bcc&#39;}) or die &quot;RCPT TO (bcc) failed\n&quot;
-</span><span class="">  367: 			if(length($self-&gt;{&#39;bcc&#39;}));
-</span><span class="">  368: 		$smtp-&gt;data()          or die &quot;DATA failed\n&quot;;
-</span><span class="">  369: 		$smtp-&gt;datasend($mail) or die &quot;datasend failed\n&quot;;
-</span><span class="">  370: 		$smtp-&gt;dataend()       or die &quot;dataend failed\n&quot;;
-</span><span class="">  371: 		$smtp-&gt;quit();
-</span><span class="">  372: 		1;
-</span><span class="">  373: 	};
-</span><span class="">  374: 	unless($ok) {
-</span><span class="">  375: 		my $why = $@ || &#39;unknown SMTP error&#39;;
-</span><span class="">  376: 		$why =~ s/\s+\z//;
-</span><span class="">  377: 		warn &quot;SMTP error sending to $to: $why\n&quot;;
-</span><span class="">  378: 		return 0;
-</span><span class="">  379: 	}
-</span><span class="">  380: 
-</span><span class="">  381: 	return 1;
-</span><span class="">  382: }
-</span><span class="">  383: 
-</span><span class="">  384: =head1 SEE ALSO
+</span><span class="">  303: 	# TODO: Data Flow Anomaly - ~U: to may be undefined
+</span><span class="">  304: 	push @msg, &#39;To: &#39; . $to;
+</span><span class="">  305: 	push @msg, &#39;Subject: &#39; . $subject;
+</span><span class="">  306: 	push @msg, &#39;Message-ID: &#39; . sprintf(&#39;&lt;%s.%s@%s&gt;&#39;, $stamp, $unique, $host);
+</span><span class="">  307: 	push @msg, &#39;MIME-Version: 1.0&#39;;
+</span><span class="">  308: 	# TODO: Data Flow Anomaly - ~U: an empty content_type leaves nothing to shift
+</span><span class="">  309: 	push @msg, &#39;Content-Type: &#39; . shift(@type) . &#39;;&#39;;
+</span><span class="">  310: 	push @msg, &quot;    $_;&quot; foreach(@type);
+</span><span class="">  311: 	push @msg, sprintf(&#39;    boundary=&quot;%s&quot;&#39;, $boundary);
+</span><span class="">  312: 	push @msg, &#39;X-Mailer: &#39; . ($args{&#39;x_mailer&#39;} // &#39;Email::Abuse::Investigator&#39;);
+</span><span class="">  313: 	push @msg, &#39;X-Report-Monitor: &#39; . $self-&gt;{&#39;bcc&#39;} if(length($self-&gt;{&#39;bcc&#39;}));
+</span><span class="">  314: 	push @msg, &#39;&#39;;
+</span><span class="">  315: 
+</span><span class="">  316: 	if($args{&#39;preamble&#39;}) {
+</span><span class="">  317: 		push @msg, @{ $args{&#39;preamble&#39;} };
+</span><span class="">  318: 		push @msg, &#39;&#39;;
+</span><span class="">  319: 	}
+</span><span class="">  320: 
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">321 → 321 → 328</span></span>  321: 	foreach my $part (@parts) {
+</span><span class="">  322: 		push @msg, &#39;--&#39; . $boundary;
+</span><span class="">  323: 		push @msg, @{ $part-&gt;{&#39;headers&#39;} // [] };
+</span><span class="">  324: 		push @msg, &#39;&#39;;
+</span><span class="">  325: 		push @msg, $part-&gt;{&#39;body&#39;} // &#39;&#39;;
+</span><span class="">  326: 	}
+</span><span class="">  327: 
+</span><span class="">  328: 	push @msg, &#39;--&#39; . $boundary . &#39;--&#39;;
+</span><span class="">  329: 	push @msg, &#39;&#39;;
+</span><span class="">  330: 
+</span><span class="">  331: 	return join(&quot;\r\n&quot;, @msg);
+</span><span class="">  332: }
+</span><span class="">  333: 
+</span><span class="">  334: sub send {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">335 → 341 → 351</span></span>  335: 	my ($self, %args) = @_;
+</span><span class="">  336: 
+</span><span class="">  337: 	my $to   = $args{&#39;to&#39;};
+</span><span class="">  338: 	my $mail = $args{&#39;message&#39;} // &#39;&#39;;
+</span><span class="">  339: 
+</span><span class="">  340: 	# Developer aid: a path in the named variable gets a copy of the message.
+</span><span class="">  341: 	if(my $var = $args{&#39;dump_env&#39;}) {
+</span><span class="">  342: 		my $path = $ENV{$var} // &#39;&#39;;
+</span><span class="">  343: 		if(length($path) &amp;&amp; open(my $fh, &#39;&gt;&#39;, $path)) {
+</span><span class="">  344: 			print {$fh} $mail;
+</span><span class="">  345: 			# TODO: Data Flow Anomaly - D~: the results of print and close are discarded, so a failed write is reported as written
+</span><span class="">  346: 			close($fh);
+</span><span class="">  347: 			warn &quot;MIME message written to $path\n&quot;;
+</span><span class="">  348: 		}
+</span><span class="">  349: 	}
+</span><span class="">  350: 
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">351 → 358 → 366</span></span>  351: 	my $smtp = eval {
+</span><span class="">  352: 		Net::SMTP-&gt;new(
+</span><span class="">  353: 			$args{&#39;smtp_host&#39;},
+</span><span class="">  354: 			&#39;Port&#39;    =&gt; $args{&#39;smtp_port&#39;},
+</span><span class="">  355: 			&#39;Timeout&#39; =&gt; $self-&gt;{&#39;timeout&#39;},
+</span><span class="">  356: 		);
+</span><span class="">  357: 	};
+</span><span class="">  358: 	unless($smtp) {
+</span><span class="">  359: 		my $why = $@ || &#39;no reason given&#39;;
+</span><span class="">  360: 		$why =~ s/\s+\z//;
+</span><span class="">  361: 		# TODO: Data Flow Anomaly - ~U: smtp_host and smtp_port may be undefined
+</span><span class="">  362: 		warn &quot;SMTP connect to $args{&#39;smtp_host&#39;}:$args{&#39;smtp_port&#39;} failed: $why\n&quot;;
+</span><span class="">  363: 		return 0;
+</span><span class="">  364: 	}
+</span><span class="">  365: 
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">366 → 379 → 386</span></span>  366: 	my $ok = eval {
+</span><span class="">  367: 		# Null reverse-path per RFC 6650 s.3: a report must not bounce.
+</span><span class="">  368: 		$smtp-&gt;mail(&#39;&#39;) or die &quot;MAIL FROM failed\n&quot;;
+</span><span class="">  369: 		$smtp-&gt;to($to)  or die &quot;RCPT TO failed\n&quot;;
+</span><span class="">  370: 		$smtp-&gt;to($self-&gt;{&#39;bcc&#39;}) or die &quot;RCPT TO (bcc) failed\n&quot;
+</span><span class="">  371: 			if(length($self-&gt;{&#39;bcc&#39;}));
+</span><span class="">  372: 		$smtp-&gt;data()          or die &quot;DATA failed\n&quot;;
+</span><span class="">  373: 		$smtp-&gt;datasend($mail) or die &quot;datasend failed\n&quot;;
+</span><span class="">  374: 		$smtp-&gt;dataend()       or die &quot;dataend failed\n&quot;;
+</span><span class="">  375: 		$smtp-&gt;quit();
+</span><span class="">  376: 		1;
+</span><span class="">  377: 	};
+</span><span class="">  378: 	# TODO: Data Flow Anomaly - O~: after a failure the connection is neither quit nor closed
+</span><span class="">  379: 	unless($ok) {
+</span><span class="">  380: 		my $why = $@ || &#39;unknown SMTP error&#39;;
+</span><span class="">  381: 		$why =~ s/\s+\z//;
+</span><span class="">  382: 		warn &quot;SMTP error sending to $to: $why\n&quot;;
+</span><span class="">  383: 		return 0;
+</span><span class="">  384: 	}
 </span><span class="">  385: 
-</span><span class="">  386: L&lt;Email::Abuse::Investigator&gt;
-</span><span class="">  387: 
-</span><span class="">  388: RFC 6650 -- Creation and Use of Email Feedback Reports:
-</span><span class="">  389: L&lt;https://datatracker.ietf.org/doc/html/rfc6650&gt;
+</span><span class="">  386: 	return 1;
+</span><span class="">  387: }
+</span><span class="">  388: 
+</span><span class="">  389: =head1 SEE ALSO
 </span><span class="">  390: 
-</span><span class="">  391: =head1 AUTHOR
+</span><span class="">  391: L&lt;Email::Abuse::Investigator&gt;
 </span><span class="">  392: 
-</span><span class="">  393: Nigel Horne, C&lt;&lt; &lt;njh at bandsman.co.uk&gt; &gt;&gt;
-</span><span class="">  394: 
-</span><span class="">  395: =head1 FORMAL SPECIFICATION
-</span><span class="">  396: 
-</span><span class="">  397: This part is for readers who know the Z notation.  You do not need it to use
-</span><span class="">  398: the class.
+</span><span class="">  393: RFC 6650 -- Creation and Use of Email Feedback Reports:
+</span><span class="">  394: L&lt;https://datatracker.ietf.org/doc/html/rfc6650&gt;
+</span><span class="">  395: 
+</span><span class="">  396: =head1 AUTHOR
+</span><span class="">  397: 
+</span><span class="">  398: Nigel Horne, C&lt;&lt; &lt;njh at bandsman.co.uk&gt; &gt;&gt;
 </span><span class="">  399: 
-</span><span class="">  400: =head2 types
+</span><span class="">  400: =head1 FORMAL SPECIFICATION
 </span><span class="">  401: 
-</span><span class="">  402:     [ADDRESS, BYTES, PART]
-</span><span class="">  403:     State == [ from, bcc : ADDRESS; timeout : N; sequence : N ]
+</span><span class="">  402: This part is for readers who know the Z notation.  You do not need it to use
+</span><span class="">  403: the class.
 </span><span class="">  404: 
-</span><span class="">  405: =head2 new
+</span><span class="">  405: =head2 types
 </span><span class="">  406: 
-</span><span class="">  407:     State&#39;; from? : ADDRESS
-</span><span class="">  408:     from? /= &#39;&#39; /\ from&#39; = from?
+</span><span class="">  407:     [ADDRESS, BYTES, PART]
+</span><span class="">  408:     State == [ from, bcc : ADDRESS; timeout : N; sequence : N ]
 </span><span class="">  409: 
-</span><span class="">  410: =head2 build
+</span><span class="">  410: =head2 new
 </span><span class="">  411: 
-</span><span class="">  412:     Delta State; to? : ADDRESS; parts? : seq PART; result! : BYTES
-</span><span class="">  413:     sequence&#39; = sequence + 1
-</span><span class="">  414:     messageId(result!) and boundary(result!) depend on sequence&#39;
-</span><span class="">  415: 
-</span><span class="">  416: =head2 send
-</span><span class="">  417: 
-</span><span class="">  418:     Xi State; to?, message? : BYTES; result! : BOOLEAN
-</span><span class="">  419:     result! &lt;=&gt; the relay accepted message? for to? (and for bcc if bcc /= &#39;&#39;)
+</span><span class="">  412:     State&#39;; from? : ADDRESS
+</span><span class="">  413:     from? /= &#39;&#39; /\ from&#39; = from?
+</span><span class="">  414: 
+</span><span class="">  415: =head2 build
+</span><span class="">  416: 
+</span><span class="">  417:     Delta State; to? : ADDRESS; parts? : seq PART; result! : BYTES
+</span><span class="">  418:     sequence&#39; = sequence + 1
+</span><span class="">  419:     messageId(result!) and boundary(result!) depend on sequence&#39;
 </span><span class="">  420: 
-</span><span class="">  421: =head1 STATE DIAGRAM
+</span><span class="">  421: =head2 send
 </span><span class="">  422: 
-</span><span class="">  423:     new(from =&gt; ...)
-</span><span class="">  424:          |
-</span><span class="">  425:          v
-</span><span class="">  426:     +---------+   build(...): returns a message; only the message
-</span><span class="">  427:     |  READY  |---+  counter goes up
-</span><span class="">  428:     |         |&lt;--+
-</span><span class="">  429:     +---------+
-</span><span class="">  430:          |  send(...)
-</span><span class="">  431:          v
-</span><span class="">  432:     +-------------+  relay accepts  -&gt; returns true,  back to READY
-</span><span class="">  433:     |  TALKING TO |
-</span><span class="">  434:     |  THE RELAY  |  cannot connect -&gt; prints why, returns false,
-</span><span class="">  435:     +-------------+  or refuses        back to READY
-</span><span class="">  436: 
-</span><span class="">  437: send() keeps no connection: each call connects and quits (or gives up).
-</span><span class="">  438: 
-</span><span class="">  439: =head1 LICENSE AND COPYRIGHT
-</span><span class="">  440: 
-</span><span class="">  441: Copyright 2026 Nigel Horne.
-</span><span class="">  442: 
-</span><span class="">  443: This program is released under the GNU General Public License, version 2
-</span><span class="">  444: (gpl_2), as in the F&lt;LICENSE&gt; file.
+</span><span class="">  423:     Xi State; to?, message? : BYTES; result! : BOOLEAN
+</span><span class="">  424:     result! &lt;=&gt; the relay accepted message? for to? (and for bcc if bcc /= &#39;&#39;)
+</span><span class="">  425: 
+</span><span class="">  426: =head1 STATE DIAGRAM
+</span><span class="">  427: 
+</span><span class="">  428:     new(from =&gt; ...)
+</span><span class="">  429:          |
+</span><span class="">  430:          v
+</span><span class="">  431:     +---------+   build(...): returns a message; only the message
+</span><span class="">  432:     |  READY  |---+  counter goes up
+</span><span class="">  433:     |         |&lt;--+
+</span><span class="">  434:     +---------+
+</span><span class="">  435:          |  send(...)
+</span><span class="">  436:          v
+</span><span class="">  437:     +-------------+  relay accepts  -&gt; returns true,  back to READY
+</span><span class="">  438:     |  TALKING TO |
+</span><span class="">  439:     |  THE RELAY  |  cannot connect -&gt; prints why, returns false,
+</span><span class="">  440:     +-------------+  or refuses        back to READY
+</span><span class="">  441: 
+</span><span class="">  442: send() keeps no connection: each call connects and quits (or gives up).
+</span><span class="">  443: 
+</span><span class="">  444: =head1 LICENSE AND COPYRIGHT
 </span><span class="">  445: 
-</span><span class="">  446: =cut
+</span><span class="">  446: Copyright 2026 Nigel Horne.
 </span><span class="">  447: 
-</span><span class="">  448: 1;
+</span><span class="">  448: This program is released under the GNU General Public License, version 2
+</span><span class="">  449: (gpl_2), as in the F&lt;LICENSE&gt; file.
+</span><span class="">  450: 
+</span><span class="">  451: =cut
+</span><span class="">  452: 
+</span><span class="">  453: 1;
 </span></pre>
 
 <script>

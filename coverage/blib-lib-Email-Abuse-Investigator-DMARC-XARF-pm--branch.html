@@ -33,32 +33,32 @@ https://pjcj.net
 <tr><td class="h"><a id="L397">397</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">unless $by_domain{$domain}</td></tr>
 <tr><td class="h"><a id="L400">400</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless @domains</td></tr>
 <tr><td class="h"><a id="L406">406</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@domains &gt; 1)</td></tr>
-<tr><td class="h"><a id="L411">411</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$format eq &#39;v4&#39; ? :</td></tr>
-<tr><td class="h"><a id="L431">431</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length $facts-&gt;{&#39;domain&#39;} ? :</td></tr>
-<tr><td class="h"><a id="L461">461</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if length $id</td></tr>
-<tr><td class="h"><a id="L464">464</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (length $file and not $seen{$file}++)</td></tr>
-<tr><td class="h"><a id="L473">473</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if not defined $begin or $from &lt; $begin</td></tr>
-<tr><td class="h"><a id="L474">474</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if not defined $end or $to &gt; $end</td></tr>
-<tr><td class="h"><a id="L479">479</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless length $from_header</td></tr>
-<tr><td class="h"><a id="L504">504</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length $facts-&gt;{&#39;domain&#39;} ? :</td></tr>
-<tr><td class="h"><a id="L509">509</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if (length $ids) { }</td></tr>
-<tr><td class="h"><a id="L518">518</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length $facts-&gt;{&#39;dkim&#39;} ? :</td></tr>
+<tr><td class="h"><a id="L412">412</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$format eq &#39;v4&#39; ? :</td></tr>
+<tr><td class="h"><a id="L432">432</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length $facts-&gt;{&#39;domain&#39;} ? :</td></tr>
+<tr><td class="h"><a id="L462">462</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if length $id</td></tr>
+<tr><td class="h"><a id="L465">465</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (length $file and not $seen{$file}++)</td></tr>
+<tr><td class="h"><a id="L474">474</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if not defined $begin or $from &lt; $begin</td></tr>
+<tr><td class="h"><a id="L475">475</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if not defined $end or $to &gt; $end</td></tr>
+<tr><td class="h"><a id="L480">480</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless length $from_header</td></tr>
+<tr><td class="h"><a id="L506">506</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length $facts-&gt;{&#39;domain&#39;} ? :</td></tr>
+<tr><td class="h"><a id="L511">511</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if (length $ids) { }</td></tr>
+<tr><td class="h"><a id="L520">520</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length $facts-&gt;{&#39;dkim&#39;} ? :</td></tr>
 <tr><td class="h"></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length $facts-&gt;{&#39;spf&#39;} ? :</td></tr>
-<tr><td class="h"><a id="L521">521</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if (@ours)</td></tr>
-<tr><td class="h"><a id="L523">523</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length $facts-&gt;{&#39;domain&#39;} ? :</td></tr>
-<tr><td class="h"><a id="L529">529</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length $facts-&gt;{&#39;domain&#39;} ? :</td></tr>
-<tr><td class="h"><a id="L540">540</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $reporter and length $reporter</td></tr>
-<tr><td class="h"><a id="L542">542</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($reporter =~ /\A[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,}\z/)</td></tr>
-<tr><td class="h"><a id="L572">572</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length $report-&gt;{&#39;reporter&#39;} ? :</td></tr>
+<tr><td class="h"><a id="L523">523</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if (@ours)</td></tr>
+<tr><td class="h"><a id="L525">525</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length $facts-&gt;{&#39;domain&#39;} ? :</td></tr>
+<tr><td class="h"><a id="L531">531</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length $facts-&gt;{&#39;domain&#39;} ? :</td></tr>
+<tr><td class="h"><a id="L542">542</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $reporter and length $reporter</td></tr>
+<tr><td class="h"><a id="L544">544</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($reporter =~ /\A[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,}\z/)</td></tr>
+<tr><td class="h"><a id="L575">575</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length $report-&gt;{&#39;reporter&#39;} ? :</td></tr>
 <tr><td class="h"></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length $facts-&gt;{&#39;domain&#39;} ? :</td></tr>
-<tr><td class="h"><a id="L574">574</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if length $report-&gt;{&#39;report_id&#39;}</td></tr>
-<tr><td class="h"><a id="L593">593</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $bytes =~ /\A\x1f\x8b/</td></tr>
-<tr><td class="h"><a id="L594">594</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $bytes =~ /\APK\x03\x04/</td></tr>
-<tr><td class="h"><a id="L631">631</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length $name ? :</td></tr>
-<tr><td class="h"><a id="L664">664</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length $facts-&gt;{&#39;domain&#39;} ? :</td></tr>
-<tr><td class="h"><a id="L685">685</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($facts-&gt;{&#39;dkim&#39;} // &quot;&quot;) eq &quot;fail&quot;</td></tr>
-<tr><td class="h"><a id="L686">686</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($facts-&gt;{&#39;spf&#39;} // &quot;&quot;) eq &quot;fail&quot;</td></tr>
-<tr><td class="h"><a id="L710">710</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length $domain ? :</td></tr>
+<tr><td class="h"><a id="L577">577</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if length $report-&gt;{&#39;report_id&#39;}</td></tr>
+<tr><td class="h"><a id="L596">596</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $bytes =~ /\A\x1f\x8b/</td></tr>
+<tr><td class="h"><a id="L597">597</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $bytes =~ /\APK\x03\x04/</td></tr>
+<tr><td class="h"><a id="L634">634</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length $name ? :</td></tr>
+<tr><td class="h"><a id="L667">667</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length $facts-&gt;{&#39;domain&#39;} ? :</td></tr>
+<tr><td class="h"><a id="L688">688</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($facts-&gt;{&#39;dkim&#39;} // &quot;&quot;) eq &quot;fail&quot;</td></tr>
+<tr><td class="h"><a id="L689">689</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($facts-&gt;{&#39;spf&#39;} // &quot;&quot;) eq &quot;fail&quot;</td></tr>
+<tr><td class="h"><a id="L713">713</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length $domain ? :</td></tr>
 <tr><td class="h"></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length $domain ? :</td></tr>
 </table>
 </body>

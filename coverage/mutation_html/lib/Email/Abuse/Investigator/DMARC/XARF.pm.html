@@ -730,7 +730,7 @@ is( func(VALUE_AT_BOUNDARY), EXPECTED, &#39;Test boundary behaviour&#39; );
 </span><span class="">  331: This part is for readers who know the Z notation.  You do not need it to use
 </span><span class="">  332: the class.
 </span><span class="">  333: 
-</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values.">  334: =head2 types
+</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths.">  334: =head2 types
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -799,7 +799,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  379: # -----------------------------------------------------------------------
 </span><span class="">  380: 
 </span><span class="">  381: sub _documents {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">382 → 388 → 420</span></span>  382: 	my ($self, $format, $group, $records) = @_;
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">382 → 388 → 421</span></span>  382: 	my ($self, $format, $group, $records) = @_;
 </span><span class="">  383: 
 </span><span class="">  384: 	croak(&#39;an abuse group is required&#39;) unless(ref($group) eq &#39;HASH&#39;);
 </span><span class="">  385: 	croak(&#39;the records that built the group are required&#39;) unless(ref($records) eq &#39;ARRAY&#39;);
@@ -824,318 +824,321 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  404: 
 </span><span class="">  405: 			# The group&#39;s count covers every domain, so it is split here
 </span><span class="">  406: 			if(@domains &gt; 1) {
-</span><span class="">  407: 				$facts-&gt;{&#39;count&#39;} = 0;
-</span><span class="">  408: 				$facts-&gt;{&#39;count&#39;} += $_-&gt;{&#39;count&#39;} // 0 foreach(@{ $by_domain{$domain} });
-</span><span class="">  409: 			}
-</span><span class="">  410: 
-</span><span class="">  411: 			my $document = ($format eq &#39;v4&#39;) ? $self-&gt;_v4_document($facts) : $self-&gt;_v3_document($facts);
-</span><span class="">  412: 
-</span><span class="">  413: 			push @built, {
-</span><span class="">  414: 				&#39;name&#39;     =&gt; $self-&gt;_file_name($facts),
-</span><span class="">  415: 				&#39;document&#39; =&gt; $document,
-</span><span class="">  416: 			};
-</span><span class="">  417: 		}
-</span><span class="">  418: 	}
-</span><span class="">  419: 
-</span><span class="">  420: 	return @built;
-</span><span class="">  421: }
-</span><span class="">  422: 
-</span><span class="">  423: # The file name holds the domain, the first day of the report period and the
-</span><span class="">  424: # address, so a person can tell the files apart without opening them.
-</span><span class="">  425: sub _file_name {
-</span><span class="">  426: 	my ($self, $facts) = @_;
-</span><span class="">  427: 
-</span><span class="">  428: 	return join(&#39;-&#39;,
-</span><span class="">  429: 		length($facts-&gt;{&#39;domain&#39;}) ? _safe($facts-&gt;{&#39;domain&#39;}) : &#39;forgery&#39;,
-</span><span class="">  430: 		strftime(&#39;%Y-%m-%d&#39;, gmtime($facts-&gt;{&#39;begin&#39;})),
-</span><span class="">  431: 		_safe($facts-&gt;{&#39;ip&#39;}),
-</span><span class="">  432: 	) . &#39;.xarf.json&#39;;
-</span><span class="">  433: }
-</span><span class="">  434: 
-</span><span class="">  435: # The domain and address come from somebody else&#39;s report, so only characters
-</span><span class="">  436: # that are safe in a file name on every system are kept.  The colons of an
-</span><span class="">  437: # IPv6 address become hyphens, because Windows does not allow them.
-</span><span class="">  438: sub _safe {
-</span><span class="">  439: 	my $text = shift;
-</span><span class="">  440: 
-</span><span class="">  441: 	$text =~ tr/:/-/;
-</span><span class="">  442: 	$text =~ s/[^A-Za-z0-9._-]+/_/g;
-</span><span class="">  443: 	$text =~ s/\.{2,}/./g;
-</span><span class="">  444: 
-</span><span class="">  445: 	return $text;
-</span><span class="">  446: }
-</span><span class="">  447: 
-</span><span class="">  448: # What the report says, gathered into one place so that both versions use it.
-</span><span class="">  449: sub _facts {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">450 → 459 → 477</span></span>  450: 	my ($self, $group, $entry, $records) = @_;
-</span><span class="">  451: 
-</span><span class="">  452: 	my $ip = $entry-&gt;{&#39;ip&#39;};
-</span><span class="">  453: 	my @mine = @{ $records };
-</span><span class="">  454: 
-</span><span class="">  455: 	my $first = $mine[0];
-</span><span class="">  456: 
-</span><span class="">  457: 	my (@files, @reports, %seen);
-</span><span class="">  458: 	my ($begin, $end);
-</span><span class="">  459: 	foreach my $record (@mine) {
-</span><span class="">  460: 		my $id = $record-&gt;{&#39;report_id&#39;} // &#39;&#39;;
-</span><span class="">  461: 		push @reports, $id if(length($id));
-</span><span class="">  462: 
-</span><span class="">  463: 		my $file = $record-&gt;{&#39;source_file&#39;} // &#39;&#39;;
-</span><span class="">  464: 		if(length($file) &amp;&amp; !$seen{$file}++) {
-</span><span class="">  465: 			push @files, {
-</span><span class="">  466: 				&#39;file&#39;      =&gt; $file,
-</span><span class="">  467: 				&#39;report_id&#39; =&gt; $id,
-</span><span class="">  468: 				&#39;reporter&#39;  =&gt; $record-&gt;{&#39;reporter&#39;} // &#39;&#39;,
-</span><span class="">  469: 			};
-</span><span class="">  470: 		}
-</span><span class="">  471: 
-</span><span class="">  472: 		my ($from, $to) = ($record-&gt;{&#39;begin&#39;} // 0, $record-&gt;{&#39;end&#39;} // 0);
-</span><span class="">  473: 		$begin = $from if(!defined($begin) || $from &lt; $begin);
-</span><span class="">  474: 		$end   = $to   if(!defined($end)   || $to   &gt; $end);
-</span><span class="">  475: 	}
-</span><span class="">  476: 
-</span><span class="">  477: 	my $domain = $first-&gt;{&#39;domain&#39;} // &#39;&#39;;
-</span><span class="">  478: 	my $from_header = $first-&gt;{&#39;header_from&#39;} // &#39;&#39;;
-</span><span class="">  479: 	$from_header = $domain unless(length($from_header));
-</span><span class="">  480: 
-</span><span class="">  481: 	return {
-</span><span class="">  482: 		&#39;ip&#39;        =&gt; $ip,
-</span><span class="">  483: 		&#39;count&#39;     =&gt; $entry-&gt;{&#39;count&#39;} // 0,
-</span><span class="">  484: 		&#39;domain&#39;    =&gt; $domain,
-</span><span class="">  485: 		&#39;reporter&#39;  =&gt; $first-&gt;{&#39;reporter&#39;} // &#39;&#39;,
-</span><span class="">  486: 		&#39;begin&#39;     =&gt; $begin // 0,
-</span><span class="">  487: 		&#39;end&#39;       =&gt; $end // 0,
-</span><span class="">  488: 		&#39;reports&#39;   =&gt; \@reports,
-</span><span class="">  489: 		&#39;files&#39;     =&gt; \@files,
-</span><span class="">  490: 		&#39;dkim&#39;      =&gt; $first-&gt;{&#39;dkim&#39;} // &#39;&#39;,
-</span><span class="">  491: 		&#39;spf&#39;       =&gt; $first-&gt;{&#39;spf&#39;} // &#39;&#39;,
-</span><span class="">  492: 		&#39;smtp_from&#39; =&gt; &#39;forged@&#39; . $from_header,
-</span><span class="">  493: 		&#39;group&#39;     =&gt; $group,
-</span><span class="">  494: 	};
-</span><span class="">  495: }
-</span><span class="">  496: 
-</span><span class="">  497: # The words a person at the abuse desk reads first.  Short sentences, and no
-</span><span class="">  498: # blame: the report says what happened and which addresses are mine.
-</span><span class="">  499: sub _description {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">500 → 509 → 515</span></span>  500: 	my ($self, $facts) = @_;
-</span><span class="">  501: 
-</span><span class="">  502: 	my @parts;
-</span><span class="">  503: 	push @parts, sprintf(&#39;Forged email used %s as the header From domain.&#39;,
-</span><span class="">  504: 		length($facts-&gt;{&#39;domain&#39;}) ? $facts-&gt;{&#39;domain&#39;} : &#39;my domain&#39;);
-</span><span class="">  505: 
-</span><span class="">  506: 	my $reporter = $self-&gt;_reporter_name($facts-&gt;{&#39;reporter&#39;});
+</span><span class="">  407: 				# TODO: Data Flow Anomaly - DD: the count set by _facts() is redefined before it is read
+</span><span class="">  408: 				$facts-&gt;{&#39;count&#39;} = 0;
+</span><span class="">  409: 				$facts-&gt;{&#39;count&#39;} += $_-&gt;{&#39;count&#39;} // 0 foreach(@{ $by_domain{$domain} });
+</span><span class="">  410: 			}
+</span><span class="">  411: 
+</span><span class="">  412: 			my $document = ($format eq &#39;v4&#39;) ? $self-&gt;_v4_document($facts) : $self-&gt;_v3_document($facts);
+</span><span class="">  413: 
+</span><span class="">  414: 			push @built, {
+</span><span class="">  415: 				&#39;name&#39;     =&gt; $self-&gt;_file_name($facts),
+</span><span class="">  416: 				&#39;document&#39; =&gt; $document,
+</span><span class="">  417: 			};
+</span><span class="">  418: 		}
+</span><span class="">  419: 	}
+</span><span class="">  420: 
+</span><span class="">  421: 	return @built;
+</span><span class="">  422: }
+</span><span class="">  423: 
+</span><span class="">  424: # The file name holds the domain, the first day of the report period and the
+</span><span class="">  425: # address, so a person can tell the files apart without opening them.
+</span><span class="">  426: sub _file_name {
+</span><span class="">  427: 	my ($self, $facts) = @_;
+</span><span class="">  428: 
+</span><span class="">  429: 	return join(&#39;-&#39;,
+</span><span class="">  430: 		length($facts-&gt;{&#39;domain&#39;}) ? _safe($facts-&gt;{&#39;domain&#39;}) : &#39;forgery&#39;,
+</span><span class="">  431: 		strftime(&#39;%Y-%m-%d&#39;, gmtime($facts-&gt;{&#39;begin&#39;})),
+</span><span class="">  432: 		_safe($facts-&gt;{&#39;ip&#39;}),
+</span><span class="">  433: 	) . &#39;.xarf.json&#39;;
+</span><span class="">  434: }
+</span><span class="">  435: 
+</span><span class="">  436: # The domain and address come from somebody else&#39;s report, so only characters
+</span><span class="">  437: # that are safe in a file name on every system are kept.  The colons of an
+</span><span class="">  438: # IPv6 address become hyphens, because Windows does not allow them.
+</span><span class="">  439: sub _safe {
+</span><span class="">  440: 	my $text = shift;
+</span><span class="">  441: 
+</span><span class="">  442: 	$text =~ tr/:/-/;
+</span><span class="">  443: 	$text =~ s/[^A-Za-z0-9._-]+/_/g;
+</span><span class="">  444: 	$text =~ s/\.{2,}/./g;
+</span><span class="">  445: 
+</span><span class="">  446: 	return $text;
+</span><span class="">  447: }
+</span><span class="">  448: 
+</span><span class="">  449: # What the report says, gathered into one place so that both versions use it.
+</span><span class="">  450: sub _facts {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">451 → 460 → 478</span></span>  451: 	my ($self, $group, $entry, $records) = @_;
+</span><span class="">  452: 
+</span><span class="">  453: 	my $ip = $entry-&gt;{&#39;ip&#39;};
+</span><span class="">  454: 	my @mine = @{ $records };
+</span><span class="">  455: 
+</span><span class="">  456: 	my $first = $mine[0];
+</span><span class="">  457: 
+</span><span class="">  458: 	my (@files, @reports, %seen);
+</span><span class="">  459: 	my ($begin, $end);
+</span><span class="">  460: 	foreach my $record (@mine) {
+</span><span class="">  461: 		my $id = $record-&gt;{&#39;report_id&#39;} // &#39;&#39;;
+</span><span class="">  462: 		push @reports, $id if(length($id));
+</span><span class="">  463: 
+</span><span class="">  464: 		my $file = $record-&gt;{&#39;source_file&#39;} // &#39;&#39;;
+</span><span class="">  465: 		if(length($file) &amp;&amp; !$seen{$file}++) {
+</span><span class="">  466: 			push @files, {
+</span><span class="">  467: 				&#39;file&#39;      =&gt; $file,
+</span><span class="">  468: 				&#39;report_id&#39; =&gt; $id,
+</span><span class="">  469: 				&#39;reporter&#39;  =&gt; $record-&gt;{&#39;reporter&#39;} // &#39;&#39;,
+</span><span class="">  470: 			};
+</span><span class="">  471: 		}
+</span><span class="">  472: 
+</span><span class="">  473: 		my ($from, $to) = ($record-&gt;{&#39;begin&#39;} // 0, $record-&gt;{&#39;end&#39;} // 0);
+</span><span class="">  474: 		$begin = $from if(!defined($begin) || $from &lt; $begin);
+</span><span class="">  475: 		$end   = $to   if(!defined($end)   || $to   &gt; $end);
+</span><span class="">  476: 	}
+</span><span class="">  477: 
+</span><span class="">  478: 	my $domain = $first-&gt;{&#39;domain&#39;} // &#39;&#39;;
+</span><span class="">  479: 	my $from_header = $first-&gt;{&#39;header_from&#39;} // &#39;&#39;;
+</span><span class="">  480: 	$from_header = $domain unless(length($from_header));
+</span><span class="">  481: 
+</span><span class="">  482: 	return {
+</span><span class="">  483: 		&#39;ip&#39;        =&gt; $ip,
+</span><span class="">  484: 		&#39;count&#39;     =&gt; $entry-&gt;{&#39;count&#39;} // 0,
+</span><span class="">  485: 		&#39;domain&#39;    =&gt; $domain,
+</span><span class="">  486: 		&#39;reporter&#39;  =&gt; $first-&gt;{&#39;reporter&#39;} // &#39;&#39;,
+</span><span class="">  487: 		&#39;begin&#39;     =&gt; $begin // 0,
+</span><span class="">  488: 		&#39;end&#39;       =&gt; $end // 0,
+</span><span class="">  489: 		&#39;reports&#39;   =&gt; \@reports,
+</span><span class="">  490: 		&#39;files&#39;     =&gt; \@files,
+</span><span class="">  491: 		&#39;dkim&#39;      =&gt; $first-&gt;{&#39;dkim&#39;} // &#39;&#39;,
+</span><span class="">  492: 		&#39;spf&#39;       =&gt; $first-&gt;{&#39;spf&#39;} // &#39;&#39;,
+</span><span class="">  493: 		&#39;smtp_from&#39; =&gt; &#39;forged@&#39; . $from_header,
+</span><span class="">  494: 		# TODO: Data Flow Anomaly - D~: the group fact is never read
+</span><span class="">  495: 		&#39;group&#39;     =&gt; $group,
+</span><span class="">  496: 	};
+</span><span class="">  497: }
+</span><span class="">  498: 
+</span><span class="">  499: # The words a person at the abuse desk reads first.  Short sentences, and no
+</span><span class="">  500: # blame: the report says what happened and which addresses are mine.
+</span><span class="">  501: sub _description {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">502 → 511 → 517</span></span>  502: 	my ($self, $facts) = @_;
+</span><span class="">  503: 
+</span><span class="">  504: 	my @parts;
+</span><span class="">  505: 	push @parts, sprintf(&#39;Forged email used %s as the header From domain.&#39;,
+</span><span class="">  506: 		length($facts-&gt;{&#39;domain&#39;}) ? $facts-&gt;{&#39;domain&#39;} : &#39;my domain&#39;);
 </span><span class="">  507: 
-</span><span class="">  508: 	my $ids = join(&#39;, &#39;, @{ $facts-&gt;{&#39;reports&#39;} });
-</span><span class="">  509: 	if(length($ids)) {
-</span><span class="">  510: 		push @parts, sprintf(&#39;%s DMARC report %s covers %s.&#39;, $reporter, $ids, $self-&gt;_period($facts));
-</span><span class="">  511: 	} else {
-</span><span class="">  512: 		push @parts, sprintf(&#39;%s DMARC report covers %s.&#39;, $reporter, $self-&gt;_period($facts));
-</span><span class="">  513: 	}
-</span><span class="">  514: 
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">515 → 521 → 527</span></span>  515: 	push @parts, sprintf(&#39;It shows %d message(s) from %s with DKIM %s and SPF %s.&#39;,
-</span><span class="">  516: 		$facts-&gt;{&#39;count&#39;}, $facts-&gt;{&#39;ip&#39;},
-</span><span class="">  517: 		length($facts-&gt;{&#39;dkim&#39;}) ? $facts-&gt;{&#39;dkim&#39;} : &#39;unknown&#39;,
-</span><span class="">  518: 		length($facts-&gt;{&#39;spf&#39;})  ? $facts-&gt;{&#39;spf&#39;}  : &#39;unknown&#39;);
-</span><span class="">  519: 
-</span><span class="">  520: 	my @ours = @{ $self-&gt;{&#39;ours&#39;} // [] };
-</span><span class="">  521: 	if(@ours) {
-</span><span class="">  522: 		push @parts, sprintf(&#39;%s sends mail only from %s.&#39;,
-</span><span class="">  523: 			length($facts-&gt;{&#39;domain&#39;}) ? $facts-&gt;{&#39;domain&#39;} : &#39;My domain&#39;,
-</span><span class="">  524: 			join(&#39; and &#39;, @ours));
-</span><span class="">  525: 	}
-</span><span class="">  526: 
-</span><span class="">  527: 	push @parts, &#39;The DMARC report does not record the envelope sender.&#39;;
-</span><span class="">  528: 	push @parts, sprintf(&#39;The header From was %s.&#39;,
-</span><span class="">  529: 		length($facts-&gt;{&#39;domain&#39;}) ? $facts-&gt;{&#39;domain&#39;} : &#39;my domain&#39;);
-</span><span class="">  530: 
-</span><span class="">  531: 	return join(&#39; &#39;, @parts);
-</span><span class="">  532: }
-</span><span class="">  533: 
-</span><span class="">  534: # The reporter as a person reads it.  A reporter that is a bare domain loses
-</span><span class="">  535: # its public suffix, so google.com becomes Google and not Google.com.  A name
-</span><span class="">  536: # with a space in it is left alone, because it is already a name.
-</span><span class="">  537: sub _reporter_name {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">538 → 542 → 547</span></span>  538: 	my ($self, $reporter) = @_;
-</span><span class="">  539: 
-</span><span class="">  540: 	return &#39;The reporter&#39; unless(defined($reporter) &amp;&amp; length($reporter));
+</span><span class="">  508: 	my $reporter = $self-&gt;_reporter_name($facts-&gt;{&#39;reporter&#39;});
+</span><span class="">  509: 
+</span><span class="">  510: 	my $ids = join(&#39;, &#39;, @{ $facts-&gt;{&#39;reports&#39;} });
+</span><span class="">  511: 	if(length($ids)) {
+</span><span class="">  512: 		push @parts, sprintf(&#39;%s DMARC report %s covers %s.&#39;, $reporter, $ids, $self-&gt;_period($facts));
+</span><span class="">  513: 	} else {
+</span><span class="">  514: 		push @parts, sprintf(&#39;%s DMARC report covers %s.&#39;, $reporter, $self-&gt;_period($facts));
+</span><span class="">  515: 	}
+</span><span class="">  516: 
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">517 → 523 → 529</span></span>  517: 	push @parts, sprintf(&#39;It shows %d message(s) from %s with DKIM %s and SPF %s.&#39;,
+</span><span class="">  518: 		$facts-&gt;{&#39;count&#39;}, $facts-&gt;{&#39;ip&#39;},
+</span><span class="">  519: 		length($facts-&gt;{&#39;dkim&#39;}) ? $facts-&gt;{&#39;dkim&#39;} : &#39;unknown&#39;,
+</span><span class="">  520: 		length($facts-&gt;{&#39;spf&#39;})  ? $facts-&gt;{&#39;spf&#39;}  : &#39;unknown&#39;);
+</span><span class="">  521: 
+</span><span class="">  522: 	my @ours = @{ $self-&gt;{&#39;ours&#39;} // [] };
+</span><span class="">  523: 	if(@ours) {
+</span><span class="">  524: 		push @parts, sprintf(&#39;%s sends mail only from %s.&#39;,
+</span><span class="">  525: 			length($facts-&gt;{&#39;domain&#39;}) ? $facts-&gt;{&#39;domain&#39;} : &#39;My domain&#39;,
+</span><span class="">  526: 			join(&#39; and &#39;, @ours));
+</span><span class="">  527: 	}
+</span><span class="">  528: 
+</span><span class="">  529: 	push @parts, &#39;The DMARC report does not record the envelope sender.&#39;;
+</span><span class="">  530: 	push @parts, sprintf(&#39;The header From was %s.&#39;,
+</span><span class="">  531: 		length($facts-&gt;{&#39;domain&#39;}) ? $facts-&gt;{&#39;domain&#39;} : &#39;my domain&#39;);
+</span><span class="">  532: 
+</span><span class="">  533: 	return join(&#39; &#39;, @parts);
+</span><span class="">  534: }
+</span><span class="">  535: 
+</span><span class="">  536: # The reporter as a person reads it.  A reporter that is a bare domain loses
+</span><span class="">  537: # its public suffix, so google.com becomes Google and not Google.com.  A name
+</span><span class="">  538: # with a space in it is left alone, because it is already a name.
+</span><span class="">  539: sub _reporter_name {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">540 → 544 → 549</span></span>  540: 	my ($self, $reporter) = @_;
 </span><span class="">  541: 
-</span><span class="">  542: 	if($reporter =~ m{\A[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,}\z}) {
-</span><span class="">  543: 		$reporter =~ s{\.[A-Za-z]{2,}\z}{};
-</span><span class="">  544: 		$reporter =~ s{\.(?:co|com|net|org|ac|gov|edu)\z}{}i;
-</span><span class="">  545: 	}
-</span><span class="">  546: 
-</span><span class="">  547: 	return ucfirst($reporter);
-</span><span class="">  548: }
-</span><span class="">  549: 
-</span><span class="">  550: # &quot;2026-12-12 00:00 to 2026-12-12 23:59 UTC&quot;
-</span><span class="">  551: sub _period {
-</span><span class="">  552: 	my ($self, $facts) = @_;
-</span><span class="">  553: 
-</span><span class="">  554: 	return sprintf(&#39;%s to %s UTC&#39;,
-</span><span class="">  555: 		strftime(&#39;%Y-%m-%d %H:%M&#39;, gmtime($facts-&gt;{&#39;begin&#39;})),
-</span><span class="">  556: 		strftime(&#39;%Y-%m-%d %H:%M&#39;, gmtime($facts-&gt;{&#39;end&#39;})));
-</span><span class="">  557: }
-</span><span class="">  558: 
-</span><span class="">  559: # One sample per report file, with the report itself as base64, so the
-</span><span class="">  560: # receiver can prove that the evidence did not change on the way.
-</span><span class="">  561: sub _evidence {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">562 → 565 → 585</span></span>  562: 	my ($self, $facts) = @_;
-</span><span class="">  563: 
-</span><span class="">  564: 	my @evidence;
-</span><span class="">  565: 	foreach my $report (@{ $facts-&gt;{&#39;files&#39;} }) {
-</span><span class="">  566: 		my $bytes = $self-&gt;_file_bytes($report-&gt;{&#39;file&#39;});
-</span><span class="">  567: 		my $hash = sha256_hex($bytes);
-</span><span class="">  568: 
-</span><span class="">  569: 		my $where = sprintf(&#39;%s DMARC aggregate report for %s, %s&#39;,
-</span><span class="">  570: 			(length($report-&gt;{&#39;reporter&#39;}) ? $self-&gt;_reporter_name($report-&gt;{&#39;reporter&#39;}) : &#39;A&#39;),
-</span><span class="">  571: 			length($facts-&gt;{&#39;domain&#39;}) ? $facts-&gt;{&#39;domain&#39;} : &#39;my domain&#39;,
-</span><span class="">  572: 			strftime(&#39;%Y-%m-%d&#39;, gmtime($facts-&gt;{&#39;begin&#39;})));
-</span><span class="">  573: 		$where .= sprintf(&#39;, report id %s&#39;, $report-&gt;{&#39;report_id&#39;})
-</span><span class="">  574: 			if(length($report-&gt;{&#39;report_id&#39;}));
-</span><span class="">  575: 
-</span><span class="">  576: 		push @evidence, {
-</span><span class="">  577: 			&#39;description&#39; =&gt; sprintf(&#39;%s. SHA-256 %s, %d bytes.&#39;, $where, $hash, length($bytes)),
-</span><span class="">  578: 			&#39;hash&#39;        =&gt; $hash,
-</span><span class="">  579: 			&#39;size&#39;        =&gt; length($bytes),
-</span><span class="">  580: 			&#39;payload&#39;      =&gt; encode_base64($bytes, &#39;&#39;),
-</span><span class="">  581: 			&#39;content_type&#39; =&gt; _content_type($bytes),
-</span><span class="">  582: 		};
-</span><span class="">  583: 	}
-</span><span class="">  584: 
-</span><span class="">  585: 	return \@evidence;
-</span><span class="">  586: }
+</span><span class="">  542: 	return &#39;The reporter&#39; unless(defined($reporter) &amp;&amp; length($reporter));
+</span><span class="">  543: 
+</span><span class="">  544: 	if($reporter =~ m{\A[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,}\z}) {
+</span><span class="">  545: 		$reporter =~ s{\.[A-Za-z]{2,}\z}{};
+</span><span class="">  546: 		$reporter =~ s{\.(?:co|com|net|org|ac|gov|edu)\z}{}i;
+</span><span class="">  547: 	}
+</span><span class="">  548: 
+</span><span class="">  549: 	return ucfirst($reporter);
+</span><span class="">  550: }
+</span><span class="">  551: 
+</span><span class="">  552: # &quot;2026-12-12 00:00 to 2026-12-12 23:59 UTC&quot;
+</span><span class="">  553: sub _period {
+</span><span class="">  554: 	my ($self, $facts) = @_;
+</span><span class="">  555: 
+</span><span class="">  556: 	return sprintf(&#39;%s to %s UTC&#39;,
+</span><span class="">  557: 		strftime(&#39;%Y-%m-%d %H:%M&#39;, gmtime($facts-&gt;{&#39;begin&#39;})),
+</span><span class="">  558: 		strftime(&#39;%Y-%m-%d %H:%M&#39;, gmtime($facts-&gt;{&#39;end&#39;})));
+</span><span class="">  559: }
+</span><span class="">  560: 
+</span><span class="">  561: # One sample per report file, with the report itself as base64, so the
+</span><span class="">  562: # receiver can prove that the evidence did not change on the way.
+</span><span class="">  563: sub _evidence {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">564 → 567 → 588</span></span>  564: 	my ($self, $facts) = @_;
+</span><span class="">  565: 
+</span><span class="">  566: 	my @evidence;
+</span><span class="">  567: 	foreach my $report (@{ $facts-&gt;{&#39;files&#39;} }) {
+</span><span class="">  568: 		# TODO: Data Flow Anomaly - TOCTOU: the file is read again, and may no longer hold what was parsed
+</span><span class="">  569: 		my $bytes = $self-&gt;_file_bytes($report-&gt;{&#39;file&#39;});
+</span><span class="">  570: 		my $hash = sha256_hex($bytes);
+</span><span class="">  571: 
+</span><span class="">  572: 		my $where = sprintf(&#39;%s DMARC aggregate report for %s, %s&#39;,
+</span><span class="">  573: 			(length($report-&gt;{&#39;reporter&#39;}) ? $self-&gt;_reporter_name($report-&gt;{&#39;reporter&#39;}) : &#39;A&#39;),
+</span><span class="">  574: 			length($facts-&gt;{&#39;domain&#39;}) ? $facts-&gt;{&#39;domain&#39;} : &#39;my domain&#39;,
+</span><span class="">  575: 			strftime(&#39;%Y-%m-%d&#39;, gmtime($facts-&gt;{&#39;begin&#39;})));
+</span><span class="">  576: 		$where .= sprintf(&#39;, report id %s&#39;, $report-&gt;{&#39;report_id&#39;})
+</span><span class="">  577: 			if(length($report-&gt;{&#39;report_id&#39;}));
+</span><span class="">  578: 
+</span><span class="">  579: 		push @evidence, {
+</span><span class="">  580: 			&#39;description&#39; =&gt; sprintf(&#39;%s. SHA-256 %s, %d bytes.&#39;, $where, $hash, length($bytes)),
+</span><span class="">  581: 			&#39;hash&#39;        =&gt; $hash,
+</span><span class="">  582: 			&#39;size&#39;        =&gt; length($bytes),
+</span><span class="">  583: 			&#39;payload&#39;      =&gt; encode_base64($bytes, &#39;&#39;),
+</span><span class="">  584: 			&#39;content_type&#39; =&gt; _content_type($bytes),
+</span><span class="">  585: 		};
+</span><span class="">  586: 	}
 </span><span class="">  587: 
-</span><span class="">  588: # The evidence is the file as it arrived, so say what it is.  The first bytes
-</span><span class="">  589: # are asked rather than the name, because a name can be wrong.
-</span><span class="">  590: sub _content_type {
-</span><span class="">  591: 	my $bytes = shift;
-</span><span class="">  592: 
-</span><span class="">  593: 	return &#39;application/gzip&#39; if($bytes =~ /\A\x1f\x8b/);
-</span><span class="">  594: 	return &#39;application/zip&#39;  if($bytes =~ /\APK\x03\x04/);
+</span><span class="">  588: 	return \@evidence;
+</span><span class="">  589: }
+</span><span class="">  590: 
+</span><span class="">  591: # The evidence is the file as it arrived, so say what it is.  The first bytes
+</span><span class="">  592: # are asked rather than the name, because a name can be wrong.
+</span><span class="">  593: sub _content_type {
+</span><span class="">  594: 	my $bytes = shift;
 </span><span class="">  595: 
-</span><span class="">  596: 	return &#39;application/xml&#39;;
-</span><span class="">  597: }
+</span><span class="">  596: 	return &#39;application/gzip&#39; if($bytes =~ /\A\x1f\x8b/);
+</span><span class="">  597: 	return &#39;application/zip&#39;  if($bytes =~ /\APK\x03\x04/);
 </span><span class="">  598: 
-</span><span class="">  599: sub _file_bytes {
-</span><span class="">  600: 	my ($self, $file) = @_;
+</span><span class="">  599: 	return &#39;application/xml&#39;;
+</span><span class="">  600: }
 </span><span class="">  601: 
-</span><span class="">  602: 	open(my $fh, &#39;&lt;:raw&#39;, $file);
-</span><span class="">  603: 	local $/;
-</span><span class="">  604: 	my $bytes = &lt;$fh&gt;;
-</span><span class="">  605: 	close($fh);
-</span><span class="">  606: 
-</span><span class="">  607: 	return $bytes // &#39;&#39;;
-</span><span class="">  608: }
+</span><span class="">  602: sub _file_bytes {
+</span><span class="">  603: 	my ($self, $file) = @_;
+</span><span class="">  604: 
+</span><span class="">  605: 	open(my $fh, &#39;&lt;:raw&#39;, $file);
+</span><span class="">  606: 	local $/;
+</span><span class="">  607: 	my $bytes = &lt;$fh&gt;;
+</span><span class="">  608: 	close($fh);
 </span><span class="">  609: 
-</span><span class="">  610: # A v4 report_id that stays the same when the same incident is written twice,
-</span><span class="">  611: # so a second run does not look like a second incident.
-</span><span class="">  612: sub _report_id {
-</span><span class="">  613: 	my ($self, $facts) = @_;
-</span><span class="">  614: 
-</span><span class="">  615: 	my $hex = sha256_hex(join(&#39;|&#39;, $facts-&gt;{&#39;domain&#39;}, $facts-&gt;{&#39;ip&#39;}, $facts-&gt;{&#39;begin&#39;},
-</span><span class="">  616: 		join(&#39;,&#39;, @{ $facts-&gt;{&#39;reports&#39;} })));
+</span><span class="">  610: 	return $bytes // &#39;&#39;;
+</span><span class="">  611: }
+</span><span class="">  612: 
+</span><span class="">  613: # A v4 report_id that stays the same when the same incident is written twice,
+</span><span class="">  614: # so a second run does not look like a second incident.
+</span><span class="">  615: sub _report_id {
+</span><span class="">  616: 	my ($self, $facts) = @_;
 </span><span class="">  617: 
-</span><span class="">  618: 	return join(&#39;-&#39;,
-</span><span class="">  619: 		substr($hex, 0, 8), substr($hex, 8, 4),
-</span><span class="">  620: 		substr($hex, 12, 4), substr($hex, 16, 4), substr($hex, 20, 12));
-</span><span class="">  621: }
-</span><span class="">  622: 
-</span><span class="">  623: # The reporter&#39;s name as a tag: google.com becomes google_com.
-</span><span class="">  624: sub _reporter_tag {
-</span><span class="">  625: 	my ($self, $facts) = @_;
-</span><span class="">  626: 
-</span><span class="">  627: 	my $name = $facts-&gt;{&#39;reporter&#39;} // &#39;&#39;;
-</span><span class="">  628: 	$name =~ s/[^a-z0-9]+/_/gi;
-</span><span class="">  629: 	$name =~ s/^_+|_+$//g;
-</span><span class="">  630: 
-</span><span class="">  631: 	return length($name) ? $name : &#39;unknown&#39;;
-</span><span class="">  632: }
+</span><span class="">  618: 	my $hex = sha256_hex(join(&#39;|&#39;, $facts-&gt;{&#39;domain&#39;}, $facts-&gt;{&#39;ip&#39;}, $facts-&gt;{&#39;begin&#39;},
+</span><span class="">  619: 		join(&#39;,&#39;, @{ $facts-&gt;{&#39;reports&#39;} })));
+</span><span class="">  620: 
+</span><span class="">  621: 	return join(&#39;-&#39;,
+</span><span class="">  622: 		substr($hex, 0, 8), substr($hex, 8, 4),
+</span><span class="">  623: 		substr($hex, 12, 4), substr($hex, 16, 4), substr($hex, 20, 12));
+</span><span class="">  624: }
+</span><span class="">  625: 
+</span><span class="">  626: # The reporter&#39;s name as a tag: google.com becomes google_com.
+</span><span class="">  627: sub _reporter_tag {
+</span><span class="">  628: 	my ($self, $facts) = @_;
+</span><span class="">  629: 
+</span><span class="">  630: 	my $name = $facts-&gt;{&#39;reporter&#39;} // &#39;&#39;;
+</span><span class="">  631: 	$name =~ s/[^a-z0-9]+/_/gi;
+</span><span class="">  632: 	$name =~ s/^_+|_+$//g;
 </span><span class="">  633: 
-</span><span class="">  634: sub _v3_document {
-</span><span class="">  635: 	my ($self, $facts) = @_;
+</span><span class="">  634: 	return length($name) ? $name : &#39;unknown&#39;;
+</span><span class="">  635: }
 </span><span class="">  636: 
-</span><span class="">  637: 	my @samples = map {
-</span><span class="">  638: 		{
-</span><span class="">  639: 			&#39;ContentType&#39;    =&gt; $_-&gt;{&#39;content_type&#39;},
-</span><span class="">  640: 			&#39;Base64Encoded&#39;  =&gt; JSON::PP::true,
-</span><span class="">  641: 			&#39;Description&#39;    =&gt; $_-&gt;{&#39;description&#39;},
-</span><span class="">  642: 			&#39;Payload&#39;        =&gt; $_-&gt;{&#39;payload&#39;},
-</span><span class="">  643: 		}
-</span><span class="">  644: 	} @{ $self-&gt;_evidence($facts) };
-</span><span class="">  645: 
-</span><span class="">  646: 	return {
-</span><span class="">  647: 		&#39;Version&#39;      =&gt; &#39;3&#39;,
-</span><span class="">  648: 		&#39;ReporterInfo&#39; =&gt; {
-</span><span class="">  649: 			&#39;ReporterType&#39;         =&gt; &#39;Org&#39;,
-</span><span class="">  650: 			&#39;ReporterOrg&#39;          =&gt; length($facts-&gt;{&#39;domain&#39;}) ? $facts-&gt;{&#39;domain&#39;} : &#39;Domain owner&#39;,
-</span><span class="">  651: 			&#39;ReporterOrgDomain&#39;    =&gt; $facts-&gt;{&#39;domain&#39;},
-</span><span class="">  652: 			&#39;ReporterOrgEmail&#39;     =&gt; $self-&gt;{&#39;contact&#39;},
-</span><span class="">  653: 			&#39;ReporterContactEmail&#39; =&gt; $self-&gt;{&#39;contact&#39;},
-</span><span class="">  654: 			&#39;ReporterContactName&#39;  =&gt; $self-&gt;{&#39;name&#39;},
-</span><span class="">  655: 		},
-</span><span class="">  656: 		&#39;Disclosure&#39;   =&gt; JSON::PP::true,
-</span><span class="">  657: 		&#39;Report&#39;       =&gt; {
-</span><span class="">  658: 			&#39;ReportClass&#39;         =&gt; &#39;Activity&#39;,
-</span><span class="">  659: 			&#39;ReportType&#39;          =&gt; &#39;Spam&#39;,
-</span><span class="">  660: 			&#39;ReportSubType&#39;       =&gt; &#39;Forgery&#39;,
-</span><span class="">  661: 			&#39;Date&#39;                =&gt; strftime(&#39;%Y-%m-%dT%H:%M:%SZ&#39;, gmtime($facts-&gt;{&#39;begin&#39;})),
-</span><span class="">  662: 			&#39;SourceIp&#39;            =&gt; $facts-&gt;{&#39;ip&#39;},
-</span><span class="">  663: 			&#39;SourcePort&#39;          =&gt; 25,
-</span><span class="">  664: 			&#39;SmtpMailFromAddress&#39; =&gt; $facts-&gt;{&#39;smtp_from&#39;},
-</span><span class="">  665: 			&#39;ReporterNotes&#39;       =&gt; $self-&gt;_description($facts),
-</span><span class="">  666: 			&#39;Samples&#39;             =&gt; \@samples,
-</span><span class="">  667: 		},
-</span><span class="">  668: 	};
-</span><span class="">  669: }
-</span><span class="">  670: 
-</span><span class="">  671: sub _v4_document {
-</span><span class="">  672: 	my ($self, $facts) = @_;
+</span><span class="">  637: sub _v3_document {
+</span><span class="">  638: 	my ($self, $facts) = @_;
+</span><span class="">  639: 
+</span><span class="">  640: 	my @samples = map {
+</span><span class="">  641: 		{
+</span><span class="">  642: 			&#39;ContentType&#39;    =&gt; $_-&gt;{&#39;content_type&#39;},
+</span><span class="">  643: 			&#39;Base64Encoded&#39;  =&gt; JSON::PP::true,
+</span><span class="">  644: 			&#39;Description&#39;    =&gt; $_-&gt;{&#39;description&#39;},
+</span><span class="">  645: 			&#39;Payload&#39;        =&gt; $_-&gt;{&#39;payload&#39;},
+</span><span class="">  646: 		}
+</span><span class="">  647: 	} @{ $self-&gt;_evidence($facts) };
+</span><span class="">  648: 
+</span><span class="">  649: 	return {
+</span><span class="">  650: 		&#39;Version&#39;      =&gt; &#39;3&#39;,
+</span><span class="">  651: 		&#39;ReporterInfo&#39; =&gt; {
+</span><span class="">  652: 			&#39;ReporterType&#39;         =&gt; &#39;Org&#39;,
+</span><span class="">  653: 			&#39;ReporterOrg&#39;          =&gt; length($facts-&gt;{&#39;domain&#39;}) ? $facts-&gt;{&#39;domain&#39;} : &#39;Domain owner&#39;,
+</span><span class="">  654: 			&#39;ReporterOrgDomain&#39;    =&gt; $facts-&gt;{&#39;domain&#39;},
+</span><span class="">  655: 			&#39;ReporterOrgEmail&#39;     =&gt; $self-&gt;{&#39;contact&#39;},
+</span><span class="">  656: 			&#39;ReporterContactEmail&#39; =&gt; $self-&gt;{&#39;contact&#39;},
+</span><span class="">  657: 			&#39;ReporterContactName&#39;  =&gt; $self-&gt;{&#39;name&#39;},
+</span><span class="">  658: 		},
+</span><span class="">  659: 		&#39;Disclosure&#39;   =&gt; JSON::PP::true,
+</span><span class="">  660: 		&#39;Report&#39;       =&gt; {
+</span><span class="">  661: 			&#39;ReportClass&#39;         =&gt; &#39;Activity&#39;,
+</span><span class="">  662: 			&#39;ReportType&#39;          =&gt; &#39;Spam&#39;,
+</span><span class="">  663: 			&#39;ReportSubType&#39;       =&gt; &#39;Forgery&#39;,
+</span><span class="">  664: 			&#39;Date&#39;                =&gt; strftime(&#39;%Y-%m-%dT%H:%M:%SZ&#39;, gmtime($facts-&gt;{&#39;begin&#39;})),
+</span><span class="">  665: 			&#39;SourceIp&#39;            =&gt; $facts-&gt;{&#39;ip&#39;},
+</span><span class="">  666: 			&#39;SourcePort&#39;          =&gt; 25,
+</span><span class="">  667: 			&#39;SmtpMailFromAddress&#39; =&gt; $facts-&gt;{&#39;smtp_from&#39;},
+</span><span class="">  668: 			&#39;ReporterNotes&#39;       =&gt; $self-&gt;_description($facts),
+</span><span class="">  669: 			&#39;Samples&#39;             =&gt; \@samples,
+</span><span class="">  670: 		},
+</span><span class="">  671: 	};
+</span><span class="">  672: }
 </span><span class="">  673: 
-</span><span class="">  674: 	my @evidence = map {
-</span><span class="">  675: 		{
-</span><span class="">  676: 			&#39;content_type&#39; =&gt; $_-&gt;{&#39;content_type&#39;},
-</span><span class="">  677: 			&#39;description&#39;  =&gt; $_-&gt;{&#39;description&#39;},
-</span><span class="">  678: 			&#39;payload&#39;      =&gt; $_-&gt;{&#39;payload&#39;},
-</span><span class="">  679: 			&#39;hash&#39;         =&gt; &#39;sha256:&#39; . $_-&gt;{&#39;hash&#39;},
-</span><span class="">  680: 			&#39;size&#39;         =&gt; $_-&gt;{&#39;size&#39;},
-</span><span class="">  681: 		}
-</span><span class="">  682: 	} @{ $self-&gt;_evidence($facts) };
-</span><span class="">  683: 
-</span><span class="">  684: 	my @tags = (&#39;abuse:email_forgery&#39;, &#39;protocol:smtp&#39;);
-</span><span class="">  685: 	push @tags, &#39;dmarc:dkim_fail&#39; if(($facts-&gt;{&#39;dkim&#39;} // &#39;&#39;) eq &#39;fail&#39;);
-</span><span class="">  686: 	push @tags, &#39;dmarc:spf_fail&#39;  if(($facts-&gt;{&#39;spf&#39;}  // &#39;&#39;) eq &#39;fail&#39;);
-</span><span class="">  687: 	push @tags, &#39;reporter:&#39; . $self-&gt;_reporter_tag($facts);
-</span><span class="">  688: 
-</span><span class="">  689: 	my $domain = $facts-&gt;{&#39;domain&#39;};
-</span><span class="">  690: 
-</span><span class="">  691: 	return {
-</span><span class="">  692: 		&#39;xarf_version&#39;    =&gt; &#39;4.2.0&#39;,
-</span><span class="">  693: 		&#39;report_id&#39;       =&gt; $self-&gt;_report_id($facts),
-</span><span class="">  694: 		&#39;timestamp&#39;       =&gt; strftime(&#39;%Y-%m-%dT%H:%M:%SZ&#39;, gmtime($facts-&gt;{&#39;begin&#39;})),
-</span><span class="">  695: 		&#39;reporter&#39;        =&gt; {
-</span><span class="">  696: 			&#39;org&#39;     =&gt; length($domain) ? $domain : &#39;Domain owner&#39;,
-</span><span class="">  697: 			&#39;contact&#39; =&gt; $self-&gt;{&#39;contact&#39;},
-</span><span class="">  698: 			&#39;domain&#39;  =&gt; $domain,
-</span><span class="">  699: 		},
-</span><span class="">  700: 		&#39;sender&#39;          =&gt; {
-</span><span class="">  701: 			&#39;org&#39;     =&gt; length($domain) ? $domain : &#39;Domain owner&#39;,
-</span><span class="">  702: 			&#39;contact&#39; =&gt; $self-&gt;{&#39;contact&#39;},
-</span><span class="">  703: 			&#39;domain&#39;  =&gt; $domain,
-</span><span class="">  704: 		},
-</span><span class="">  705: 		&#39;source_identifier&#39; =&gt; $facts-&gt;{&#39;ip&#39;},
-</span><span class="">  706: 		&#39;source_port&#39;     =&gt; 25,
-</span><span class="">  707: 		&#39;category&#39;        =&gt; &#39;messaging&#39;,
-</span><span class="">  708: 		&#39;type&#39;            =&gt; &#39;spam&#39;,
-</span><span class="">  709: 		&#39;protocol&#39;        =&gt; &#39;smtp&#39;,
-</span><span class="">  710: 		&#39;smtp_from&#39;       =&gt; $facts-&gt;{&#39;smtp_from&#39;},
-</span><span class="">  711: 		&#39;evidence_source&#39; =&gt; &#39;user_complaint&#39;,
-</span><span class="">  712: 		&#39;description&#39;     =&gt; $self-&gt;_description($facts),
-</span><span class="">  713: 		&#39;evidence&#39;        =&gt; \@evidence,
-</span><span class="">  714: 		&#39;tags&#39;            =&gt; \@tags,
-</span><span class="">  715: 	};
-</span><span class="">  716: }
-</span><span class="">  717: 
-</span><span class="">  718: 1;
+</span><span class="">  674: sub _v4_document {
+</span><span class="">  675: 	my ($self, $facts) = @_;
+</span><span class="">  676: 
+</span><span class="">  677: 	my @evidence = map {
+</span><span class="">  678: 		{
+</span><span class="">  679: 			&#39;content_type&#39; =&gt; $_-&gt;{&#39;content_type&#39;},
+</span><span class="">  680: 			&#39;description&#39;  =&gt; $_-&gt;{&#39;description&#39;},
+</span><span class="">  681: 			&#39;payload&#39;      =&gt; $_-&gt;{&#39;payload&#39;},
+</span><span class="">  682: 			&#39;hash&#39;         =&gt; &#39;sha256:&#39; . $_-&gt;{&#39;hash&#39;},
+</span><span class="">  683: 			&#39;size&#39;         =&gt; $_-&gt;{&#39;size&#39;},
+</span><span class="">  684: 		}
+</span><span class="">  685: 	} @{ $self-&gt;_evidence($facts) };
+</span><span class="">  686: 
+</span><span class="">  687: 	my @tags = (&#39;abuse:email_forgery&#39;, &#39;protocol:smtp&#39;);
+</span><span class="">  688: 	push @tags, &#39;dmarc:dkim_fail&#39; if(($facts-&gt;{&#39;dkim&#39;} // &#39;&#39;) eq &#39;fail&#39;);
+</span><span class="">  689: 	push @tags, &#39;dmarc:spf_fail&#39;  if(($facts-&gt;{&#39;spf&#39;}  // &#39;&#39;) eq &#39;fail&#39;);
+</span><span class="">  690: 	push @tags, &#39;reporter:&#39; . $self-&gt;_reporter_tag($facts);
+</span><span class="">  691: 
+</span><span class="">  692: 	my $domain = $facts-&gt;{&#39;domain&#39;};
+</span><span class="">  693: 
+</span><span class="">  694: 	return {
+</span><span class="">  695: 		&#39;xarf_version&#39;    =&gt; &#39;4.2.0&#39;,
+</span><span class="">  696: 		&#39;report_id&#39;       =&gt; $self-&gt;_report_id($facts),
+</span><span class="">  697: 		&#39;timestamp&#39;       =&gt; strftime(&#39;%Y-%m-%dT%H:%M:%SZ&#39;, gmtime($facts-&gt;{&#39;begin&#39;})),
+</span><span class="">  698: 		&#39;reporter&#39;        =&gt; {
+</span><span class="">  699: 			&#39;org&#39;     =&gt; length($domain) ? $domain : &#39;Domain owner&#39;,
+</span><span class="">  700: 			&#39;contact&#39; =&gt; $self-&gt;{&#39;contact&#39;},
+</span><span class="">  701: 			&#39;domain&#39;  =&gt; $domain,
+</span><span class="">  702: 		},
+</span><span class="">  703: 		&#39;sender&#39;          =&gt; {
+</span><span class="">  704: 			&#39;org&#39;     =&gt; length($domain) ? $domain : &#39;Domain owner&#39;,
+</span><span class="">  705: 			&#39;contact&#39; =&gt; $self-&gt;{&#39;contact&#39;},
+</span><span class="">  706: 			&#39;domain&#39;  =&gt; $domain,
+</span><span class="">  707: 		},
+</span><span class="">  708: 		&#39;source_identifier&#39; =&gt; $facts-&gt;{&#39;ip&#39;},
+</span><span class="">  709: 		&#39;source_port&#39;     =&gt; 25,
+</span><span class="">  710: 		&#39;category&#39;        =&gt; &#39;messaging&#39;,
+</span><span class="">  711: 		&#39;type&#39;            =&gt; &#39;spam&#39;,
+</span><span class="">  712: 		&#39;protocol&#39;        =&gt; &#39;smtp&#39;,
+</span><span class="">  713: 		&#39;smtp_from&#39;       =&gt; $facts-&gt;{&#39;smtp_from&#39;},
+</span><span class="">  714: 		&#39;evidence_source&#39; =&gt; &#39;user_complaint&#39;,
+</span><span class="">  715: 		&#39;description&#39;     =&gt; $self-&gt;_description($facts),
+</span><span class="">  716: 		&#39;evidence&#39;        =&gt; \@evidence,
+</span><span class="">  717: 		&#39;tags&#39;            =&gt; \@tags,
+</span><span class="">  718: 	};
+</span><span class="">  719: }
+</span><span class="">  720: 
+</span><span class="">  721: 1;
 </span></pre>
 
 <script>
