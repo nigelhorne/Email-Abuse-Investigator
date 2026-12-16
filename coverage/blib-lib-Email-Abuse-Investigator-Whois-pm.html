@@ -26,10 +26,10 @@ https://pjcj.net
 <table>
 <tr><th>line</th><th>stmt</th><th>bran</th><th>cond</th><th>sub</th><th>time</th><th>code</th></tr>
 <tr><td class="h">1</td><td></td><td></td><td></td><td></td><td></td><td class="s">package Email::Abuse::Investigator::Whois;</td></tr>
-<tr><td class="h">2</td><td colspan="6"></td></tr><tr><td class="h">3</td><td><div class="c3">3</div><div class="c3">3</div><div class="c3">3</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--subroutine.html#L3">3</a></div></td><td><div>1571</div><div>15</div><div>27</div></td><td class="s">use strict;</td></tr>
-<tr><td class="h">4</td><td><div class="c3">3</div><div class="c3">3</div><div class="c3">3</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--subroutine.html#L4">3</a></div></td><td><div>4</div><div>2</div><div>68</div></td><td class="s">use warnings;</td></tr>
-<tr><td class="h">5</td><td colspan="6"></td></tr><tr><td class="h">6</td><td><div class="c3">3</div><div class="c3">3</div><div class="c3">3</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--subroutine.html#L6">3</a></div></td><td><div>4</div><div>1</div><div>71</div></td><td class="s">use Carp qw(croak);</td></tr>
-<tr><td class="h">7</td><td colspan="6"></td></tr><tr><td class="h">8</td><td><div class="c3">3</div><div class="c3">3</div><div class="c3">3</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--subroutine.html#L8">3</a></div></td><td><div>355</div><div>4</div><div>260</div></td><td class="s">use Email::Abuse::Investigator;</td></tr>
+<tr><td class="h">2</td><td colspan="6"></td></tr><tr><td class="h">3</td><td><div class="c3">4</div><div class="c3">4</div><div class="c3">4</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--subroutine.html#L3">4</a></div></td><td><div>1556</div><div>3</div><div>28</div></td><td class="s">use strict;</td></tr>
+<tr><td class="h">4</td><td><div class="c3">4</div><div class="c3">4</div><div class="c3">4</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--subroutine.html#L4">4</a></div></td><td><div>3</div><div>3</div><div>76</div></td><td class="s">use warnings;</td></tr>
+<tr><td class="h">5</td><td colspan="6"></td></tr><tr><td class="h">6</td><td><div class="c3">4</div><div class="c3">4</div><div class="c3">4</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--subroutine.html#L6">4</a></div></td><td><div>5</div><div>2</div><div>72</div></td><td class="s">use Carp qw(croak);</td></tr>
+<tr><td class="h">7</td><td colspan="6"></td></tr><tr><td class="h">8</td><td><div class="c3">4</div><div class="c3">4</div><div class="c3">4</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--subroutine.html#L8">4</a></div></td><td><div>323</div><div>3</div><div>296</div></td><td class="s">use Email::Abuse::Investigator;</td></tr>
 <tr><td class="h">9</td><td colspan="6"></td></tr><tr><td class="h">10</td><td></td><td></td><td></td><td></td><td></td><td class="s"># This class is a subclass so that it may use the two network seams its parent</td></tr>
 <tr><td class="h">11</td><td></td><td></td><td></td><td></td><td></td><td class="s"># marks :Protected.&nbsp;&nbsp;It adds no network code of its own: one WHOIS/RDAP path</td></tr>
 <tr><td class="h">12</td><td></td><td></td><td></td><td></td><td></td><td class="s"># stays in one place.</td></tr>
@@ -45,29 +45,67 @@ Version 0.15
 
 =cut</pre></td></tr>
 <tr><td class="h">25</td><td colspan="6"></td></tr><tr><td class="h">26</td><td></td><td></td><td></td><td></td><td></td><td class="s">our $VERSION = &#39;0.15&#39;;</td></tr>
-<tr><td class="h">27</td><td colspan="6"></td></tr><tr><td class="h">28 - 66</td><td colspan="5"></td><td class="s"><pre>=head1 SYNOPSIS
+<tr><td class="h">27</td><td colspan="6"></td></tr><tr><td class="h">28 - 118</td><td colspan="5"></td><td class="s"><pre>=head1 SYNOPSIS
+
+B&lt;Pattern 1: who owns one address?&gt;
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;use Email::Abuse::Investigator::Whois;
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $whois = Email::Abuse::Investigator::Whois-&gt;new(timeout =&gt; 10);
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $owner = $whois-&gt;lookup_ip(&#39;8.8.8.8&#39;);
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $owner = $whois-&gt;lookup_ip(&#39;64.227.112.18&#39;);
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;printf &quot;owner %s, report to %s\n&quot;, $owner-&gt;{org}, $owner-&gt;{abuse};
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (length($owner-&gt;{abuse})) {
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;print &quot;Report to $owner-&gt;{abuse}\n&quot;;
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} else {
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;print &quot;No complaint address found\n&quot;;
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}
+
+B&lt;Pattern 2: does a company want a web form?&nbsp;&nbsp;(No network is used.)&gt;
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $provider = $whois-&gt;provider_for_host(&#39;digitalocean.com&#39;);
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;printf &quot;use the form at %s\n&quot;, $provider-&gt;{form} if $provider-&gt;{form};
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if ($provider &amp;&amp; $provider-&gt;{form}) {
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;print &quot;Use the form at $provider-&gt;{form}\n&quot;;
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}
 
 =head1 DESCRIPTION
 
-This class answers one question about one address: who owns it, and where does
-an abuse report go?
+This class answers one question: B&lt;who owns this IP address, and where does a
+complaint go?&gt;
 
-It uses the reverse-DNS, RDAP and WHOIS code that L&lt;Email::Abuse::Investigator&gt;
-already has, without copying it.&nbsp;&nbsp;The parent class marks C&lt;_reverse_dns()&gt; and
-C&lt;_whois_ip()&gt; as C&lt;:Protected&gt;, which is exactly what a subclass may call.
+An B&lt;IP address&gt; is the number of a computer on the internet.&nbsp;&nbsp;B&lt;WHOIS&gt; and
+B&lt;RDAP&gt; are two services that say who owns it.&nbsp;&nbsp;B&lt;Reverse DNS&gt; gives the name
+that belongs to the number.
 
-The class makes network calls when C&lt;lookup_ip()&gt; runs.&nbsp;&nbsp;Nothing is looked up
-until then, so C&lt;new()&gt; is safe on a machine with no network.
+The class is a small front door to the lookup code in
+L&lt;Email::Abuse::Investigator&gt;.&nbsp;&nbsp;It is a subclass of it, so no code is copied.
+C&lt;new()&gt; uses no network; C&lt;lookup_ip()&gt; does.
+
+=head1 COMMON PITFALLS
+
+=over 4
+
+=item * Values that are not found are B&lt;empty strings&gt;, not C&lt;undef&gt;.&nbsp;&nbsp;Test
+them with C&lt;length&gt;.
+
+=item * C&lt;provider_for_host()&gt; returns C&lt;undef&gt; when the company is unknown.
+Test it before you read a key from it.
+
+=item * C&lt;abuse&gt; can be an address that is of no use, such as one at an internet
+registry.&nbsp;&nbsp;Check it with C&lt;is_referral_address()&gt;.
+
+=item * C&lt;lookup_ip()&gt; accepts any string and does not check that it is an IP
+address.
+
+=item * A time-out looks the same as &quot;nothing found&quot;.
+
+=back
+
+=head1 ENCODING
+
+Addresses and host names must be ASCII (write international domain names in the
+C&lt;xn--&gt; form).&nbsp;&nbsp;Organisation names may contain non-ASCII text.&nbsp;&nbsp;They are decoded
+characters when they come from RDAP, and raw bytes when they come from plain
+WHOIS, so take care when you print them.
 
 =head1 METHODS
 
@@ -83,9 +121,23 @@ call.&nbsp;&nbsp;It defaults to 10.
 
 A blessed C&lt;Email::Abuse::Investigator::Whois&gt; object.&nbsp;&nbsp;No network call is made.
 
+=head3 API SPECIFICATION
+
+=head4 Input
+
+&nbsp;&nbsp;&nbsp;&nbsp;{
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;timeout&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; { type =&gt; &#39;integer&#39;, optional =&gt; 1, min =&gt; 0 },
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;trusted_relays =&gt; { type =&gt; &#39;arrayref&#39;, element_type =&gt; &#39;string&#39;, optional =&gt; 1 },
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;verbose&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; { type =&gt; &#39;boolean&#39;, optional =&gt; 1 },
+&nbsp;&nbsp;&nbsp;&nbsp;}
+
+=head4 Output
+
+&nbsp;&nbsp;&nbsp;&nbsp;{ type =&gt; &#39;object&#39;, isa =&gt; &#39;Email::Abuse::Investigator::Whois&#39; }
+
 =cut</pre></td></tr>
-<tr><td class="h">67</td><td colspan="6"></td></tr><tr><td class="h">68</td><td></td><td></td><td></td><td></td><td></td><td class="s"># new() is inherited: the parent blesses into the calling class.</td></tr>
-<tr><td class="h">69</td><td colspan="6"></td></tr><tr><td class="h">70 - 110</td><td colspan="5"></td><td class="s"><pre>=head2 lookup_ip()
+<tr><td class="h">119</td><td colspan="6"></td></tr><tr><td class="h">120</td><td></td><td></td><td></td><td></td><td></td><td class="s"># new() is inherited: the parent blesses into the calling class.</td></tr>
+<tr><td class="h">121</td><td colspan="6"></td></tr><tr><td class="h">122 - 191</td><td colspan="5"></td><td class="s"><pre>=head2 lookup_ip()
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $owner = $whois-&gt;lookup_ip(&#39;64.227.112.18&#39;);
 
@@ -125,21 +177,50 @@ cached by the parent class for one hour.
 C&lt;abuse&gt; is an e-mail address only.&nbsp;&nbsp;Some owners publish a web form instead;
 C&lt;provider_for_host()&gt; says so.
 
+=head3 Messages
+
+=over 4
+
+=item C&lt;lookup_ip() needs an address&gt;
+
+The address was undefined or empty.
+
+=back
+
+=head3 API SPECIFICATION
+
+=head4 Input
+
+&nbsp;&nbsp;&nbsp;&nbsp;{ ip =&gt; { type =&gt; &#39;string&#39;, min =&gt; 1, position =&gt; 0 } }
+
+=head4 Output
+
+&nbsp;&nbsp;&nbsp;&nbsp;{
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;type =&gt; &#39;hashref&#39;,
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;keys =&gt; {
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ip&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; { type =&gt; &#39;string&#39; },
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rdns&nbsp;&nbsp;&nbsp;&nbsp;=&gt; { type =&gt; &#39;string&#39; },
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;org&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; { type =&gt; &#39;string&#39; },
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;abuse&nbsp;&nbsp;&nbsp;=&gt; { type =&gt; &#39;string&#39; },
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;country =&gt; { type =&gt; &#39;string&#39; },
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;},
+&nbsp;&nbsp;&nbsp;&nbsp;}
+
 =cut</pre></td></tr>
-<tr><td class="h">111</td><td colspan="6"></td></tr><tr><td class="h">112</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub lookup_ip {</td></tr>
-<tr><td class="h">113</td><td><div class="c3">12</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--subroutine.html#L113">12</a></div></td><td><div>7578</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($self, $ip) = @_;</td></tr>
-<tr><td class="h">114</td><td colspan="6"></td></tr><tr><td class="h">115</td><td><div class="c3">12</div></td><td><div class="c3" title="T/F"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--branch.html#L115">100</a></div></td><td><div class="c3"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--condition.html#L115">100</a></div></td><td></td><td><div>33</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;croak(&#39;lookup_ip() needs an address&#39;) unless(defined($ip) &amp;&amp; length($ip));</td></tr>
-<tr><td class="h">116</td><td colspan="6"></td></tr><tr><td class="h">117</td><td><div class="c3">10</div></td><td></td><td><div class="c3"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--condition.html#L117">100</a></div></td><td></td><td><div>25</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $rdns = $self-&gt;_reverse_dns($ip) // &#39;&#39;;</td></tr>
-<tr><td class="h">118</td><td><div class="c3">10</div></td><td></td><td><div class="c0"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--condition.html#L118">50</a></div></td><td></td><td><div>61</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $info = $self-&gt;_whois_ip($ip) || {};</td></tr>
-<tr><td class="h">119</td><td colspan="6"></td></tr><tr><td class="h">120</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return {</td></tr>
-<tr><td class="h">121</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;ip&#39;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; $ip,</td></tr>
-<tr><td class="h">122</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;rdns&#39;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; $rdns,</td></tr>
-<tr><td class="h">123</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;org&#39;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; $info-&gt;{&#39;org&#39;} // &#39;&#39;,</td></tr>
-<tr><td class="h">124</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;abuse&#39;&nbsp;&nbsp;&nbsp;=&gt; $info-&gt;{&#39;abuse&#39;} // &#39;&#39;,</td></tr>
-<tr><td class="h">125</td><td><div class="c3">10</div></td><td></td><td><div class="c3"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--condition.html#L125">100</a></div><div class="c3"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--condition.html#L125">100</a></div><div class="c3"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--condition.html#L125">100</a></div></td><td></td><td><div>64</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;country&#39; =&gt; $info-&gt;{&#39;country&#39;} // &#39;&#39;,</td></tr>
-<tr><td class="h">126</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;};</td></tr>
-<tr><td class="h">127</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
-<tr><td class="h">128</td><td colspan="6"></td></tr><tr><td class="h">129 - 160</td><td colspan="5"></td><td class="s"><pre>=head2 provider_for_host()
+<tr><td class="h">192</td><td colspan="6"></td></tr><tr><td class="h">193</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub lookup_ip {</td></tr>
+<tr><td class="h">194</td><td><div class="c3">12</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--subroutine.html#L194">12</a></div></td><td><div>5515</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($self, $ip) = @_;</td></tr>
+<tr><td class="h">195</td><td colspan="6"></td></tr><tr><td class="h">196</td><td><div class="c3">12</div></td><td><div class="c3" title="T/F"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--branch.html#L196">100</a></div></td><td><div class="c3"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--condition.html#L196">100</a></div></td><td></td><td><div>32</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;croak(&#39;lookup_ip() needs an address&#39;) unless(defined($ip) &amp;&amp; length($ip));</td></tr>
+<tr><td class="h">197</td><td colspan="6"></td></tr><tr><td class="h">198</td><td><div class="c3">10</div></td><td></td><td><div class="c3"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--condition.html#L198">100</a></div></td><td></td><td><div>23</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $rdns = $self-&gt;_reverse_dns($ip) // &#39;&#39;;</td></tr>
+<tr><td class="h">199</td><td><div class="c3">10</div></td><td></td><td><div class="c0"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--condition.html#L199">50</a></div></td><td></td><td><div>55</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $info = $self-&gt;_whois_ip($ip) || {};</td></tr>
+<tr><td class="h">200</td><td colspan="6"></td></tr><tr><td class="h">201</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return {</td></tr>
+<tr><td class="h">202</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;ip&#39;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; $ip,</td></tr>
+<tr><td class="h">203</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;rdns&#39;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; $rdns,</td></tr>
+<tr><td class="h">204</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;org&#39;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; $info-&gt;{&#39;org&#39;} // &#39;&#39;,</td></tr>
+<tr><td class="h">205</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;abuse&#39;&nbsp;&nbsp;&nbsp;=&gt; $info-&gt;{&#39;abuse&#39;} // &#39;&#39;,</td></tr>
+<tr><td class="h">206</td><td><div class="c3">10</div></td><td></td><td><div class="c3"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--condition.html#L206">100</a></div><div class="c3"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--condition.html#L206">100</a></div><div class="c3"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--condition.html#L206">100</a></div></td><td></td><td><div>47</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&#39;country&#39; =&gt; $info-&gt;{&#39;country&#39;} // &#39;&#39;,</td></tr>
+<tr><td class="h">207</td><td></td><td></td><td></td><td></td><td></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;};</td></tr>
+<tr><td class="h">208</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">209</td><td colspan="6"></td></tr><tr><td class="h">210 - 261</td><td colspan="5"></td><td class="s"><pre>=head2 provider_for_host()
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $entry = $whois-&gt;provider_for_host(&#39;digitalocean.com&#39;);
 
@@ -170,13 +251,33 @@ C&lt;DIGITALOCEAN-157-230-0-0&gt;.&nbsp;&nbsp;C&lt;undef&gt; when no entry match
 
 None.&nbsp;&nbsp;The table is in memory.
 
+=head3 Messages
+
+=over 4
+
+=item C&lt;provider_for_host() needs a hostname&gt;
+
+The host was undefined or empty.
+
+=back
+
+=head3 API SPECIFICATION
+
+=head4 Input
+
+&nbsp;&nbsp;&nbsp;&nbsp;{ host =&gt; { type =&gt; &#39;string&#39;, min =&gt; 1, position =&gt; 0 } }
+
+=head4 Output
+
+&nbsp;&nbsp;&nbsp;&nbsp;{ type =&gt; &#39;hashref&#39;, optional =&gt; 1 }
+
 =cut</pre></td></tr>
-<tr><td class="h">161</td><td colspan="6"></td></tr><tr><td class="h">162</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub provider_for_host {</td></tr>
-<tr><td class="h">163</td><td><div class="c3">49</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--subroutine.html#L163">49</a></div></td><td><div>5360</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($self, $host) = @_;</td></tr>
-<tr><td class="h">164</td><td colspan="6"></td></tr><tr><td class="h">165</td><td><div class="c3">49</div></td><td><div class="c3" title="T/F"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--branch.html#L165">100</a></div></td><td><div class="c0"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--condition.html#L165">67</a></div></td><td></td><td><div>68</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;croak(&#39;provider_for_host() needs a hostname&#39;) unless(defined($host) &amp;&amp; length($host));</td></tr>
-<tr><td class="h">166</td><td colspan="6"></td></tr><tr><td class="h">167</td><td><div class="c3">48</div></td><td></td><td></td><td></td><td><div>46</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $self-&gt;provider_abuse_for_host($host);</td></tr>
-<tr><td class="h">168</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
-<tr><td class="h">169</td><td colspan="6"></td></tr><tr><td class="h">170 - 185</td><td colspan="5"></td><td class="s"><pre>=head1 SEE ALSO
+<tr><td class="h">262</td><td colspan="6"></td></tr><tr><td class="h">263</td><td></td><td></td><td></td><td></td><td></td><td class="s">sub provider_for_host {</td></tr>
+<tr><td class="h">264</td><td><div class="c3">49</div></td><td></td><td></td><td><div class="c3"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--subroutine.html#L264">49</a></div></td><td><div>3784</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my ($self, $host) = @_;</td></tr>
+<tr><td class="h">265</td><td colspan="6"></td></tr><tr><td class="h">266</td><td><div class="c3">49</div></td><td><div class="c3" title="T/F"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--branch.html#L266">100</a></div></td><td><div class="c0"><a href="blib-lib-Email-Abuse-Investigator-Whois-pm--condition.html#L266">67</a></div></td><td></td><td><div>48</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;croak(&#39;provider_for_host() needs a hostname&#39;) unless(defined($host) &amp;&amp; length($host));</td></tr>
+<tr><td class="h">267</td><td colspan="6"></td></tr><tr><td class="h">268</td><td><div class="c3">48</div></td><td></td><td></td><td></td><td><div>36</div></td><td class="s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return $self-&gt;provider_abuse_for_host($host);</td></tr>
+<tr><td class="h">269</td><td></td><td></td><td></td><td></td><td></td><td class="s">}</td></tr>
+<tr><td class="h">270</td><td colspan="6"></td></tr><tr><td class="h">271 - 324</td><td colspan="5"></td><td class="s"><pre>=head1 SEE ALSO
 
 L&lt;Email::Abuse::Investigator&gt;, L&lt;Email::Abuse::Investigator::DMARC&gt;
 
@@ -184,15 +285,53 @@ L&lt;Email::Abuse::Investigator&gt;, L&lt;Email::Abuse::Investigator::DMARC&gt;
 
 Nigel Horne, C&lt;&lt; &lt;njh at bandsman.co.uk&gt; &gt;&gt;
 
+=head1 FORMAL SPECIFICATION
+
+This part is for readers who know the Z notation.&nbsp;&nbsp;You do not need it to use
+the class.
+
+=head2 types
+
+&nbsp;&nbsp;&nbsp;&nbsp;[ADDRESS, HOST, OWNER, ENTRY]
+&nbsp;&nbsp;&nbsp;&nbsp;State == [ timeout : N ]
+
+=head2 new
+
+&nbsp;&nbsp;&nbsp;&nbsp;State&#39;
+&nbsp;&nbsp;&nbsp;&nbsp;timeout&#39; &gt;= 0
+
+=head2 lookup_ip
+
+&nbsp;&nbsp;&nbsp;&nbsp;Xi State; ip? : ADDRESS; result! : OWNER
+&nbsp;&nbsp;&nbsp;&nbsp;ip? /= &#39;&#39; /\ result!.ip = ip?
+&nbsp;&nbsp;&nbsp;&nbsp;unknown fields of result! = &#39;&#39;
+
+=head2 provider_for_host
+
+&nbsp;&nbsp;&nbsp;&nbsp;Xi State; host? : HOST; result! : optional ENTRY
+&nbsp;&nbsp;&nbsp;&nbsp;host? /= &#39;&#39; /\ result! = table(longest suffix of host? in dom table)
+
+=head1 STATE DIAGRAM
+
+There is one state.
+
+&nbsp;&nbsp;&nbsp;&nbsp;new(...)
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;v
+&nbsp;&nbsp;&nbsp;&nbsp;+---------+&nbsp;&nbsp;&nbsp;lookup_ip: network lookups; answers may be stored in
+&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;READY&nbsp;&nbsp;|---+&nbsp;&nbsp;the shared one-hour cache
+&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&lt;--+&nbsp;&nbsp;provider_for_host: reads the built-in table only
+&nbsp;&nbsp;&nbsp;&nbsp;+---------+
+
 =head1 LICENSE AND COPYRIGHT
 
 Copyright 2026 Nigel Horne.
 
-This program is free software; you can redistribute it and/or modify it
-under the same terms as Perl itself.
+This program is released under the GNU General Public License, version 2
+(gpl_2), as in the F&lt;LICENSE&gt; file.
 
 =cut</pre></td></tr>
-<tr><td class="h">186</td><td colspan="6"></td></tr><tr><td class="h">187</td><td></td><td></td><td></td><td></td><td></td><td class="s">1;</td></tr>
+<tr><td class="h">325</td><td colspan="6"></td></tr><tr><td class="h">326</td><td></td><td></td><td></td><td></td><td></td><td class="s">1;</td></tr>
 </table>
 </body>
 </html>

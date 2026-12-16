@@ -20,178 +20,182 @@ https://pjcj.net
 <h1>Branch Coverage</h1>
 <table>
 <tr><td class="h" align="right">File:</td><td align="left">blib/lib/Email/Abuse/Investigator.pm</td></tr>
-<tr><td class="h" align="right">Coverage:</td><td align="left" class="c0">74.6%</td></tr>
+<tr><td class="h" align="right">Coverage:</td><td align="left" class="c0">59.9%</td></tr>
 </table>
 <div><br/></div>
 <table>
 <tr><th>line</th><th>%</th><th colspan="2">coverage</th><th>branch</th></tr>
-<tr><td class="h"><a id="L681">681</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($HAS_CHI and not $_cache)</td></tr>
-<tr><td class="h"></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($HAS_CHI and not $_cache)</td></tr>
-<tr><td class="h"><a id="L801">801</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ref $text eq &quot;SCALAR&quot;</td></tr>
-<tr><td class="h"></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ref $text eq &quot;SCALAR&quot;</td></tr>
-<tr><td class="h"><a id="L804">804</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ref $text</td></tr>
-<tr><td class="h"></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ref $text</td></tr>
-<tr><td class="h"><a id="L808">808</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if defined $text</td></tr>
-<tr><td class="h"></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if defined $text</td></tr>
-<tr><td class="h"><a id="L825">825</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if defined $text and $text =~ /\S/</td></tr>
-<tr><td class="h"></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if defined $text and $text =~ /\S/</td></tr>
-<tr><td class="h"><a id="L1115">1115</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $dom and not $seen{$dom}++</td></tr>
-<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $dom and not $seen{$dom}++</td></tr>
-<tr><td class="h"><a id="L1121">1121</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $dom and not $seen{$dom}++</td></tr>
-<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $dom and not $seen{$dom}++</td></tr>
-<tr><td class="h"><a id="L1188">1188</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">unless ($dom)</td></tr>
-<tr><td class="h"></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">unless ($dom)</td></tr>
-<tr><td class="h"><a id="L1192">1192</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $dom</td></tr>
-<tr><td class="h"></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $dom</td></tr>
-<tr><td class="h"><a id="L1198">1198</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $u-&gt;{&#39;abuse&#39;} and $u-&gt;{&#39;abuse&#39;} ne &quot;(unknown)&quot;</td></tr>
-<tr><td class="h"></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $u-&gt;{&#39;abuse&#39;} and $u-&gt;{&#39;abuse&#39;} ne &quot;(unknown)&quot;</td></tr>
-<tr><td class="h"><a id="L1206">1206</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $covered{$bare}</td></tr>
-<tr><td class="h"></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $covered{$bare}</td></tr>
-<tr><td class="h"><a id="L1207">1207</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $self-&gt;_provider_abuse_for_host($bare)</td></tr>
-<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $self-&gt;_provider_abuse_for_host($bare)</td></tr>
-<tr><td class="h"><a id="L1208">1208</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $seen{&quot;url:$bare&quot;}++</td></tr>
+<tr><td class="h"><a id="L854">854</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($HAS_CHI and not $_cache)</td></tr>
+<tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if ($HAS_CHI and not $_cache)</td></tr>
+<tr><td class="h"><a id="L957">957</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ref $text eq &quot;SCALAR&quot;</td></tr>
+<tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if ref $text eq &quot;SCALAR&quot;</td></tr>
+<tr><td class="h"><a id="L960">960</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ref $text</td></tr>
+<tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if ref $text</td></tr>
+<tr><td class="h"><a id="L964">964</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if defined $text</td></tr>
+<tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if defined $text</td></tr>
+<tr><td class="h"><a id="L981">981</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if defined $text and $text =~ /\S/</td></tr>
+<tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if defined $text and $text =~ /\S/</td></tr>
+<tr><td class="h"><a id="L1260">1260</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $dom and not $seen{$dom}++</td></tr>
+<tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $dom and not $seen{$dom}++</td></tr>
+<tr><td class="h"><a id="L1266">1266</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $dom and not $seen{$dom}++</td></tr>
+<tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $dom and not $seen{$dom}++</td></tr>
+<tr><td class="h"><a id="L1320">1320</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">unless ($dom)</td></tr>
+<tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">unless ($dom)</td></tr>
+<tr><td class="h"><a id="L1324">1324</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $dom</td></tr>
+<tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $dom</td></tr>
+<tr><td class="h"><a id="L1331">1331</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $u-&gt;{&#39;abuse&#39;} and $u-&gt;{&#39;abuse&#39;} ne &quot;(unknown)&quot; and not $self-&gt;is_referral_address($u-&gt;{&#39;abuse&#39;})</td></tr>
+<tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $u-&gt;{&#39;abuse&#39;} and $u-&gt;{&#39;abuse&#39;} ne &quot;(unknown)&quot; and not $self-&gt;is_referral_address($u-&gt;{&#39;abuse&#39;})</td></tr>
+<tr><td class="h"><a id="L1339">1339</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $covered{$bare}</td></tr>
+<tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $covered{$bare}</td></tr>
+<tr><td class="h"><a id="L1340">1340</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $self-&gt;_provider_abuse_for_host($bare)</td></tr>
+<tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $self-&gt;_provider_abuse_for_host($bare)</td></tr>
+<tr><td class="h"><a id="L1341">1341</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $seen{&quot;url:$bare&quot;}++</td></tr>
 <tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $seen{&quot;url:$bare&quot;}++</td></tr>
-<tr><td class="h"><a id="L1220">1220</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $source =~ /^(?:From:|Return-Path:|Sender:) header$/</td></tr>
+<tr><td class="h"><a id="L1353">1353</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $source =~ /^(?:From:|Return-Path:|Sender:) header$/</td></tr>
 <tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $source =~ /^(?:From:|Return-Path:|Sender:) header$/</td></tr>
-<tr><td class="h"><a id="L1221">1221</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $covered{lc $dom}</td></tr>
+<tr><td class="h"><a id="L1354">1354</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $covered{lc $dom}</td></tr>
 <tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $covered{lc $dom}</td></tr>
-<tr><td class="h"><a id="L1222">1222</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $self-&gt;_provider_abuse_for_host($dom)</td></tr>
+<tr><td class="h"><a id="L1355">1355</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $self-&gt;_provider_abuse_for_host($dom)</td></tr>
 <tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $self-&gt;_provider_abuse_for_host($dom)</td></tr>
-<tr><td class="h"><a id="L1223">1223</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $seen{&quot;dom:$dom&quot;}++</td></tr>
+<tr><td class="h"><a id="L1356">1356</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $seen{&quot;dom:$dom&quot;}++</td></tr>
 <tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $seen{&quot;dom:$dom&quot;}++</td></tr>
-<tr><td class="h"><a id="L1432">1432</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $self-&gt;{&#39;_risk&#39;}</td></tr>
+<tr><td class="h"><a id="L1558">1558</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $self-&gt;{&#39;_risk&#39;}</td></tr>
 <tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $self-&gt;{&#39;_risk&#39;}</td></tr>
-<tr><td class="h"><a id="L1451">1451</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$score &gt;= $SCORE_LOW ? :</td></tr>
+<tr><td class="h"><a id="L1577">1577</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$score &gt;= $SCORE_LOW ? :</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$score &gt;= $SCORE_MEDIUM ? :</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$score &gt;= $SCORE_HIGH ? :</td></tr>
 <tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">$score &gt;= $SCORE_LOW ? :</td></tr>
 <tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">$score &gt;= $SCORE_MEDIUM ? :</td></tr>
 <tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">$score &gt;= $SCORE_HIGH ? :</td></tr>
-<tr><td class="h"><a id="L1826">1826</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@{$risk-&gt;{&#39;flags&#39;};})</td></tr>
+<tr><td class="h"><a id="L1946">1946</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@{$risk-&gt;{&#39;flags&#39;};})</td></tr>
 <tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if (@{$risk-&gt;{&#39;flags&#39;};})</td></tr>
-<tr><td class="h"><a id="L1836">1836</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($orig)</td></tr>
+<tr><td class="h"><a id="L1956">1956</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($orig)</td></tr>
 <tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if ($orig)</td></tr>
-<tr><td class="h"><a id="L1845">1845</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@urls)</td></tr>
-<tr><td class="h"><a id="L1850">1850</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $u-&gt;{&#39;host&#39;}</td></tr>
+<tr><td class="h"><a id="L1965">1965</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@urls)</td></tr>
+<tr><td class="h"><a id="L1970">1970</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $u-&gt;{&#39;host&#39;}</td></tr>
 <tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $u-&gt;{&#39;host&#39;}</td></tr>
-<tr><td class="h"><a id="L1851">1851</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $u-&gt;{&#39;ip&#39;} and $u-&gt;{&#39;ip&#39;} ne &quot;(unresolved)&quot;</td></tr>
+<tr><td class="h"><a id="L1971">1971</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $u-&gt;{&#39;ip&#39;} and $u-&gt;{&#39;ip&#39;} ne &quot;(unresolved)&quot;</td></tr>
 <tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $u-&gt;{&#39;ip&#39;} and $u-&gt;{&#39;ip&#39;} ne &quot;(unresolved)&quot;</td></tr>
-<tr><td class="h"><a id="L1852">1852</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $u-&gt;{&#39;org&#39;} and $u-&gt;{&#39;org&#39;} ne &quot;(unknown)&quot;</td></tr>
+<tr><td class="h"><a id="L1972">1972</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $u-&gt;{&#39;org&#39;} and $u-&gt;{&#39;org&#39;} ne &quot;(unknown)&quot;</td></tr>
 <tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $u-&gt;{&#39;org&#39;} and $u-&gt;{&#39;org&#39;} ne &quot;(unknown)&quot;</td></tr>
-<tr><td class="h"><a id="L1853">1853</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if @meta</td></tr>
-<tr><td class="h"><a id="L1860">1860</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@contacts)</td></tr>
-<tr><td class="h"><a id="L1867">1867</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (my(@form_cs) = $self-&gt;form_contacts)</td></tr>
-<tr><td class="h"><a id="L1873">1873</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $c-&gt;{&#39;form_domain&#39;}</td></tr>
-<tr><td class="h"><a id="L1874">1874</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $c-&gt;{&#39;form_paste&#39;}</td></tr>
-<tr><td class="h"><a id="L1875">1875</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $c-&gt;{&#39;form_upload&#39;}</td></tr>
-<tr><td class="h"><a id="L2294">2294</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $host and length $host</td></tr>
-<tr><td class="h"><a id="L2339">2339</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless defined $name and length $name</td></tr>
-<tr><td class="h"><a id="L2416">2416</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless $form</td></tr>
-<tr><td class="h"><a id="L2417">2417</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $seen{$form}++</td></tr>
-<tr><td class="h"><a id="L2423">2423</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($orig)</td></tr>
-<tr><td class="h"><a id="L2425">2425</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($pa and $pa-&gt;{&#39;form&#39;})</td></tr>
-<tr><td class="h"><a id="L2440">2440</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $url_host_seen{$u-&gt;{&#39;host&#39;}}++</td></tr>
-<tr><td class="h"><a id="L2442">2442</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($pa and $pa-&gt;{&#39;form&#39;})</td></tr>
-<tr><td class="h"><a id="L2459">2459</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($pa and $pa-&gt;{&#39;form&#39;})</td></tr>
-<tr><td class="h"><a id="L2472">2472</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($d-&gt;{&#39;registrar_abuse&#39;} and $d-&gt;{&#39;registrar_abuse&#39;} =~ /\@([\w.-]+)/)</td></tr>
-<tr><td class="h"><a id="L2475">2475</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($rpa and $rpa-&gt;{&#39;form&#39;})</td></tr>
-<tr><td class="h"><a id="L2492">2492</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$val =~ /&lt;([^&gt;]*)&gt;\s*$/ ? :</td></tr>
-<tr><td class="h"><a id="L2494">2494</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless $addr_domain</td></tr>
-<tr><td class="h"><a id="L2496">2496</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $addr_spec =~ /\+SRS[0-9]?=/i</td></tr>
-<tr><td class="h"><a id="L2498">2498</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($pa and $pa-&gt;{&#39;form&#39;})</td></tr>
-<tr><td class="h"><a id="L2499">2499</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$addr_spec =~ /@/ ? :</td></tr>
-<tr><td class="h"><a id="L2514">2514</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($auth-&gt;{&#39;dkim_domain&#39;})</td></tr>
-<tr><td class="h"><a id="L2516">2516</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($pa and $pa-&gt;{&#39;form&#39;})</td></tr>
-<tr><td class="h"><a id="L2530">2530</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($unsub)</td></tr>
-<tr><td class="h"><a id="L2537">2537</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($pa and $pa-&gt;{&#39;form&#39;})</td></tr>
-<tr><td class="h"><a id="L2620">2620</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $v</td></tr>
-<tr><td class="h"><a id="L2623">2623</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$decoded ne $v ? :</td></tr>
-<tr><td class="h"><a id="L2631">2631</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@{$risk-&gt;{&#39;flags&#39;};}) { }</td></tr>
-<tr><td class="h"><a id="L2642">2642</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (my $orig = $self-&gt;originating_ip) { }</td></tr>
-<tr><td class="h"><a id="L2644">2644</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $orig-&gt;{&#39;rdns&#39;}</td></tr>
-<tr><td class="h"><a id="L2645">2645</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $orig-&gt;{&#39;country&#39;}</td></tr>
-<tr><td class="h"><a id="L2646">2646</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $orig-&gt;{&#39;org&#39;}</td></tr>
-<tr><td class="h"><a id="L2647">2647</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $orig-&gt;{&#39;abuse&#39;}</td></tr>
-<tr><td class="h"><a id="L2649">2649</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $orig-&gt;{&#39;note&#39;}</td></tr>
-<tr><td class="h"><a id="L2657">2657</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@sw)</td></tr>
-<tr><td class="h"><a id="L2667">2667</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $_-&gt;{&#39;id&#39;}</td></tr>
-<tr><td class="h"><a id="L2669">2669</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@trail)</td></tr>
-<tr><td class="h"><a id="L2675">2675</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $hop-&gt;{&#39;for&#39;}</td></tr>
-<tr><td class="h"><a id="L2676">2676</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $hop-&gt;{&#39;id&#39;}</td></tr>
-<tr><td class="h"><a id="L2684">2684</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@urls) { }</td></tr>
-<tr><td class="h"><a id="L2689">2689</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless (exists $host_order{$h})</td></tr>
-<tr><td class="h"><a id="L2706">2706</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$URL_SHORTENERS{$bare} || $self-&gt;{&#39;url_shorteners&#39;}{$bare} ? :</td></tr>
-<tr><td class="h"><a id="L2708">2708</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $m-&gt;{&#39;ip&#39;}</td></tr>
-<tr><td class="h"><a id="L2709">2709</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $m-&gt;{&#39;country&#39;}</td></tr>
-<tr><td class="h"><a id="L2710">2710</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $m-&gt;{&#39;org&#39;}</td></tr>
-<tr><td class="h"><a id="L2711">2711</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $m-&gt;{&#39;abuse&#39;}</td></tr>
-<tr><td class="h"><a id="L2713">2713</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@paths == 1) { }</td></tr>
-<tr><td class="h"><a id="L2729">2729</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@mdoms) { }</td></tr>
-<tr><td class="h"><a id="L2733">2733</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($d-&gt;{&#39;recently_registered&#39;})</td></tr>
-<tr><td class="h"><a id="L2736">2736</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $d-&gt;{&#39;registered&#39;}</td></tr>
-<tr><td class="h"><a id="L2737">2737</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $d-&gt;{&#39;expires&#39;}</td></tr>
-<tr><td class="h"><a id="L2738">2738</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $d-&gt;{&#39;registrar&#39;}</td></tr>
-<tr><td class="h"><a id="L2739">2739</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $d-&gt;{&#39;registrar_abuse&#39;}</td></tr>
-<tr><td class="h"><a id="L2740">2740</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($d-&gt;{&#39;web_ip&#39;}) { }</td></tr>
-<tr><td class="h"><a id="L2742">2742</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $d-&gt;{&#39;web_org&#39;}</td></tr>
-<tr><td class="h"><a id="L2743">2743</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $d-&gt;{&#39;web_abuse&#39;}</td></tr>
-<tr><td class="h"><a id="L2747">2747</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($d-&gt;{&#39;mx_host&#39;}) { }</td></tr>
-<tr><td class="h"><a id="L2749">2749</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $d-&gt;{&#39;mx_ip&#39;}</td></tr>
-<tr><td class="h"><a id="L2750">2750</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $d-&gt;{&#39;mx_org&#39;}</td></tr>
-<tr><td class="h"><a id="L2751">2751</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $d-&gt;{&#39;mx_abuse&#39;}</td></tr>
-<tr><td class="h"><a id="L2755">2755</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($d-&gt;{&#39;ns_host&#39;})</td></tr>
-<tr><td class="h"><a id="L2757">2757</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $d-&gt;{&#39;ns_ip&#39;}</td></tr>
-<tr><td class="h"><a id="L2758">2758</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $d-&gt;{&#39;ns_org&#39;}</td></tr>
-<tr><td class="h"><a id="L2759">2759</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $d-&gt;{&#39;ns_abuse&#39;}</td></tr>
-<tr><td class="h"><a id="L2771">2771</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@contacts) { }</td></tr>
-<tr><td class="h"><a id="L2775">2775</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $c-&gt;{&#39;note&#39;}</td></tr>
-<tr><td class="h"><a id="L2786">2786</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@form_cs)</td></tr>
-<tr><td class="h"><a id="L2794">2794</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $c-&gt;{&#39;form_domain&#39;}</td></tr>
-<tr><td class="h"><a id="L2795">2795</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $c-&gt;{&#39;note&#39;}</td></tr>
-<tr><td class="h"><a id="L2796">2796</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($c-&gt;{&#39;form_paste&#39;})</td></tr>
-<tr><td class="h"><a id="L2802">2802</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (defined $line and length &quot;$line $w&quot; &gt; $ROLE_WRAP_LEN) { }</td></tr>
-<tr><td class="h"><a id="L2806">2806</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">defined $line ? :</td></tr>
-<tr><td class="h"><a id="L2809">2809</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if defined $line</td></tr>
-<tr><td class="h"><a id="L2810">2810</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if @lines</td></tr>
-<tr><td class="h"><a id="L2813">2813</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $c-&gt;{&#39;form_upload&#39;}</td></tr>
-<tr><td class="h"><a id="L3869">3869</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $host =~ /^\d{1,3}(?:\.\d{1,3}){3}$/</td></tr>
-<tr><td class="h"><a id="L3872">3872</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($_cache)</td></tr>
-<tr><td class="h"><a id="L3874">3874</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if defined $cached_ip</td></tr>
-<tr><td class="h"><a id="L3879">3879</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($HAS_NET_DNS) { }</td></tr>
-<tr><td class="h"><a id="L3888">3888</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($query)</td></tr>
-<tr><td class="h"><a id="L3890">3890</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($rr-&gt;type eq &#39;A&#39;) { }</td></tr>
-<tr><td class="h"></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">elsif ($rr-&gt;type eq &#39;AAAA&#39;) { }</td></tr>
-<tr><td class="h"><a id="L3899">3899</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if defined $ip</td></tr>
-<tr><td class="h"><a id="L3904">3904</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$packed ? :</td></tr>
-<tr><td class="h"><a id="L3908">3908</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($_cache)</td></tr>
-<tr><td class="h"><a id="L3929">3929</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $ip</td></tr>
-<tr><td class="h"><a id="L3931">3931</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($HAS_NET_DNS)</td></tr>
-<tr><td class="h"><a id="L3934">3934</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($query)</td></tr>
-<tr><td class="h"><a id="L3936">3936</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $rr-&gt;type eq &quot;PTR&quot;</td></tr>
-<tr><td class="h"><a id="L3968">3968</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($_cache)</td></tr>
-<tr><td class="h"><a id="L3970">3970</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $cached</td></tr>
-<tr><td class="h"><a id="L3973">3973</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$HAS_LWP ? :</td></tr>
-<tr><td class="h"><a id="L3978">3978</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ($result-&gt;{&#39;org&#39;} and $result-&gt;{&#39;abuse&#39;})</td></tr>
-<tr><td class="h"><a id="L3980">3980</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($raw)</td></tr>
-<tr><td class="h"><a id="L3982">3982</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$ref ? :</td></tr>
-<tr><td class="h"><a id="L3983">3983</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($detail)</td></tr>
-<tr><td class="h"><a id="L3988">3988</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if not $result-&gt;{$key} and $more-&gt;{$key}</td></tr>
-<tr><td class="h"><a id="L3995">3995</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $_cache and $result</td></tr>
-<tr><td class="h"><a id="L4016">4016</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $server</td></tr>
-<tr><td class="h"><a id="L4078">4078</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $HAS_LWP</td></tr>
-<tr><td class="h"><a id="L4081">4081</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">unless (defined $ua)</td></tr>
-<tr><td class="h"><a id="L4087">4087</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($HAS_CONN_CACHE)</td></tr>
-<tr><td class="h"><a id="L4101">4101</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ($safe_ip =~ /\A\d{1,3}(?:\.\d{1,3}){3}\z/ or $safe_ip =~ /\A[0-9a-fA-F:]+\z/)</td></tr>
-<tr><td class="h"><a id="L4110">4110</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">unless $res and $res-&gt;is_success</td></tr>
-<tr><td class="h"><a id="L4300">4300</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless length $safe_query</td></tr>
-<tr><td class="h"><a id="L4307">4307</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$HAS_IO_SOCKET_IP ? :</td></tr>
-<tr><td class="h"><a id="L4318">4318</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $sock</td></tr>
-<tr><td class="h"><a id="L4321">4321</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ($sock-&gt;print(&quot;$safe_query\r\n&quot;))</td></tr>
-<tr><td class="h"><a id="L4333">4333</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($@ or not defined $n or $n &lt;= 0)</td></tr>
-<tr><td class="h"><a id="L4334">4334</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $@</td></tr>
-<tr><td class="h"><a id="L4337">4337</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if not defined $n or $n &lt;= 0</td></tr>
-<tr><td class="h"><a id="L4692">4692</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $params and defined $params-&gt;{&#39;name&#39;}</td></tr>
-<tr><td class="h"><a id="L4693">4693</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ref $params-&gt;{&#39;name&#39;}</td></tr>
+<tr><td class="h"><a id="L1973">1973</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if @meta</td></tr>
+<tr><td class="h"><a id="L1980">1980</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@contacts)</td></tr>
+<tr><td class="h"><a id="L1987">1987</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (my(@form_cs) = $self-&gt;form_contacts)</td></tr>
+<tr><td class="h"><a id="L1993">1993</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $c-&gt;{&#39;form_domain&#39;}</td></tr>
+<tr><td class="h"><a id="L1994">1994</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $c-&gt;{&#39;form_paste&#39;}</td></tr>
+<tr><td class="h"><a id="L1995">1995</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $c-&gt;{&#39;form_upload&#39;}</td></tr>
+<tr><td class="h"><a id="L2427">2427</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $host and length $host</td></tr>
+<tr><td class="h"><a id="L2487">2487</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless defined $name and length $name</td></tr>
+<tr><td class="h"><a id="L2535">2535</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $address and length $address</td></tr>
+<tr><td class="h"><a id="L2538">2538</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $host</td></tr>
+<tr><td class="h"><a id="L2540">2540</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if lc $local eq &quot;no-email&quot;</td></tr>
+<tr><td class="h"><a id="L2544">2544</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $host eq $registry or $host =~ /\.\Q$registry\E\z/</td></tr>
+<tr><td class="h"><a id="L2603">2603</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless $form</td></tr>
+<tr><td class="h"><a id="L2604">2604</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $seen{$form}++</td></tr>
+<tr><td class="h"><a id="L2610">2610</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($orig)</td></tr>
+<tr><td class="h"><a id="L2612">2612</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($pa and $pa-&gt;{&#39;form&#39;})</td></tr>
+<tr><td class="h"><a id="L2627">2627</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $url_host_seen{$u-&gt;{&#39;host&#39;}}++</td></tr>
+<tr><td class="h"><a id="L2629">2629</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($pa and $pa-&gt;{&#39;form&#39;})</td></tr>
+<tr><td class="h"><a id="L2646">2646</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($pa and $pa-&gt;{&#39;form&#39;})</td></tr>
+<tr><td class="h"><a id="L2659">2659</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($d-&gt;{&#39;registrar_abuse&#39;} and $d-&gt;{&#39;registrar_abuse&#39;} =~ /\@([\w.-]+)/)</td></tr>
+<tr><td class="h"><a id="L2662">2662</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($rpa and $rpa-&gt;{&#39;form&#39;})</td></tr>
+<tr><td class="h"><a id="L2679">2679</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$val =~ /&lt;([^&gt;]*)&gt;\s*$/ ? :</td></tr>
+<tr><td class="h"><a id="L2681">2681</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless $addr_domain</td></tr>
+<tr><td class="h"><a id="L2683">2683</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $addr_spec =~ /\+SRS[0-9]?=/i</td></tr>
+<tr><td class="h"><a id="L2685">2685</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($pa and $pa-&gt;{&#39;form&#39;})</td></tr>
+<tr><td class="h"><a id="L2686">2686</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$addr_spec =~ /@/ ? :</td></tr>
+<tr><td class="h"><a id="L2701">2701</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($auth-&gt;{&#39;dkim_domain&#39;})</td></tr>
+<tr><td class="h"><a id="L2703">2703</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($pa and $pa-&gt;{&#39;form&#39;})</td></tr>
+<tr><td class="h"><a id="L2717">2717</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($unsub)</td></tr>
+<tr><td class="h"><a id="L2724">2724</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($pa and $pa-&gt;{&#39;form&#39;})</td></tr>
+<tr><td class="h"><a id="L2799">2799</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $v</td></tr>
+<tr><td class="h"><a id="L2802">2802</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$decoded ne $v ? :</td></tr>
+<tr><td class="h"><a id="L2810">2810</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@{$risk-&gt;{&#39;flags&#39;};}) { }</td></tr>
+<tr><td class="h"><a id="L2821">2821</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (my $orig = $self-&gt;originating_ip) { }</td></tr>
+<tr><td class="h"><a id="L2823">2823</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $orig-&gt;{&#39;rdns&#39;}</td></tr>
+<tr><td class="h"><a id="L2824">2824</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $orig-&gt;{&#39;country&#39;}</td></tr>
+<tr><td class="h"><a id="L2825">2825</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $orig-&gt;{&#39;org&#39;}</td></tr>
+<tr><td class="h"><a id="L2826">2826</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $orig-&gt;{&#39;abuse&#39;}</td></tr>
+<tr><td class="h"><a id="L2828">2828</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $orig-&gt;{&#39;note&#39;}</td></tr>
+<tr><td class="h"><a id="L2836">2836</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@sw)</td></tr>
+<tr><td class="h"><a id="L2846">2846</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $_-&gt;{&#39;id&#39;}</td></tr>
+<tr><td class="h"><a id="L2848">2848</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@trail)</td></tr>
+<tr><td class="h"><a id="L2854">2854</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $hop-&gt;{&#39;for&#39;}</td></tr>
+<tr><td class="h"><a id="L2855">2855</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $hop-&gt;{&#39;id&#39;}</td></tr>
+<tr><td class="h"><a id="L2863">2863</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@urls) { }</td></tr>
+<tr><td class="h"><a id="L2868">2868</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless (exists $host_order{$h})</td></tr>
+<tr><td class="h"><a id="L2885">2885</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$URL_SHORTENERS{$bare} || $self-&gt;{&#39;url_shorteners&#39;}{$bare} ? :</td></tr>
+<tr><td class="h"><a id="L2887">2887</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $m-&gt;{&#39;ip&#39;}</td></tr>
+<tr><td class="h"><a id="L2888">2888</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $m-&gt;{&#39;country&#39;}</td></tr>
+<tr><td class="h"><a id="L2889">2889</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $m-&gt;{&#39;org&#39;}</td></tr>
+<tr><td class="h"><a id="L2890">2890</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $m-&gt;{&#39;abuse&#39;}</td></tr>
+<tr><td class="h"><a id="L2892">2892</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@paths == 1) { }</td></tr>
+<tr><td class="h"><a id="L2908">2908</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@mdoms) { }</td></tr>
+<tr><td class="h"><a id="L2912">2912</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($d-&gt;{&#39;recently_registered&#39;})</td></tr>
+<tr><td class="h"><a id="L2915">2915</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $d-&gt;{&#39;registered&#39;}</td></tr>
+<tr><td class="h"><a id="L2916">2916</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $d-&gt;{&#39;expires&#39;}</td></tr>
+<tr><td class="h"><a id="L2917">2917</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $d-&gt;{&#39;registrar&#39;}</td></tr>
+<tr><td class="h"><a id="L2918">2918</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $d-&gt;{&#39;registrar_abuse&#39;}</td></tr>
+<tr><td class="h"><a id="L2919">2919</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($d-&gt;{&#39;web_ip&#39;}) { }</td></tr>
+<tr><td class="h"><a id="L2921">2921</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $d-&gt;{&#39;web_org&#39;}</td></tr>
+<tr><td class="h"><a id="L2922">2922</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $d-&gt;{&#39;web_abuse&#39;}</td></tr>
+<tr><td class="h"><a id="L2926">2926</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($d-&gt;{&#39;mx_host&#39;}) { }</td></tr>
+<tr><td class="h"><a id="L2928">2928</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $d-&gt;{&#39;mx_ip&#39;}</td></tr>
+<tr><td class="h"><a id="L2929">2929</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $d-&gt;{&#39;mx_org&#39;}</td></tr>
+<tr><td class="h"><a id="L2930">2930</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $d-&gt;{&#39;mx_abuse&#39;}</td></tr>
+<tr><td class="h"><a id="L2934">2934</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($d-&gt;{&#39;ns_host&#39;})</td></tr>
+<tr><td class="h"><a id="L2936">2936</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $d-&gt;{&#39;ns_ip&#39;}</td></tr>
+<tr><td class="h"><a id="L2937">2937</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $d-&gt;{&#39;ns_org&#39;}</td></tr>
+<tr><td class="h"><a id="L2938">2938</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $d-&gt;{&#39;ns_abuse&#39;}</td></tr>
+<tr><td class="h"><a id="L2950">2950</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@contacts) { }</td></tr>
+<tr><td class="h"><a id="L2954">2954</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $c-&gt;{&#39;note&#39;}</td></tr>
+<tr><td class="h"><a id="L2965">2965</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@form_cs)</td></tr>
+<tr><td class="h"><a id="L2973">2973</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $c-&gt;{&#39;form_domain&#39;}</td></tr>
+<tr><td class="h"><a id="L2974">2974</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $c-&gt;{&#39;note&#39;}</td></tr>
+<tr><td class="h"><a id="L2975">2975</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($c-&gt;{&#39;form_paste&#39;})</td></tr>
+<tr><td class="h"><a id="L2981">2981</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (defined $line and length &quot;$line $w&quot; &gt; $ROLE_WRAP_LEN) { }</td></tr>
+<tr><td class="h"><a id="L2985">2985</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">defined $line ? :</td></tr>
+<tr><td class="h"><a id="L2988">2988</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if defined $line</td></tr>
+<tr><td class="h"><a id="L2989">2989</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if @lines</td></tr>
+<tr><td class="h"><a id="L2992">2992</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $c-&gt;{&#39;form_upload&#39;}</td></tr>
+<tr><td class="h"><a id="L4048">4048</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $host =~ /^\d{1,3}(?:\.\d{1,3}){3}$/</td></tr>
+<tr><td class="h"><a id="L4051">4051</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($_cache)</td></tr>
+<tr><td class="h"><a id="L4053">4053</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if defined $cached_ip</td></tr>
+<tr><td class="h"><a id="L4058">4058</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($HAS_NET_DNS) { }</td></tr>
+<tr><td class="h"><a id="L4067">4067</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if ($query)</td></tr>
+<tr><td class="h"><a id="L4069">4069</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if ($rr-&gt;type eq &#39;A&#39;) { }</td></tr>
+<tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">elsif ($rr-&gt;type eq &#39;AAAA&#39;) { }</td></tr>
+<tr><td class="h"><a id="L4078">4078</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if defined $ip</td></tr>
+<tr><td class="h"><a id="L4083">4083</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">$packed ? :</td></tr>
+<tr><td class="h"><a id="L4087">4087</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($_cache)</td></tr>
+<tr><td class="h"><a id="L4108">4108</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless $ip</td></tr>
+<tr><td class="h"><a id="L4110">4110</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($HAS_NET_DNS)</td></tr>
+<tr><td class="h"><a id="L4113">4113</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if ($query)</td></tr>
+<tr><td class="h"><a id="L4115">4115</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $rr-&gt;type eq &quot;PTR&quot;</td></tr>
+<tr><td class="h"><a id="L4147">4147</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($_cache)</td></tr>
+<tr><td class="h"><a id="L4149">4149</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $cached</td></tr>
+<tr><td class="h"><a id="L4152">4152</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">$HAS_LWP ? :</td></tr>
+<tr><td class="h"><a id="L4157">4157</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">unless ($result-&gt;{&#39;org&#39;} and $result-&gt;{&#39;abuse&#39;})</td></tr>
+<tr><td class="h"><a id="L4159">4159</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($raw)</td></tr>
+<tr><td class="h"><a id="L4161">4161</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$ref ? :</td></tr>
+<tr><td class="h"><a id="L4162">4162</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($detail)</td></tr>
+<tr><td class="h"><a id="L4167">4167</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if not $result-&gt;{$key} and $more-&gt;{$key}</td></tr>
+<tr><td class="h"><a id="L4174">4174</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $_cache and $result</td></tr>
+<tr><td class="h"><a id="L4195">4195</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">unless $server</td></tr>
+<tr><td class="h"><a id="L4257">4257</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">unless $HAS_LWP</td></tr>
+<tr><td class="h"><a id="L4260">4260</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">unless (defined $ua)</td></tr>
+<tr><td class="h"><a id="L4266">4266</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if ($HAS_CONN_CACHE)</td></tr>
+<tr><td class="h"><a id="L4280">4280</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">unless ($safe_ip =~ /\A\d{1,3}(?:\.\d{1,3}){3}\z/ or $safe_ip =~ /\A[0-9a-fA-F:]+\z/)</td></tr>
+<tr><td class="h"><a id="L4289">4289</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">unless $res and $res-&gt;is_success</td></tr>
+<tr><td class="h"><a id="L4479">4479</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless length $safe_query</td></tr>
+<tr><td class="h"><a id="L4486">4486</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$HAS_IO_SOCKET_IP ? :</td></tr>
+<tr><td class="h"><a id="L4497">4497</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $sock</td></tr>
+<tr><td class="h"><a id="L4500">4500</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless ($sock-&gt;print(&quot;$safe_query\r\n&quot;))</td></tr>
+<tr><td class="h"><a id="L4512">4512</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($@ or not defined $n or $n &lt;= 0)</td></tr>
+<tr><td class="h"><a id="L4513">4513</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $@</td></tr>
+<tr><td class="h"><a id="L4516">4516</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if not defined $n or $n &lt;= 0</td></tr>
+<tr><td class="h"><a id="L4860">4860</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless defined $params and defined $params-&gt;{&#39;name&#39;}</td></tr>
+<tr><td class="h"><a id="L4861">4861</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ref $params-&gt;{&#39;name&#39;}</td></tr>
 </table>
 </body>
 </html>

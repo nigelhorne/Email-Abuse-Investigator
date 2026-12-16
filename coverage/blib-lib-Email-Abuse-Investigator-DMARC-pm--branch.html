@@ -20,45 +20,45 @@ https://pjcj.net
 <h1>Branch Coverage</h1>
 <table>
 <tr><td class="h" align="right">File:</td><td align="left">blib/lib/Email/Abuse/Investigator/DMARC.pm</td></tr>
-<tr><td class="h" align="right">Coverage:</td><td align="left" class="c1">83.8%</td></tr>
+<tr><td class="h" align="right">Coverage:</td><td align="left" class="c1">85.3%</td></tr>
 </table>
 <div><br/></div>
 <table>
 <tr><th>line</th><th>%</th><th colspan="2">coverage</th><th>branch</th></tr>
-<tr><td class="h"><a id="L185">185</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $params-&gt;{&#39;ours&#39;} and @{$params-&gt;{&#39;ours&#39;};}</td></tr>
-<tr><td class="h"><a id="L188">188</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless length $address</td></tr>
-<tr><td class="h"><a id="L274">274</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless @_</td></tr>
-<tr><td class="h"><a id="L279">279</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $source</td></tr>
-<tr><td class="h"><a id="L280">280</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ref $source and ref $source ne &quot;SCALAR&quot;</td></tr>
-<tr><td class="h"><a id="L285">285</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if (ref $source eq &#39;SCALAR&#39;) { }</td></tr>
+<tr><td class="h"><a id="L265">265</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $params-&gt;{&#39;ours&#39;} and @{$params-&gt;{&#39;ours&#39;};}</td></tr>
+<tr><td class="h"><a id="L268">268</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless length $address</td></tr>
+<tr><td class="h"><a id="L364">364</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless @_</td></tr>
+<tr><td class="h"><a id="L369">369</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $source</td></tr>
+<tr><td class="h"><a id="L370">370</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ref $source and ref $source ne &quot;SCALAR&quot;</td></tr>
+<tr><td class="h"><a id="L375">375</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if (ref $source eq &#39;SCALAR&#39;) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($source =~ /[\n&lt;]/) { }</td></tr>
-<tr><td class="h"><a id="L294">294</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless defined $xml and $xml =~ /\S/</td></tr>
-<tr><td class="h"><a id="L416">416</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ref $record eq &quot;HASH&quot;</td></tr>
-<tr><td class="h"><a id="L422">422</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless length $ip</td></tr>
-<tr><td class="h"><a id="L427">427</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($self-&gt;_is_ours($ip))</td></tr>
-<tr><td class="h"><a id="L428">428</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$passed ? :</td></tr>
-<tr><td class="h"><a id="L431">431</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$passed ? :</td></tr>
-<tr><td class="h"><a id="L591">591</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $owner and length $owner</td></tr>
-<tr><td class="h"><a id="L597">597</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">length $contact ? :</td></tr>
-<tr><td class="h"><a id="L598">598</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless length $key</td></tr>
-<tr><td class="h"><a id="L600">600</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless (exists $by_contact{$key})</td></tr>
-<tr><td class="h"><a id="L606">606</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">length($found-&gt;{&#39;form&#39;} // $EMPTY) ? :</td></tr>
-<tr><td class="h"><a id="L616">616</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ($entry)</td></tr>
-<tr><td class="h"><a id="L710">710</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $dir and length $dir</td></tr>
-<tr><td class="h"><a id="L712">712</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">defined $args-&gt;{&#39;format&#39;} ? :</td></tr>
-<tr><td class="h"><a id="L713">713</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $format eq &quot;v3&quot; or $format eq &quot;v4&quot;</td></tr>
-<tr><td class="h"><a id="L717">717</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $contact and length $contact</td></tr>
-<tr><td class="h"><a id="L729">729</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">unless -d $where</td></tr>
-<tr><td class="h"><a id="L736">736</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$format eq &#39;v4&#39; ? :</td></tr>
-<tr><td class="h"><a id="L1072">1072</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">defined $_-&gt;{&#39;name&#39;} ? :</td></tr>
-<tr><td class="h"><a id="L1073">1073</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless $node-&gt;{&#39;children&#39;}</td></tr>
-<tr><td class="h"><a id="L1081">1081</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless defined $text</td></tr>
-<tr><td class="h"><a id="L1094">1094</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless defined $error</td></tr>
-<tr><td class="h"><a id="L1106">1106</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $text =~ /\A\d+\z/</td></tr>
-<tr><td class="h"><a id="L1152">1152</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$row ? :</td></tr>
-<tr><td class="h"><a id="L1157">1157</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$row ? :</td></tr>
+<tr><td class="h"><a id="L384">384</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless defined $xml and $xml =~ /\S/</td></tr>
+<tr><td class="h"><a id="L527">527</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ref $record eq &quot;HASH&quot;</td></tr>
+<tr><td class="h"><a id="L533">533</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless length $ip</td></tr>
+<tr><td class="h"><a id="L538">538</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($self-&gt;_is_ours($ip))</td></tr>
+<tr><td class="h"><a id="L539">539</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$passed ? :</td></tr>
+<tr><td class="h"><a id="L542">542</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$passed ? :</td></tr>
+<tr><td class="h"><a id="L745">745</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $owner and length $owner</td></tr>
+<tr><td class="h"><a id="L751">751</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">length $contact ? :</td></tr>
+<tr><td class="h"><a id="L752">752</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless length $key</td></tr>
+<tr><td class="h"><a id="L754">754</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless (exists $by_contact{$key})</td></tr>
+<tr><td class="h"><a id="L760">760</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">length($found-&gt;{&#39;form&#39;} // $EMPTY) ? :</td></tr>
+<tr><td class="h"><a id="L770">770</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ($entry)</td></tr>
+<tr><td class="h"><a id="L881">881</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $dir and length $dir</td></tr>
+<tr><td class="h"><a id="L883">883</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">defined $args-&gt;{&#39;format&#39;} ? :</td></tr>
+<tr><td class="h"><a id="L884">884</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $format eq &quot;v3&quot; or $format eq &quot;v4&quot;</td></tr>
+<tr><td class="h"><a id="L888">888</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $contact and length $contact</td></tr>
+<tr><td class="h"><a id="L900">900</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">unless -d $where</td></tr>
+<tr><td class="h"><a id="L907">907</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$format eq &#39;v4&#39; ? :</td></tr>
+<tr><td class="h"><a id="L1238">1238</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">defined $_-&gt;{&#39;name&#39;} ? :</td></tr>
+<tr><td class="h"><a id="L1239">1239</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless $node-&gt;{&#39;children&#39;}</td></tr>
+<tr><td class="h"><a id="L1247">1247</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless defined $text</td></tr>
+<tr><td class="h"><a id="L1260">1260</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless defined $error</td></tr>
+<tr><td class="h"><a id="L1272">1272</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $text =~ /\A\d+\z/</td></tr>
+<tr><td class="h"><a id="L1318">1318</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$row ? :</td></tr>
+<tr><td class="h"><a id="L1323">1323</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$row ? :</td></tr>
 <tr><td class="h"></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$row ? :</td></tr>
-<tr><td class="h"><a id="L1173">1173</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $auth</td></tr>
+<tr><td class="h"><a id="L1339">1339</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $auth</td></tr>
 </table>
 </body>
 </html>

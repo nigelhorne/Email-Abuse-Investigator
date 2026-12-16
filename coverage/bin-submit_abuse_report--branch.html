@@ -25,53 +25,53 @@ https://pjcj.net
 <div><br/></div>
 <table>
 <tr><th>line</th><th>%</th><th colspan="2">coverage</th><th>branch</th></tr>
-<tr><td class="h"><a id="L68">68</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless &amp;GetOptions(&quot;dry-run&quot;, \$dry_run, &quot;interactive|i&quot;, \$interactive, &quot;bcc&quot;, \$bcc, &quot;bcc-to=s&quot;, \$bcc_to, &quot;from=s&quot;, \$from, &quot;smtp=s&quot;, \$smtp_arg, &quot;trusted=s&quot;, \@trusted, &quot;timeout=i&quot;, \$timeout, &quot;verbose&quot;, \$verbose, &quot;help&quot;, \$help)</td></tr>
-<tr><td class="h"><a id="L81">81</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $help</td></tr>
-<tr><td class="h"><a id="L83">83</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless ($dry_run or $from)</td></tr>
-<tr><td class="h"><a id="L88">88</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($from and not $from =~ /\@/)</td></tr>
-<tr><td class="h"><a id="L97">97</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($bcc_to) { }</td></tr>
+<tr><td class="h"><a id="L67">67</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless &amp;GetOptions(&quot;dry-run&quot;, \$dry_run, &quot;interactive|i&quot;, \$interactive, &quot;bcc&quot;, \$bcc, &quot;bcc-to=s&quot;, \$bcc_to, &quot;from=s&quot;, \$from, &quot;smtp=s&quot;, \$smtp_arg, &quot;trusted=s&quot;, \@trusted, &quot;timeout=i&quot;, \$timeout, &quot;verbose&quot;, \$verbose, &quot;help&quot;, \$help)</td></tr>
+<tr><td class="h"><a id="L80">80</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $help</td></tr>
+<tr><td class="h"><a id="L82">82</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless ($dry_run or $from)</td></tr>
+<tr><td class="h"><a id="L87">87</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($from and not $from =~ /\@/)</td></tr>
+<tr><td class="h"><a id="L96">96</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($bcc_to) { }</td></tr>
 <tr><td class="h"></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">elsif ($bcc) { }</td></tr>
-<tr><td class="h"><a id="L98">98</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">unless $bcc_to =~ /\@/</td></tr>
-<tr><td class="h"><a id="L102">102</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">unless $from</td></tr>
-<tr><td class="h"><a id="L112">112</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if (@ARGV) { }</td></tr>
-<tr><td class="h"><a id="L115">115</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless my($safe_path) = $ARGV[0] =~ /\A([^\x00\r\n]+)\z/</td></tr>
-<tr><td class="h"><a id="L117">117</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $safe_path =~ m[(?:^|/)\.\.(?:/|$)]</td></tr>
-<tr><td class="h"><a id="L119">119</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless open my $fh, &quot;&lt;:raw&quot;, $safe_path</td></tr>
-<tr><td class="h"><a id="L129">129</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless defined $raw and length $raw</td></tr>
-<tr><td class="h"><a id="L135">135</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $verbose</td></tr>
-<tr><td class="h"><a id="L146">146</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless (@contacts)</td></tr>
-<tr><td class="h"><a id="L167">167</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless @unresolved</td></tr>
-<tr><td class="h"><a id="L172">172</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($u-&gt;{&#39;type&#39;} eq &#39;url_host&#39;) { }</td></tr>
-<tr><td class="h"><a id="L203">203</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($dry_run)</td></tr>
-<tr><td class="h"><a id="L218">218</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if ($interactive)</td></tr>
-<tr><td class="h"><a id="L223">223</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">unless (defined $ans and lc $ans eq &quot;y&quot;)</td></tr>
-<tr><td class="h"><a id="L229">229</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $verbose</td></tr>
-<tr><td class="h"><a id="L244">244</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if ($ok) { }</td></tr>
-<tr><td class="h"><a id="L255">255</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">$failed ? :</td></tr>
-<tr><td class="h"><a id="L272">272</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $bcc</td></tr>
-<tr><td class="h"><a id="L306">306</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if (defined $raw_ref and length $$raw_ref) { }</td></tr>
-<tr><td class="h"><a id="L310">310</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$total &lt; $preview ? :</td></tr>
-<tr><td class="h"><a id="L312">312</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$total &lt; $preview ? :</td></tr>
-<tr><td class="h"><a id="L313">313</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $total &gt; $preview</td></tr>
-<tr><td class="h"><a id="L328">328</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($n_routes &gt; $n_contacts) { }</td></tr>
-<tr><td class="h"><a id="L330">330</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">$n_contacts == 1 ? :</td></tr>
+<tr><td class="h"><a id="L97">97</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">unless $bcc_to =~ /\@/</td></tr>
+<tr><td class="h"><a id="L101">101</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">unless $from</td></tr>
+<tr><td class="h"><a id="L111">111</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if (@ARGV) { }</td></tr>
+<tr><td class="h"><a id="L114">114</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless my($safe_path) = $ARGV[0] =~ /\A([^\x00\r\n]+)\z/</td></tr>
+<tr><td class="h"><a id="L116">116</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $safe_path =~ m[(?:^|/)\.\.(?:/|$)]</td></tr>
+<tr><td class="h"><a id="L118">118</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless open my $fh, &quot;&lt;:raw&quot;, $safe_path</td></tr>
+<tr><td class="h"><a id="L128">128</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless defined $raw and length $raw</td></tr>
+<tr><td class="h"><a id="L134">134</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $verbose</td></tr>
+<tr><td class="h"><a id="L145">145</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless (@contacts)</td></tr>
+<tr><td class="h"><a id="L166">166</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless @unresolved</td></tr>
+<tr><td class="h"><a id="L171">171</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($u-&gt;{&#39;type&#39;} eq &#39;url_host&#39;) { }</td></tr>
+<tr><td class="h"><a id="L202">202</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($dry_run)</td></tr>
+<tr><td class="h"><a id="L217">217</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if ($interactive)</td></tr>
+<tr><td class="h"><a id="L222">222</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">unless (defined $ans and lc $ans eq &quot;y&quot;)</td></tr>
+<tr><td class="h"><a id="L228">228</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $verbose</td></tr>
+<tr><td class="h"><a id="L243">243</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if ($ok) { }</td></tr>
+<tr><td class="h"><a id="L254">254</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">$failed ? :</td></tr>
+<tr><td class="h"><a id="L271">271</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $bcc</td></tr>
+<tr><td class="h"><a id="L305">305</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if (defined $raw_ref and length $$raw_ref) { }</td></tr>
+<tr><td class="h"><a id="L309">309</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$total &lt; $preview ? :</td></tr>
+<tr><td class="h"><a id="L311">311</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$total &lt; $preview ? :</td></tr>
+<tr><td class="h"><a id="L312">312</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $total &gt; $preview</td></tr>
+<tr><td class="h"><a id="L327">327</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($n_routes &gt; $n_contacts) { }</td></tr>
+<tr><td class="h"><a id="L329">329</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">$n_contacts == 1 ? :</td></tr>
 <tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">$n_routes == 1 ? :</td></tr>
-<tr><td class="h"><a id="L334">334</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$n_contacts == 1 ? :</td></tr>
-<tr><td class="h"><a id="L346">346</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if (@form_cs)</td></tr>
-<tr><td class="h"><a id="L355">355</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $c-&gt;{&#39;form_domain&#39;}</td></tr>
-<tr><td class="h"><a id="L356">356</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if ($c-&gt;{&#39;form_paste&#39;})</td></tr>
-<tr><td class="h"><a id="L359">359</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if ($c-&gt;{&#39;form_upload&#39;})</td></tr>
-<tr><td class="h"><a id="L380">380</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">unless (open $tty, &quot;&lt;&quot;, &quot;/dev/tty&quot;)</td></tr>
-<tr><td class="h"><a id="L386">386</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if defined $ans</td></tr>
-<tr><td class="h"><a id="L455">455</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $orig and $orig-&gt;{&#39;ip&#39;}</td></tr>
-<tr><td class="h"><a id="L463">463</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $mail_from</td></tr>
-<tr><td class="h"><a id="L472">472</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">unless $rcpt_seen{$addr}++</td></tr>
-<tr><td class="h"><a id="L477">477</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $arrival</td></tr>
-<tr><td class="h"><a id="L481">481</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $rdomain</td></tr>
-<tr><td class="h"><a id="L487">487</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">unless $uri_seen{$u-&gt;{&#39;url&#39;}}++</td></tr>
-<tr><td class="h"><a id="L492">492</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $auth_res</td></tr>
-<tr><td class="h"><a id="L522">522</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if (defined $a{&#39;original&#39;} and length ${$a{&#39;original&#39;};})</td></tr>
-<tr><td class="h"><a id="L585">585</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">$orig ? :</td></tr>
+<tr><td class="h"><a id="L333">333</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$n_contacts == 1 ? :</td></tr>
+<tr><td class="h"><a id="L345">345</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if (@form_cs)</td></tr>
+<tr><td class="h"><a id="L354">354</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $c-&gt;{&#39;form_domain&#39;}</td></tr>
+<tr><td class="h"><a id="L355">355</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if ($c-&gt;{&#39;form_paste&#39;})</td></tr>
+<tr><td class="h"><a id="L358">358</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if ($c-&gt;{&#39;form_upload&#39;})</td></tr>
+<tr><td class="h"><a id="L379">379</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">unless (open $tty, &quot;&lt;&quot;, &quot;/dev/tty&quot;)</td></tr>
+<tr><td class="h"><a id="L385">385</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if defined $ans</td></tr>
+<tr><td class="h"><a id="L454">454</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $orig and $orig-&gt;{&#39;ip&#39;}</td></tr>
+<tr><td class="h"><a id="L462">462</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $mail_from</td></tr>
+<tr><td class="h"><a id="L471">471</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">unless $rcpt_seen{$addr}++</td></tr>
+<tr><td class="h"><a id="L476">476</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $arrival</td></tr>
+<tr><td class="h"><a id="L480">480</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $rdomain</td></tr>
+<tr><td class="h"><a id="L486">486</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">unless $uri_seen{$u-&gt;{&#39;url&#39;}}++</td></tr>
+<tr><td class="h"><a id="L491">491</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $auth_res</td></tr>
+<tr><td class="h"><a id="L521">521</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if (defined $a{&#39;original&#39;} and length ${$a{&#39;original&#39;};})</td></tr>
+<tr><td class="h"><a id="L584">584</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">$orig ? :</td></tr>
 </table>
 </body>
 </html>

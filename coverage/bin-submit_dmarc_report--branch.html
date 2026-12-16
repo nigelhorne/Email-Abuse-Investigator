@@ -20,19 +20,18 @@ https://pjcj.net
 <h1>Branch Coverage</h1>
 <table>
 <tr><td class="h" align="right">File:</td><td align="left">bin/submit_dmarc_report</td></tr>
-<tr><td class="h" align="right">Coverage:</td><td align="left" class="c0">57.9%</td></tr>
+<tr><td class="h" align="right">Coverage:</td><td align="left" class="c0">58.3%</td></tr>
 </table>
 <div><br/></div>
 <table>
 <tr><th>line</th><th>%</th><th colspan="2">coverage</th><th>branch</th></tr>
 <tr><td class="h"><a id="L293">293</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length($group-&gt;{&#39;org&#39;} // &#39;&#39;) ? :</td></tr>
 <tr><td class="h"><a id="L308">308</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$xarf eq &#39;v4&#39; ? :</td></tr>
-<tr><td class="h"><a id="L323">323</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $in_group{$record-&gt;{&#39;source_ip&#39;} // &quot;&quot;}</td></tr>
-<tr><td class="h"><a id="L325">325</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if length $domain</td></tr>
-<tr><td class="h"><a id="L339">339</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $in_group{$ip}</td></tr>
-<tr><td class="h"><a id="L342">342</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless length $found_domain</td></tr>
+<tr><td class="h"><a id="L324">324</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $in_group{$record-&gt;{&#39;source_ip&#39;} // &quot;&quot;}</td></tr>
+<tr><td class="h"><a id="L326">326</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if length $domain and not $seen{$domain}++</td></tr>
+<tr><td class="h"><a id="L340">340</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $in_group{$ip}</td></tr>
 <tr><td class="h"><a id="L345">345</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (length $file and not $seen_file{$file}++)</td></tr>
-<tr><td class="h"><a id="L354">354</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length $found_domain ? :</td></tr>
+<tr><td class="h"><a id="L354">354</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length $domain ? :</td></tr>
 <tr><td class="h"><a id="L374">374</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">@mine ? :</td></tr>
 <tr><td class="h"><a id="L378">378</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length($first-&gt;{&#39;dkim&#39;} // &#39;&#39;) ? :</td></tr>
 <tr><td class="h"></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length($first-&gt;{&#39;spf&#39;} // &#39;&#39;) ? :</td></tr>
