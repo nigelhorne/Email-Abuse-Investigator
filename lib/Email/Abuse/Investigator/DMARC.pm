@@ -33,13 +33,16 @@ our $VERSION = '0.15';
 
 =head1 SYNOPSIS
 
+B<Pattern 1: list what a report says>
+
 	use Email::Abuse::Investigator::DMARC;
 
+	# The addresses that send mail for your own domains
 	my $dmarc = Email::Abuse::Investigator::DMARC->new(
 		ours => [ '192.0.2.10', '192.0.2.11' ],
 	);
 
-	$dmarc->parse_report('/home/me/dmarc-archive/report.xml');
+	$dmarc->parse_report('report.xml');
 
 	foreach my $record ($dmarc->records()) {
 		printf "%s sent %d message(s) for %s, dkim=%s spf=%s\n",
@@ -47,45 +50,116 @@ our $VERSION = '0.15';
 			$record->{dkim}, $record->{spf};
 	}
 
-	# Only the records that are neither mine nor proven to pass
-	foreach my $bad ($dmarc->forgeries()) {
-		printf "forgery: %s, %d message(s)\n", $bad->{source_ip}, $bad->{count};
+B<Pattern 2: read many reports, and skip the bad ones>
+
+	foreach my $file (glob('reports/*')) {    # .xml, .gz and .zip
+		eval { $dmarc->parse_report($file); 1 }
+			or warn "Skipped $file: $@";
 	}
 
-	# One group per abuse desk, not one per address
+	foreach my $bad ($dmarc->forgeries()) {
+		print "forged by $bad->{source_ip}\n";
+	}
+
+B<Pattern 3: find who to complain to>
+
+	# One group for each abuse desk.  This needs the network.
 	foreach my $group ($dmarc->abuse_groups()) {
 		printf "%s: %d message(s) from %d address(es)\n",
 			length($group->{contact}) ? $group->{contact} : '(no contact found)',
 			$group->{total}, scalar(@{ $group->{ips} });
 	}
 
+B<Pattern 4: write X-ARF files>
+
+	my @files = $dmarc->xarf(
+		dir     => 'out',
+		contact => 'alerts@example.org',    # who is complaining
+	);
+
 =head1 DESCRIPTION
 
-This class reads DMARC aggregate reports, the XML files that mailbox
-providers send when somebody uses your domain.  It turns each report into a
-flat list of records, so a caller can then find the addresses that are not
-yours and report them.
+DMARC is a way for the owner of a domain to say how mail that claims to come
+from that domain should be checked.  Mail providers send the owner a daily
+B<aggregate report>, an XML file that lists which IP addresses sent mail using
+the domain, how many messages, and whether two checks (SPF and DKIM) passed.
 
-One report holds one or more records.  A record says which address sent how
-many messages, and how DKIM and SPF judged them.  The class keeps the
-per-report fields (reporter, period, published policy) on every record, so a
-caller never has to look in two places.
+This class reads those files and turns them into a simple list of B<records>,
+one for each sending address in each report.  It then sorts the records:
 
-The class does no network I/O.  It reads local files or XML text only.
+=over 4
 
-It also says which records are forgeries.  A record is a forgery when its
-source address is not one of yours and neither DKIM nor SPF passed.  Your own
-mail that failed is a configuration problem, and mail from an address that
-nobody knows but that passed is a question to look at, not abuse; the class
-keeps all three apart.
+=item * your own mail that passed
 
-Last, it finds who owns each forging address and groups the forgeries by abuse
-contact, so a hoster with six bad addresses gets one report instead of six.
-The provider table that L<Email::Abuse::Investigator> keeps says which owners
-want a web form rather than e-mail.
+=item * your own mail that failed, which means something in your setup is wrong
 
-The C<dmarc_abuse> script writes the X-ARF files from a directory of
-reports, and the C<submit_dmarc_report> script sends them.
+=item * mail from an unknown address that passed, which a person should check
+
+=item * B<forgeries>: mail from an unknown address that failed both checks
+
+=back
+
+Last, it finds who owns each forging address and groups the forgeries by that
+owner's B<abuse desk> (the email address for complaints), so that one company
+gets one complaint.  It can write the complaints as B<X-ARF> files, a JSON
+format that abuse desks understand.
+
+Reading reports needs no network.  C<abuse_groups()> and C<xarf()> look up
+addresses on the internet.  Nothing is ever sent by this class: the
+C<submit_dmarc_report> script does that, and C<dmarc_abuse> writes files.
+
+=head1 COMMON PITFALLS
+
+=over 4
+
+=item * B<List every address that sends your mail> in C<ours>.  A missing one
+makes your own failing mail look like a forgery.  Each must be written exactly
+as reports write it: ranges such as C<192.0.2.0/24> are not understood, and
+two spellings of one IPv6 address do not match each other.
+
+=item * B<A string is a file name or XML text.>  A string with no C<< < >> and
+no new line is taken as a file name.
+
+=item * B<Records pile up.>  Each C<parse_report()> adds to the object.  If you
+read the same file twice, its message counts are counted twice.  Use a new
+object to start again.
+
+=item * B<Missing values are not undef.>  A missing tag gives an empty string,
+and a missing number gives 0.  C<0> can therefore mean "not given".
+
+=item * B<Some records have no address.>  They are never forgeries.
+
+=item * B<An empty contact means nobody to send to.>  Test
+C<length($group-E<gt>{contact})>, not C<defined>.
+
+=item * B<abuse_groups() does the lookups again> on every call.  Keep the
+result, and give it to C<xarf()> as C<groups>.
+
+=item * B<xarf() replaces files> that have the same name.
+
+=back
+
+=head1 ENCODING
+
+=over 4
+
+=item * A report read from a B<file>, or given as UTF-8 B<bytes>, produces
+values that are bytes.  A report given as decoded Perl B<text> produces
+characters.  Non-ASCII letters and emoji survive in both.
+
+=item * B<Known problem:> C<xarf()> encodes its JSON as UTF-8.  When the values
+are bytes, which includes every report read from a file, non-ASCII text such as
+a reporter's name is encoded twice and looks garbled in the JSON.  The evidence
+(the report file itself) is not affected.
+
+=item * Report files should be UTF-8 or ASCII.  Other character sets are not
+converted.
+
+=item * C<ours> and C<contact> should be ASCII.
+
+=item * Control characters in report values are removed.
+
+=back
 
 =cut
 
@@ -388,7 +462,7 @@ Says what one record is.  The answer is one of these four words:
 
 =item C<ours>
 
-The source address is in C<ours>, and DKIM or SPF passed.  This is my own
+The source address is in C<ours>, and DKIM or SPF passed.  This is your own
 mail, sent properly.
 
 =item C<forgery>
@@ -398,7 +472,7 @@ The source address is not in C<ours>, and neither DKIM nor SPF passed.
 =item C<unknown>
 
 The source address is not in C<ours>, but DKIM or SPF passed.  Something
-passes DMARC for my domain and I do not know what it is.  Look at it by hand:
+passes DMARC for your domain and you may not know what it is.  Look at it by hand:
 it is not proven abuse.
 
 A record with no source address is also C<unknown>.  There is no address to
@@ -406,12 +480,12 @@ report, so it cannot be a forgery.
 
 =item C<own_failure>
 
-The source address is in C<ours>, and neither DKIM nor SPF passed.  My own
+The source address is in C<ours>, and neither DKIM nor SPF passed.  Your own
 mail, failing.  That is a configuration problem to fix, not abuse to report.
 
 =back
 
-An address counts as mine only when it matches an entry in C<ours> exactly.
+An address counts as yours only when it matches an entry in C<ours> exactly.
 A CIDR block or a range is not matched in this step.
 
 =head3 Arguments
@@ -473,7 +547,7 @@ sub classification {
 	my @bad = $dmarc->forgeries();
 
 Every record that C<classification()> calls a forgery.  These are the records
-worth an abuse report: an address that is not mine, sending mail for my domain,
+worth an abuse report: an address that is not yours, sending mail for your domain,
 with both checks failing.
 
 There is one entry per record, as hashrefs with the same keys that
@@ -516,8 +590,8 @@ sub forgeries {
 
 	my @look = $dmarc->unknown_senders();
 
-Every record from an address that is not mine, where DKIM or SPF passed.  The
-DMARC check says these are not abuse, but I do not know who sends them, so they
+Every record from an address that is not yours, where DKIM or SPF passed.  The
+DMARC check says these are not abuse, but the sender is unknown, so they
 need a person to look at them.  A record with no source address is included.
 
 =head3 Arguments
@@ -555,8 +629,7 @@ sub unknown_senders {
 
 	my @broken = $dmarc->own_failures();
 
-Every record from one of my addresses where both DKIM and SPF failed.  This is
-my own mail, sent badly: a key, a selector or an SPF record needs a fix.  It is
+Every record from one of your addresses where both DKIM and SPF failed.  This is your own mail, sent badly: a key, a selector or an SPF record needs a fix.  It is
 not abuse, and no abuse desk should be told about it.
 
 =head3 Arguments
@@ -1334,7 +1407,94 @@ L<Email::Abuse::Investigator>, L<XML::PP>
 
 Nigel Horne, C<< <njh at bandsman.co.uk> >>
 
-=head1 LICENCE AND COPYRIGHT
+=head1 FORMAL SPECIFICATION
+
+This part is for readers who know the Z notation.  You do not need it to use
+the class.
+
+=head2 types
+
+    [ADDRESS, TEXT, RECORD, GROUP]
+    State == [ ours : P ADDRESS; records : seq RECORD ]
+
+=head2 new
+
+    State'; ours? : P ADDRESS
+    ours? /= {} /\ ours' = lower(| ours? |) /\ records' = <>
+
+=head2 parse_report
+
+    Delta State; source? : TEXT
+    source? is a report => records' = records ^ recordsOf(source?) /\ ours' = ours
+    source? is not a report => State' = State
+
+=head2 records
+
+    Xi State
+    result! = records
+
+=head2 classification
+
+    Xi State; r? : RECORD
+    r?.source_ip = '' => result! = unknown
+    r?.source_ip in ours => result! = (if passed(r?) then ours else own_failure)
+    otherwise result! = (if passed(r?) then unknown else forgery)
+    passed(r) <=> r.dkim = 'pass' \/ r.spf = 'pass'
+
+=head2 forgeries
+
+    Xi State
+    result! = records |^ { r | classification(r) = forgery }
+
+=head2 unknown_senders
+
+    Xi State
+    result! = records |^ { r | classification(r) = unknown }
+
+=head2 own_failures
+
+    Xi State
+    result! = records |^ { r | classification(r) = own_failure }
+
+=head2 abuse_groups
+
+    Xi State
+    forall g : ran result! @ g.total = (sum e : ran g.ips @ e.count)
+    forall g1, g2 : ran result! @ g1.contact = g2.contact /= '' => g1 = g2
+
+=head2 xarf
+
+    Xi State; dir?, contact? : TEXT
+    contact? /= '' /\ dir? /= ''
+    result! = paths of { document(ip, domain) | ip in a group, domain forged by ip }
+
+=head1 STATE DIAGRAM
+
+    new(ours => [...])
+         |
+         v
+    +---------+   parse_report(bad input)
+    |  EMPTY  |---------------------------+  stops with a message;
+    |         |<--------------------------+  nothing changes
+    +---------+
+         |  parse_report(report with records): records are added
+         v
+    +---------+   parse_report(another report): more records are added
+    | LOADED  |---+
+    |         |<--+   records, classification, forgeries, unknown_senders,
+    +---------+       own_failures: answer only, no network
+         |
+         |  abuse_groups: network lookups      xarf: the same lookups
+         |  (the state does not change)        (unless groups are given),
+         v                                     then writes files under dir
+    +---------+
+    | LOADED  |
+    +---------+
+
+A report with no records leaves an EMPTY object EMPTY.  There is no way back
+from LOADED to EMPTY: make a new object.
+
+=head1 LICENSE AND COPYRIGHT
 
 Copyright 2026 Nigel Horne.
 

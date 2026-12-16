@@ -27,27 +27,65 @@ our $VERSION = '0.15';
 
 =head1 SYNOPSIS
 
+B<Pattern 1: who owns one address?>
+
 	use Email::Abuse::Investigator::Whois;
 
 	my $whois = Email::Abuse::Investigator::Whois->new(timeout => 10);
+	my $owner = $whois->lookup_ip('8.8.8.8');
 
-	my $owner = $whois->lookup_ip('64.227.112.18');
-	printf "owner %s, report to %s\n", $owner->{org}, $owner->{abuse};
+	if (length($owner->{abuse})) {
+		print "Report to $owner->{abuse}\n";
+	} else {
+		print "No complaint address found\n";
+	}
+
+B<Pattern 2: does a company want a web form?  (No network is used.)>
 
 	my $provider = $whois->provider_for_host('digitalocean.com');
-	printf "use the form at %s\n", $provider->{form} if $provider->{form};
+	if ($provider && $provider->{form}) {
+		print "Use the form at $provider->{form}\n";
+	}
 
 =head1 DESCRIPTION
 
-This class answers one question about one address: who owns it, and where does
-an abuse report go?
+This class answers one question: B<who owns this IP address, and where does a
+complaint go?>
 
-It uses the reverse-DNS, RDAP and WHOIS code that L<Email::Abuse::Investigator>
-already has, without copying it.  The parent class marks C<_reverse_dns()> and
-C<_whois_ip()> as C<:Protected>, which is exactly what a subclass may call.
+An B<IP address> is the number of a computer on the internet.  B<WHOIS> and
+B<RDAP> are two services that say who owns it.  B<Reverse DNS> gives the name
+that belongs to the number.
 
-The class makes network calls when C<lookup_ip()> runs.  Nothing is looked up
-until then, so C<new()> is safe on a machine with no network.
+The class is a small front door to the lookup code in
+L<Email::Abuse::Investigator>.  It is a subclass of it, so no code is copied.
+C<new()> uses no network; C<lookup_ip()> does.
+
+=head1 COMMON PITFALLS
+
+=over 4
+
+=item * Values that are not found are B<empty strings>, not C<undef>.  Test
+them with C<length>.
+
+=item * C<provider_for_host()> returns C<undef> when the company is unknown.
+Test it before you read a key from it.
+
+=item * C<abuse> can be an address that is of no use, such as one at an internet
+registry.  Check it with C<is_referral_address()>.
+
+=item * C<lookup_ip()> accepts any string and does not check that it is an IP
+address.
+
+=item * A time-out looks the same as "nothing found".
+
+=back
+
+=head1 ENCODING
+
+Addresses and host names must be ASCII (write international domain names in the
+C<xn--> form).  Organisation names may contain non-ASCII text.  They are decoded
+characters when they come from RDAP, and raw bytes when they come from plain
+WHOIS, so take care when you print them.
 
 =head1 METHODS
 
@@ -238,7 +276,45 @@ L<Email::Abuse::Investigator>, L<Email::Abuse::Investigator::DMARC>
 
 Nigel Horne, C<< <njh at bandsman.co.uk> >>
 
-=head1 LICENCE AND COPYRIGHT
+=head1 FORMAL SPECIFICATION
+
+This part is for readers who know the Z notation.  You do not need it to use
+the class.
+
+=head2 types
+
+    [ADDRESS, HOST, OWNER, ENTRY]
+    State == [ timeout : N ]
+
+=head2 new
+
+    State'
+    timeout' >= 0
+
+=head2 lookup_ip
+
+    Xi State; ip? : ADDRESS; result! : OWNER
+    ip? /= '' /\ result!.ip = ip?
+    unknown fields of result! = ''
+
+=head2 provider_for_host
+
+    Xi State; host? : HOST; result! : optional ENTRY
+    host? /= '' /\ result! = table(longest suffix of host? in dom table)
+
+=head1 STATE DIAGRAM
+
+There is one state.
+
+    new(...)
+       |
+       v
+    +---------+   lookup_ip: network lookups; answers may be stored in
+    |  READY  |---+  the shared one-hour cache
+    |         |<--+  provider_for_host: reads the built-in table only
+    +---------+
+
+=head1 LICENSE AND COPYRIGHT
 
 Copyright 2026 Nigel Horne.
 

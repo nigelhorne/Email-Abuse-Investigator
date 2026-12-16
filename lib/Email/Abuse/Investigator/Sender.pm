@@ -26,6 +26,8 @@ my $sequence = 0;
 
 =head1 SYNOPSIS
 
+B<Pattern 1: build a message and send it>
+
 	use Email::Abuse::Investigator::Sender;
 
 	my $sender = Email::Abuse::Investigator::Sender->new(
@@ -59,26 +61,84 @@ my $sequence = 0;
 		'message'   => $message,
 	) or warn "the report was not sent\n";
 
+B<Pattern 2: look at a message without sending it>
+
+	my $sender = Email::Abuse::Investigator::Sender->new(
+		'from' => 'abuse@example.org',
+	);
+
+	print $sender->build(
+		'to'      => 'abuse@example.net',
+		'subject' => 'Abuse report',
+		'parts'   => [
+			{
+				'headers' => [ 'Content-Type: text/plain' ],
+				'body'    => "Hello\r\n",
+			},
+		],
+	);
+
 =head1 DESCRIPTION
 
-C<submit_abuse_report> and C<submit_dmarc_report> both send reports by e-mail.
-The envelopes, the MIME wrapper and the SMTP conversation are the same for
-both, so they live here and not in either script: there is one copy to fix
-when the mail code changes.
+This class puts together an email message and hands it to a mail server.  The
+mail server is called the B<SMTP relay>, after SMTP, the protocol for sending
+mail.  C<submit_abuse_report> and C<submit_dmarc_report> both use it.
 
-The message carries the headers a mail client needs -- C<Date>, C<From>,
-C<To>, C<Subject>, C<Message-ID>, C<MIME-Version>, C<Content-Type> and
-C<X-Mailer> -- and one C<X-Report-Monitor> header when a blind copy was asked
-for.  Then come the parts the caller gives, each separated by a boundary that
-is new for every message, as is the C<Message-ID>.
+A message has B<headers> (C<From:>, C<To:>, C<Subject:> and so on) and one or
+more B<parts>, such as some text and an attached file.  This format is called
+B<MIME>.  A B<boundary> line separates the parts.  The class adds the headers,
+and gives each message a new boundary and a new C<Message-ID>.
 
-The envelope sender is the null reverse-path (C<MAIL FROM:E<lt>E<gt>>), as
-RFC 6650 s.3 asks, so a report can never bounce back into a mail loop.  The
-C<From:> header still says who reports the abuse.  A blind copy travels as an
-extra envelope recipient, so the abuse desk never sees the address.
+The B<envelope sender>, the address that receives delivery failures, is left
+empty, as the standard RFC 6650 asks, so that a report cannot start a mail
+loop.  The C<From:> header still shows who reports.  A B<blind copy> (bcc) is
+added to the delivery list only, so the other person does not see it.
 
-The parts are the caller's business: this class knows nothing about ARF or
-X-ARF, so a new report format needs no change here.
+The class does not know about report formats: you give it the parts.
+
+=head1 COMMON PITFALLS
+
+=over 4
+
+=item * B<Values are not checked for line breaks.>  A line break inside C<to>,
+C<subject> or a header line adds more headers.  Remove control characters from
+text that somebody else wrote before you pass it in.
+
+=item * B<Line ends.>  Headers get the correct line ends (CR LF).  The body is
+used as you give it.
+
+=item * B<build() does not check what is missing.>  With no C<to> it warns, and
+returns a message that cannot be delivered.
+
+=item * B<send() does not stop your program> when delivery fails.  It returns
+false and prints the reason.  Test the result.
+
+=item * B<No login and no encryption.>  The class talks plain SMTP, so use a
+relay that accepts your computer.
+
+=item * C<< bcc => undef >> and C<< timeout => undef >> give the defaults.
+
+=item * C<To:> in the message comes from C<build()>, but the delivery address
+comes from C<send()>.  Give the same one to both.
+
+=back
+
+=head1 ENCODING
+
+=over 4
+
+=item * Give part bodies as UTF-8 B<bytes> (use C<Encode::encode('UTF-8', $text)>),
+and say so in the part's headers, for example
+C<Content-Type: text/plain; charset=UTF-8> with
+C<Content-Transfer-Encoding: 8bit>.  Emoji are then safe if the relay accepts
+8-bit mail.
+
+=item * Headers are not encoded for you.  Keep C<from>, C<to>, C<subject> and
+C<x_mailer> in ASCII.
+
+=item * Attach binary files as base64.
+
+=back
 
 =head1 METHODS
 
@@ -321,10 +381,6 @@ sub send {
 	return 1;
 }
 
-=head1 AUTHOR
-
-Nigel Horne, C<< <njh at bandsman.co.uk> >>
-
 =head1 SEE ALSO
 
 L<Email::Abuse::Investigator>
@@ -332,7 +388,55 @@ L<Email::Abuse::Investigator>
 RFC 6650 -- Creation and Use of Email Feedback Reports:
 L<https://datatracker.ietf.org/doc/html/rfc6650>
 
-=head1 LICENCE AND COPYRIGHT
+=head1 AUTHOR
+
+Nigel Horne, C<< <njh at bandsman.co.uk> >>
+
+=head1 FORMAL SPECIFICATION
+
+This part is for readers who know the Z notation.  You do not need it to use
+the class.
+
+=head2 types
+
+    [ADDRESS, BYTES, PART]
+    State == [ from, bcc : ADDRESS; timeout : N; sequence : N ]
+
+=head2 new
+
+    State'; from? : ADDRESS
+    from? /= '' /\ from' = from?
+
+=head2 build
+
+    Delta State; to? : ADDRESS; parts? : seq PART; result! : BYTES
+    sequence' = sequence + 1
+    messageId(result!) and boundary(result!) depend on sequence'
+
+=head2 send
+
+    Xi State; to?, message? : BYTES; result! : BOOLEAN
+    result! <=> the relay accepted message? for to? (and for bcc if bcc /= '')
+
+=head1 STATE DIAGRAM
+
+    new(from => ...)
+         |
+         v
+    +---------+   build(...): returns a message; only the message
+    |  READY  |---+  counter goes up
+    |         |<--+
+    +---------+
+         |  send(...)
+         v
+    +-------------+  relay accepts  -> returns true,  back to READY
+    |  TALKING TO |
+    |  THE RELAY  |  cannot connect -> prints why, returns false,
+    +-------------+  or refuses        back to READY
+
+send() keeps no connection: each call connects and quits (or gives up).
+
+=head1 LICENSE AND COPYRIGHT
 
 Copyright 2026 Nigel Horne.
 

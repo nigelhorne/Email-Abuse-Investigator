@@ -25,36 +25,90 @@ our $VERSION = '0.15';
 
 =head1 SYNOPSIS
 
+Most programs do not use this class directly: the C<xarf()> method of
+L<Email::Abuse::Investigator::DMARC> writes the files for you.
+
+B<Pattern 1: build reports and print their names>
+
+	use Email::Abuse::Investigator::DMARC;
 	use Email::Abuse::Investigator::DMARC::XARF;
+
+	my $dmarc = Email::Abuse::Investigator::DMARC->new(ours => [ '192.0.2.10' ]);
+	$dmarc->parse_report('report.xml');
+	my @forgeries = $dmarc->forgeries();
 
 	my $writer = Email::Abuse::Investigator::DMARC::XARF->new(
 		contact => 'alerts@example.org',
 		ours    => [ '192.0.2.10' ],
 	);
 
-	foreach my $built ($writer->v4($group, \@forgeries)) {
-		printf "%-70s %s\n", $built->{name}, $built->{document}{source_identifier};
+	foreach my $group ($dmarc->abuse_groups()) {
+		foreach my $built ($writer->v4($group, \@forgeries)) {
+			print "$built->{name}\n";
+		}
 	}
+
+B<Pattern 2: turn one report into JSON text>
+
+	use JSON::PP;
+
+	my ($built) = $writer->v3($group, \@forgeries);
+	my $json = JSON::PP->new->canonical->pretty->utf8->encode($built->{document});
 
 =head1 DESCRIPTION
 
-An X-ARF report is a JSON file that tells an abuse desk which address sent
-abuse, and what the evidence is.  This class turns one abuse group, as
-C<Email::Abuse::Investigator::DMARC-E<gt>abuse_groups()> returns it, into X-ARF
-files.  It builds one file per source address, because one abuse desk watches
-one address at a time.
+An B<X-ARF> report is a JSON file that tells an abuse desk (the people who
+handle complaints at a company) which address sent unwanted mail, and shows the
+evidence.  Two versions are in use, 3 and 4.
 
-The original DMARC report goes into the file as base64 evidence, so the
-receiver can check the claim.  Version 4 carries a SHA-256 hash and the byte
-size next to the evidence.  Version 3 has no field for them, so they are
-written into the sample description.
+This class takes one B<group>, a set of addresses with the same abuse desk, as
+C<abuse_groups()> returns it, and builds one report for each address and each
+domain that address forged.
 
-The text names the reporter by its short name: a reporter domain loses its
-public suffix, so C<google.com> reads as C<Google> and not C<Google.com>.
+The original DMARC report file is put into each X-ARF report as evidence, in
+base64 (a way to carry any bytes as plain text).  Version 4 also records the
+file's SHA-256 (a fingerprint) and size.  Version 3 has no fields for them, so
+they are written into the description.
 
-This class reads the report files and builds JSON in memory.  It opens no file
-for writing and makes no network call.  C<Email::Abuse::Investigator::DMARC-E<gt>xarf()>
-writes the files.
+The class reads the report files, but writes no file and uses no network.
+
+=head1 COMMON PITFALLS
+
+=over 4
+
+=item * Give C<v3()> and C<v4()> the B<same records> that built the group.
+Otherwise they stop with "no record for ...".
+
+=item * The report files named in the records must B<still exist>: they are
+read again to make the evidence.
+
+=item * A record that was read from text has no file, so its report has an
+B<empty evidence list>.
+
+=item * C<name> and C<ours> may be left out.  A C<name> of C<undef> becomes
+C<Domain owner>; an empty string stays empty.
+
+=item * The result is a Perl data structure, not JSON.  Encode it yourself.
+
+=back
+
+=head1 ENCODING
+
+=over 4
+
+=item * Give C<name> and record values as decoded Perl B<characters>.  Then
+encode the document with C<< JSON::PP->new->utf8 >>.  Non-ASCII letters and
+emoji are then correct.
+
+=item * Values that are UTF-8 B<bytes>, such as records read from a file, are
+encoded twice by C<utf8> and look garbled.
+
+=item * C<contact> should be ASCII.  File names contain only ASCII letters,
+digits, C<.>, C<_> and C<->.
+
+=item * Evidence bytes are never changed.
+
+=back
 
 =head1 METHODS
 
@@ -272,7 +326,46 @@ C<application/xml> otherwise.
 
 Nigel Horne, C<< <njh at bandsman.co.uk> >>
 
-=head1 LICENCE AND COPYRIGHT
+=head1 FORMAL SPECIFICATION
+
+This part is for readers who know the Z notation.  You do not need it to use
+the class.
+
+=head2 types
+
+    [TEXT, ADDRESS, DOMAIN, GROUP, RECORD, DOCUMENT]
+    State == [ contact, name : TEXT; ours : seq ADDRESS ]
+
+=head2 new
+
+    State'; contact? : TEXT
+    contact? /= '' /\ contact' = contact?
+
+=head2 v3
+
+    Xi State; group? : GROUP; records? : seq RECORD
+    forall ip : addresses(group?) @ exists r : ran records? @ r.source_ip = ip
+    # result! = # { (ip, r.domain) | ip in addresses(group?), r in records?, r.source_ip = ip }
+
+=head2 v4
+
+    Xi State; group? : GROUP; records? : seq RECORD
+    same as v3, with version 4 documents
+    report_id depends only on (domain, ip, begin, report ids)
+
+=head1 STATE DIAGRAM
+
+There is one state.  Nothing that you call changes the object.
+
+    new(contact => ...)
+         |
+         v
+    +---------+   v3(group, records) or v4(group, records):
+    |  READY  |---+  reads the report files and returns documents
+    |         |<--+  (a wrong argument stops with a message;
+    +---------+      the object stays READY)
+
+=head1 LICENSE AND COPYRIGHT
 
 Copyright 2026 Nigel Horne.
 
