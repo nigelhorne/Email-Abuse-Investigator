@@ -22,6 +22,16 @@ requires 'Time::Piece';
 requires 'XML::PP';
 requires 'autodie';
 
+# Optional: each enables an extra feature
+recommends 'AnyEvent::DNS';
+recommends 'CHI';
+recommends 'Domain::PublicSuffix';
+recommends 'HTML::LinkExtor';
+recommends 'IO::Socket::IP';
+recommends 'LWP::ConnCache';
+recommends 'LWP::UserAgent';
+recommends 'Net::DNS';
+
 on 'configure' => sub {
 	requires 'ExtUtils::MakeMaker', '6.64';   # Minimum version for TEST_REQUIRES
 };

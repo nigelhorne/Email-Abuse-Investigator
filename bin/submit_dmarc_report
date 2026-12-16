@@ -265,7 +265,7 @@ foreach my $group (@sendable) {
 		'to'          => $to,
 		'bcc'         => $bcc_addr,
 		'subject'     => _subject($group, $domain),
-		'body'        => _report_text($group, \@records, $domain),
+		'body'        => _report_text($group, \@records, $domain, scalar(@built)),
 		'attachments' => \@attachments,
 		'timeout'     => $timeout,
 	);
@@ -314,32 +314,32 @@ sub _json {
 	return JSON::PP->new->canonical->pretty->utf8;
 }
 
-# The domain the report is about, from any record in the group.
+# The domains the report is about, from the records of the group.
 sub _domain {
 	my ($group, $records) = @_;
 
 	my %in_group = map { $_->{'ip'} => 1 } @{ $group->{'ips'} };
+	my (%seen, @domains);
 	foreach my $record (@{ $records }) {
 		next unless($in_group{ $record->{'source_ip'} // '' });
-		my $domain = $record->{'domain'} // '';
-		return $domain if(length($domain));
+		my $domain = _clean($record->{'domain'} // '');
+		push @domains, $domain if(length($domain) && !$seen{$domain}++);
 	}
 
-	return '';
+	return join(' and ', @domains);
 }
 
 # The words a person at the abuse desk reads first.
 sub _report_text {
-	my ($group, $records, $domain) = @_;
+	my ($group, $records, $domain, $reports) = @_;
 
 	my %in_group = map { $_->{'ip'} => 1 } @{ $group->{'ips'} };
-	my (%by_ip, @evidence, %seen_file, $found_domain);
+	my (%by_ip, @evidence, %seen_file);
 	foreach my $record (@{ $records }) {
 		my $ip = $record->{'source_ip'} // '';
 		next unless($in_group{$ip});
 
 		push @{ $by_ip{$ip} }, $record;
-		$found_domain = $record->{'domain'} // '' unless(length($found_domain));
 
 		my $file = $record->{'source_file'} // '';
 		if(length($file) && !$seen_file{$file}++) {
@@ -351,7 +351,7 @@ sub _report_text {
 		}
 	}
 
-	my $about = length($found_domain) ? $found_domain : 'our domain';
+	my $about = length($domain) ? $domain : 'our domain';
 	my $version = $xarf;
 	$version =~ s/\Av//;
 
@@ -360,8 +360,8 @@ sub _report_text {
 	push @lines, 'From domain.';
 	push @lines, '';
 	push @lines, sprintf('It carries %d X-ARF version %s report(s), one for each source address',
-		scalar(@{ $group->{'ips'} }), $version);
-	push @lines, 'below.  Each report holds the DMARC aggregate report as evidence, so you can';
+		$reports, $version);
+	push @lines, 'and forged domain.  Each report holds the DMARC aggregate report as evidence, so you can';
 	push @lines, 'check the claim.';
 	push @lines, '';
 	push @lines, sprintf('%s sends mail only from %s, so the addresses', $about, join(' and ', @ours));
@@ -681,10 +681,11 @@ L<https://datatracker.ietf.org/doc/html/rfc6650>
 
 Nigel Horne, C<< <njh at bandsman.co.uk> >>
 
-=head1 LICENCE
+=head1 LICENCE AND COPYRIGHT
 
 Copyright 2026 Nigel Horne.
 
-GNU General Public License, version 2, as in the F<LICENSE> file.
+This program is released under the GNU General Public License, version 2
+(gpl_2), as in the F<LICENSE> file.
 
 =cut

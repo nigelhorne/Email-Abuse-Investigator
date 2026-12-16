@@ -20,6 +20,10 @@ Version 0.15
 
 our $VERSION = '0.15';
 
+# Counts the messages built by this process, so that two built within one
+# second still differ.
+my $sequence = 0;
+
 =head1 SYNOPSIS
 
 	use Email::Abuse::Investigator::Sender;
@@ -66,7 +70,7 @@ The message carries the headers a mail client needs -- C<Date>, C<From>,
 C<To>, C<Subject>, C<Message-ID>, C<MIME-Version>, C<Content-Type> and
 C<X-Mailer> -- and one C<X-Report-Monitor> header when a blind copy was asked
 for.  Then come the parts the caller gives, each separated by a boundary that
-is new for every message.
+is new for every message, as is the C<Message-ID>.
 
 The envelope sender is the null reverse-path (C<MAIL FROM:E<lt>E<gt>>), as
 RFC 6650 s.3 asks, so a report can never bounce back into a mail loop.  The
@@ -91,6 +95,30 @@ does not say who reports it is not a report.  C<bcc> is an optional address
 that gets a copy of every message.  C<timeout> is the SMTP timeout in
 seconds, 15 by default.
 
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    {
+        from    => { type => 'string', min => 1 },
+        bcc     => { type => 'string', optional => 1 },
+        timeout => { type => 'integer', optional => 1, min => 0 },
+    }
+
+=head4 Output
+
+    { type => 'object', isa => 'Email::Abuse::Investigator::Sender' }
+
+=head3 Messages
+
+=over 4
+
+=item C<Sender-E<gt>new needs a from address>
+
+C<from> was missing or empty.
+
+=back
+
 =head2 build
 
 	my $message = $sender->build(%args);
@@ -111,6 +139,24 @@ Each part is a hashref with C<headers>, an arrayref of header lines, and
 C<body>, the text of the part.  The body is used as given, so a caller that
 needs CRLF in it must put it there.
 
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    {
+        to            => { type => 'string', min => 1 },
+        subject       => { type => 'string', optional => 1 },
+        parts         => { type => 'arrayref', element_type => 'hashref' },
+        content_type  => { type => 'arrayref', optional => 1 },
+        boundary_name => { type => 'string', optional => 1 },
+        x_mailer      => { type => 'string', optional => 1 },
+        preamble      => { type => 'arrayref', optional => 1 },
+    }
+
+=head4 Output
+
+    { type => 'string' }
+
 =head2 send
 
 	my $ok = $sender->send(%args);
@@ -122,6 +168,42 @@ set, holds a path to which the message is also written; it is a developer aid.
 Returns true when the relay accepted the message, false otherwise.  The
 reason is printed on standard error, so the caller can go on to the next
 recipient.
+
+=head3 Messages
+
+These are printed on standard error.  None is fatal.
+
+=over 4
+
+=item C<SMTP connect to HOST:PORT failed: ...>
+
+The relay could not be reached.
+
+=item C<SMTP error sending to ADDRESS: ...>
+
+The relay refused a step of the conversation.
+
+=item C<MIME message written to PATH>
+
+C<dump_env> named a set environment variable.
+
+=back
+
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    {
+        smtp_host => { type => 'string', min => 1 },
+        smtp_port => { type => 'integer', min => 1 },
+        to        => { type => 'string', min => 1 },
+        message   => { type => 'string' },
+        dump_env  => { type => 'string', optional => 1 },
+    }
+
+=head4 Output
+
+    { type => 'boolean' }
 
 =cut
 
@@ -150,7 +232,8 @@ sub build {
 
 	# The boundary must not appear in any part, so it is long and unusual.
 	my $stamp    = strftime('%Y%m%d%H%M%S', gmtime);
-	my $boundary = sprintf('%s_%s_%d', $prefix, $stamp, $$);
+	my $unique   = sprintf('%d.%d.%08x', $$, ++$sequence, int(rand(0xffffffff)));
+	my $boundary = sprintf('%s_%s_%s', $prefix, $stamp, $unique);
 
 	(my $host = $self->{'from'}) =~ s/.*\@//;
 
@@ -159,7 +242,7 @@ sub build {
 	push @msg, 'From: ' . $self->{'from'};
 	push @msg, 'To: ' . $to;
 	push @msg, 'Subject: ' . $subject;
-	push @msg, 'Message-ID: ' . sprintf('<%s.%d@%s>', $stamp, $$, $host);
+	push @msg, 'Message-ID: ' . sprintf('<%s.%s@%s>', $stamp, $unique, $host);
 	push @msg, 'MIME-Version: 1.0';
 	push @msg, 'Content-Type: ' . shift(@type) . ';';
 	push @msg, "    $_;" foreach(@type);
@@ -249,12 +332,12 @@ L<Email::Abuse::Investigator>
 RFC 6650 -- Creation and Use of Email Feedback Reports:
 L<https://datatracker.ietf.org/doc/html/rfc6650>
 
-=head1 LICENCE
+=head1 LICENCE AND COPYRIGHT
 
 Copyright 2026 Nigel Horne.
 
-This program is free software; you can redistribute it and/or modify it
-under the same terms as Perl itself.
+This program is released under the GNU General Public License, version 2
+(gpl_2), as in the F<LICENSE> file.
 
 =cut
 

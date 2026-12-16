@@ -63,6 +63,20 @@ call.  It defaults to 10.
 
 A blessed C<Email::Abuse::Investigator::Whois> object.  No network call is made.
 
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    {
+        timeout        => { type => 'integer', optional => 1, min => 0 },
+        trusted_relays => { type => 'arrayref', element_type => 'string', optional => 1 },
+        verbose        => { type => 'boolean', optional => 1 },
+    }
+
+=head4 Output
+
+    { type => 'object', isa => 'Email::Abuse::Investigator::Whois' }
+
 =cut
 
 # new() is inherited: the parent blesses into the calling class.
@@ -106,6 +120,35 @@ cached by the parent class for one hour.
 
 C<abuse> is an e-mail address only.  Some owners publish a web form instead;
 C<provider_for_host()> says so.
+
+=head3 Messages
+
+=over 4
+
+=item C<lookup_ip() needs an address>
+
+The address was undefined or empty.
+
+=back
+
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    { ip => { type => 'string', min => 1, position => 0 } }
+
+=head4 Output
+
+    {
+        type => 'hashref',
+        keys => {
+            ip      => { type => 'string' },
+            rdns    => { type => 'string' },
+            org     => { type => 'string' },
+            abuse   => { type => 'string' },
+            country => { type => 'string' },
+        },
+    }
 
 =cut
 
@@ -157,6 +200,26 @@ C<DIGITALOCEAN-157-230-0-0>.  C<undef> when no entry matches.
 
 None.  The table is in memory.
 
+=head3 Messages
+
+=over 4
+
+=item C<provider_for_host() needs a hostname>
+
+The host was undefined or empty.
+
+=back
+
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    { host => { type => 'string', min => 1, position => 0 } }
+
+=head4 Output
+
+    { type => 'hashref', optional => 1 }
+
 =cut
 
 sub provider_for_host {
@@ -175,12 +238,12 @@ L<Email::Abuse::Investigator>, L<Email::Abuse::Investigator::DMARC>
 
 Nigel Horne, C<< <njh at bandsman.co.uk> >>
 
-=head1 LICENSE AND COPYRIGHT
+=head1 LICENCE AND COPYRIGHT
 
 Copyright 2026 Nigel Horne.
 
-This program is free software; you can redistribute it and/or modify it
-under the same terms as Perl itself.
+This program is released under the GNU General Public License, version 2
+(gpl_2), as in the F<LICENSE> file.
 
 =cut
 

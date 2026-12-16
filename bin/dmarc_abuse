@@ -175,6 +175,10 @@ push @lines, sprintf('%d record(s) of our own mail failed DMARC; fix the key or 
 # X-ARF files need a directory and an address to report from.  Both are checked
 # in a dry run too, so a run that would fail says so before cron finds out.
 my @written;
+# One X-ARF file is written for each address and forged domain.
+my %incidents = map { ("$_->{'source_ip'} $_->{'domain'}" => 1) } @forgeries;
+my $files = keys %incidents;
+
 if($xarf ne 'none' && @groups) {
 	pod2usage(
 		-exitval => 2, -verbose => 0,
@@ -187,7 +191,7 @@ if($xarf ne 'none' && @groups) {
 	) unless(defined($contact) && length($contact));
 
 	if($dry_run) {
-		push @lines, sprintf('Would write %d X-ARF %s file(s) in %s.', $addresses, $xarf, $out);
+		push @lines, sprintf('Would write %d X-ARF %s file(s) in %s.', $files, $xarf, $out);
 	} else {
 		@written = eval {
 			$dmarc->xarf(
@@ -380,10 +384,11 @@ files, and F<dmarc-report.pl> in Mail-Send-DKIM, which prints the daily summary.
 
 Nigel Horne, C<< <njh at nigelhorne.com> >>
 
-=head1 LICENCE
+=head1 LICENCE AND COPYRIGHT
 
 Copyright 2026 Nigel Horne.
 
-GNU General Public License, version 2, as in the F<LICENSE> file.
+This program is released under the GNU General Public License, version 2
+(gpl_2), as in the F<LICENSE> file.
 
 =cut

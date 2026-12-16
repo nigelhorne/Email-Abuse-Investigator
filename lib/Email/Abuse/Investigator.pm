@@ -2,7 +2,7 @@ package Email::Abuse::Investigator;
 
 use strict;
 use warnings;
-use autodie qw(:all);
+use autodie;
 
 # TODO: phishing spam pretending to be from Fidelity Investments, should be
 # forwarded to phishing@fidelity.com
@@ -18,7 +18,7 @@ use MIME::QuotedPrint qw( decode_qp );
 use MIME::Base64 qw( decode_base64 );
 use Object::Configure;
 use Params::Get;
-use Params::Validate::Strict 0.34;
+use Params::Validate::Strict 0.44;
 use Readonly;
 use Readonly::Values::Months;
 use Socket qw( inet_aton inet_ntoa AF_INET );
@@ -31,11 +31,11 @@ hosted URLs, and suspicious domains
 
 =head1 VERSION
 
-Version 0.14
+Version 0.15
 
 =cut
 
-our $VERSION = '0.14';
+our $VERSION = '0.15';
 
 =head1 SYNOPSIS
 
@@ -99,6 +99,11 @@ C<Message-ID:> domain.  For each unique domain it gathers:
 =back
 
 =back
+
+The distribution also handles DMARC aggregate reports.
+L<Email::Abuse::Investigator::DMARC> reads them and groups the forgeries by
+abuse desk, the C<dmarc_abuse> script writes X-ARF reports to files, and the
+C<submit_dmarc_report> script sends them.
 
 =cut
 
@@ -205,6 +210,10 @@ Readonly::Scalar my $ROLE_WRAP_LEN     => 66;
 
 # Maximum redirect hops to follow when resolving shortener/redirect-cloaker URLs
 Readonly::Scalar my $REDIRECT_MAX_HOPS => 3;
+
+# The five registries that hand out addresses.  An abuse address at one of
+# these is a referral back to the registry's search, not a contact.
+Readonly::Array my @REGISTRY_DOMAINS => qw(afrinic.net apnic.net arin.net lacnic.net ripe.net);
 
 # Brand names checked in lookalike-domain detection.
 # Overridable at runtime via Object::Configure.
@@ -613,7 +622,7 @@ work correctly on Windows and in threaded Perl interpreters.
 
 =back
 
-=head3 API Specification
+=head3 API SPECIFICATION
 
 =head4 Input
 
@@ -770,7 +779,7 @@ bytes are used in place of correct output to prevent exceptions.
 
 =back
 
-=head3 API Specification
+=head3 API SPECIFICATION
 
 =head4 Input
 
@@ -870,7 +879,7 @@ in the object and in the cross-message CHI cache (if available).
 Only the first (oldest) external IP in the chain is reported.  See
 C<received_trail()> for the full chain.
 
-=head3 API Specification
+=head3 API SPECIFICATION
 
 =head4 Input
 
@@ -956,7 +965,7 @@ destination URL is added to the returned list alongside the original, so abuse
 contacts for the real phishing target are always reported even when the email
 body contains only an object-store redirect URL.
 
-=head3 API Specification
+=head3 API SPECIFICATION
 
 =head4 Input
 
@@ -1030,7 +1039,7 @@ cross-message CHI cache.
 MX and NS lookups require C<Net::DNS>.  Without it those keys are absent
 from every returned hashref.
 
-=head3 API Specification
+=head3 API SPECIFICATION
 
 =head4 Input
 
@@ -1090,7 +1099,7 @@ Triggers C<embedded_urls()> and C<mailto_domains()> if not already cached.
 Normalisation to eTLD+1 uses C<Domain::PublicSuffix> if installed, falling
 back to a built-in heuristic otherwise.
 
-=head3 API Specification
+=head3 API SPECIFICATION
 
 =head4 Input
 
@@ -1156,7 +1165,7 @@ and C<form_contacts()> if not already cached.
 Domains sourced only from spoofable sending headers (C<From:>,
 C<Return-Path:>, C<Sender:>) are excluded.
 
-=head3 API Specification
+=head3 API SPECIFICATION
 
 =head4 Input
 
@@ -1195,7 +1204,8 @@ sub unresolved_contacts {
 	# Also mark URL hosts that already have a resolved abuse address
 	for my $u ($self->embedded_urls()) {
 		(my $bare = lc $u->{host}) =~ s/^www\.//;
-		$covered{$bare}++ if $u->{abuse} && $u->{abuse} ne '(unknown)';
+		$covered{$bare}++ if $u->{abuse} && $u->{abuse} ne '(unknown)'
+			&& !$self->is_referral_address($u->{abuse});
 	}
 
 	my (@out, %seen);
@@ -1269,7 +1279,7 @@ None.  Data is pre-collected during C<parse_email()>.
 
 Header names are lower-cased.  Header values are stored verbatim.
 
-=head3 API Specification
+=head3 API SPECIFICATION
 
 =head4 Input
 
@@ -1336,7 +1346,7 @@ None.  Data is pre-collected during C<parse_email()>.
 Private IPs are NOT filtered here; all IPs including RFC 1918 addresses
 are returned as found.  Filtering is applied only by C<originating_ip()>.
 
-=head3 API Specification
+=head3 API SPECIFICATION
 
 =head4 Input
 
@@ -1407,7 +1417,7 @@ if not already cached.
 Scores: HIGH >= 9, MEDIUM >= 5, LOW >= 2, INFO < 2.
 Flag weights: HIGH=3, MEDIUM=2, LOW=1, INFO=0.
 
-=head3 API Specification
+=head3 API SPECIFICATION
 
 =head4 Input
 
@@ -1798,7 +1808,7 @@ if not already cached.
 Output text is sanitised: control characters that could affect terminal or
 HTML rendering are stripped from all user-derived content before inclusion.
 
-=head3 API Specification
+=head3 API SPECIFICATION
 
 =head4 Input
 
@@ -1931,7 +1941,7 @@ without repeating the contact-collection logic.  The underlying per-IP and
 per-domain lookups are themselves cached by C<originating_ip()>,
 C<embedded_urls()>, and C<mailto_domains()>.
 
-=head3 API Specification
+=head3 API SPECIFICATION
 
 =head4 Input
 
@@ -1983,6 +1993,9 @@ sub _compute_abuse_contacts :Private {
 		my (%args) = @_;
 		my $addr = lc($args{address} // '');
 		return unless $addr && $addr =~ /\@/;
+
+		# A registry mailbox or placeholder never reaches the owner
+		return if $self->is_referral_address($addr);
 
 		# Suppress addresses belonging to form-only providers (no email accepted)
 		if ($addr =~ /\@([\w.-]+)$/) {
@@ -2285,6 +2298,26 @@ None.  The table is in memory.  Unlike C<abuse_contacts()> and
 C<form_contacts()>, this method does not read a message and makes no network
 call.
 
+=head3 Messages
+
+=over 4
+
+=item C<provider_abuse_for_host() needs a hostname>
+
+The host was undefined or empty.
+
+=back
+
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    { host => { type => 'string', min => 1, position => 0 } }
+
+=head4 Output
+
+    { type => 'hashref', optional => 1 }
+
 =cut
 
 sub provider_abuse_for_host {
@@ -2330,6 +2363,26 @@ C<undef> when no entry matches.
 None.  The table is in memory.  No message is read and no network call is
 made.
 
+=head3 Messages
+
+=over 4
+
+=item C<provider_abuse_for_network() needs a network name>
+
+The name was undefined or empty.
+
+=back
+
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    { name => { type => 'string', min => 1, position => 0 } }
+
+=head4 Output
+
+    { type => 'hashref', optional => 1 }
+
 =cut
 
 sub provider_abuse_for_network {
@@ -2340,6 +2393,71 @@ sub provider_abuse_for_network {
 		unless(defined($name) && length($name));
 
 	return $self->_provider_abuse_for_network($name);
+}
+
+=head2 is_referral_address()
+
+Says whether an abuse address is only a referral: a mailbox at one of the five
+regional Internet registries (C<afrinic.net>, C<apnic.net>, C<arin.net>,
+C<lacnic.net>, C<ripe.net>), or the placeholder C<no-email@>.  A report sent
+to such an address never reaches the owner of the network, so
+C<abuse_contacts()> leaves it out.
+
+=head3 Usage
+
+    next if $analyser->is_referral_address($address);
+
+=head3 Arguments
+
+=over 4
+
+=item C<$address> (string, optional)
+
+An e-mail address.
+
+=back
+
+=head3 Returns
+
+1 when the address is a referral, otherwise 0.  An undefined or empty value,
+or text that is not an address, gives 0.
+
+=head3 Side Effects
+
+None.
+
+=head3 Messages
+
+None.
+
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    { address => { type => 'string', optional => 1, position => 0 } }
+
+=head4 Output
+
+    { type => 'boolean' }
+
+=cut
+
+sub is_referral_address {
+	my ($self, $address) = @_;
+
+	return 0 unless(defined($address) && length($address));
+
+	my ($local, $host) = $address =~ /\A([^\@]*)\@([^\@\s]+)\z/;
+	return 0 unless(defined($host));
+
+	return 1 if(lc($local) eq 'no-email');
+
+	$host = lc($host);
+	foreach my $registry (@REGISTRY_DOMAINS) {
+		return 1 if($host eq $registry || $host =~ /\.\Q$registry\E\z/);
+	}
+
+	return 0;
 }
 
 # -----------------------------------------------------------------------
@@ -2379,7 +2497,7 @@ if not already cached.
 
 Deduplication is by form URL.
 
-=head3 API Specification
+=head3 API SPECIFICATION
 
 =head4 Input
 
@@ -2591,7 +2709,7 @@ The report is idempotent: calling it multiple times on the same object
 always returns an identical string.  All user-derived content is sanitised
 before output.
 
-=head3 API Specification
+=head3 API SPECIFICATION
 
 =head4 Input
 
@@ -3363,7 +3481,7 @@ sub _is_redirect_cloaker :Private {
 
 sub _follow_redirect_chain :Protected {
 	my ($self, $url) = @_;
-	return undef unless $HAS_LWP;
+	return unless $HAS_LWP;
 
 	# Serve from cache when available
 	if ($_cache) {
@@ -4658,7 +4776,7 @@ Header values are returned verbatim, including any MIME encoded-word sequences
 (C<=?charset?B/Q?...?=>).  Pass the result through C<_decode_mime_words()>
 internally if human-readable output is needed.
 
-=head3 API Specification
+=head3 API SPECIFICATION
 
 =head4 Input
 
@@ -4814,7 +4932,7 @@ sub _parse_date_to_epoch :Private {
 			# Return seconds since the epoch
 			# Time::Piece handles the timezone offset internally when calling ->epoch
 
-			# strptime returns a local time object. 
+			# strptime returns a local time object.
 			# We must subtract the local timezone offset to get the true UTC epoch.
 			return $t->epoch - $t->tzoffset->seconds;
 		};
@@ -5016,6 +5134,11 @@ The provider_abuse, trusted_domains and url_shorteners tables can all be overrid
 
 =item * L<ARIN RDAP|https://rdap.arin.net/>
 
+=item * L<Email::Abuse::Investigator::DMARC>,
+L<Email::Abuse::Investigator::DMARC::XARF>,
+L<Email::Abuse::Investigator::Sender>,
+L<Email::Abuse::Investigator::Whois>
+
 =item * L<Net::DNS>, L<LWP::UserAgent>, L<HTML::LinkExtor>
 
 =item * L<CHI>, L<AnyEvent::DNS>, L<IO::Socket::IP>, L<Domain::PublicSuffix>
@@ -5066,11 +5189,19 @@ L<http://deps.cpantesters.org/?module=Email-Abuse-Investigator>
 
 The following modules are mandatory:
 
-    Readonly::Values::Months
-    Socket              (core since Perl 5)
-    IO::Socket::INET    (core since Perl 5)
-    MIME::QuotedPrint   (core since Perl 5.8)
-    MIME::Base64        (core since Perl 5.8)
+    autodie                   Carp
+    Digest::SHA               File::Basename
+    File::Path                File::Spec
+    Getopt::Long              IO::Select
+    IO::Socket::INET          JSON::PP
+    MIME::Base64              MIME::QuotedPrint
+    Net::SMTP                 Object::Configure
+    Params::Get               Params::Validate::Strict
+    Pod::Usage                POSIX
+    Readonly                  Readonly::Values::Months
+    Socket                    Sub::Private
+    Sub::Protected            Time::Piece
+    XML::PP
 
 The following are optional but strongly recommended:
 
@@ -5281,6 +5412,37 @@ in via C<new()> (not currently supported) to enable proper isolation.
     ]
     post: forall c : result! @ c.address contains '@' /\
           forall c1, c2 : result! @ c1 /= c2 => c1.address /= c2.address
+
+=head2 provider_abuse_for_host
+
+    -- Z notation
+    provider_abuse_for_host == [
+      Xi Email::Abuse::Investigator;
+      host? : STRING;
+      result! : optional PROVIDER_ENTRY
+    ]
+    pre: host? /= ''
+
+=head2 provider_abuse_for_network
+
+    -- Z notation
+    provider_abuse_for_network == [
+      Xi Email::Abuse::Investigator;
+      name? : STRING;
+      result! : optional PROVIDER_ENTRY
+    ]
+    pre: name? /= ''
+
+=head2 is_referral_address
+
+    -- Z notation
+    is_referral_address == [
+      Xi Email::Abuse::Investigator;
+      address? : STRING;
+      result! : BOOLEAN
+    ]
+    post: result! <=> local(address?) = 'no-email' \/
+          domain(address?) in REGISTRY_DOMAINS_AND_SUBDOMAINS
 
 =head2 form_contacts
 

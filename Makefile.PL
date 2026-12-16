@@ -46,11 +46,6 @@ WriteMakefile(
 		'Socket' => 0,
 		'Time::Piece' => 0,
 		'XML::PP' => 0,
-	# }, RECOMMENDED => {
-		# 'Net::DNS' => 0,
-		# 'LWP::UserAgent' => 0,
-		# 'HTML::LinkExtor' => 0
-		# 'CHI' => 0
 	}, TEST_REQUIRES => {
 		'FindBin' => 0,
 		'IPC::System::Simple' => 0,
@@ -72,6 +67,20 @@ WriteMakefile(
 	# },
 	META_MERGE => {	# https://perldoc.perl.org/CPAN::Meta::Spec
 		'meta-spec' => { version => 2 },
+		prereqs => {
+			runtime => {
+				recommends => {	# Optional: each enables an extra feature
+					'AnyEvent::DNS' => 0,
+					'CHI' => 0,
+					'Domain::PublicSuffix' => 0,
+					'HTML::LinkExtor' => 0,
+					'IO::Socket::IP' => 0,
+					'LWP::ConnCache' => 0,
+					'LWP::UserAgent' => 0,
+					'Net::DNS' => 0,
+				},
+			},
+		},
 		resources => {
 			homepage => 'https://metacpan.org/pod/Email::Abuse::Investigator',
 			repository => {

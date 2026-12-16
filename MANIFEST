@@ -38,6 +38,7 @@ t/extended_tests.t
 t/function.t
 t/fuzz.t
 t/github_2.t
+t/hardening.t
 t/integration.t
 t/kwalitee.t
 t/locales.t

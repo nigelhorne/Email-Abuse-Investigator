@@ -2,7 +2,7 @@ package Email::Abuse::Investigator::DMARC;
 
 use strict;
 use warnings;
-use autodie qw(:all);
+use autodie;
 
 use Carp qw(croak);
 use File::Basename qw(basename);
@@ -10,7 +10,7 @@ use File::Path qw(make_path);
 use File::Spec;
 use JSON::PP;
 use Params::Get;
-use Params::Validate::Strict 0.34;
+use Params::Validate::Strict 0.44;
 use Readonly;
 use XML::PP;
 
@@ -84,9 +84,8 @@ contact, so a hoster with six bad addresses gets one report instead of six.
 The provider table that L<Email::Abuse::Investigator> keeps says which owners
 want a web form rather than e-mail.
 
-Steps 1, 2, 3 and 4 of F<docs/DMARC.md> are built: reading reports, the
-forgery rules, abuse-contact grouping, and X-ARF output.  The command line
-program comes later.
+The C<dmarc_abuse> script writes the X-ARF files from a directory of
+reports, and the C<submit_dmarc_report> script sends them.
 
 =cut
 
@@ -99,8 +98,7 @@ Readonly::Scalar my $MAX_XML_BYTES => 5 * 1024 * 1024;
 # The policy tags every record carries.  A missing tag is an empty string.
 Readonly::Array my @POLICY_TAGS => qw(p sp pct adkim aspf);
 
-# Seconds to wait on a network call.  Step 1 makes none; the option is kept so
-# that callers do not have to change when the WHOIS lookup arrives.
+# Seconds to wait on a network call
 Readonly::Scalar my $DEFAULT_TIMEOUT => 10;
 
 # Values the class passes through unchanged, as empty strings, when a report
@@ -114,11 +112,6 @@ Readonly::Scalar my $PASS => 'pass';
 # "DigitalOcean, LLC" is asked about as digitalocean.com, digitalocean.net and
 # so on.  The provider table answers the questions it knows.
 Readonly::Array my @PROVIDER_HOST_SUFFIXES => qw(.com .net .org .co.uk);
-
-# The five registries that hand out addresses.  An abuse address at one of
-# these is a referral: it sends a person back to the registry's own search and
-# never reaches the owner of the address, so it is not a contact.
-Readonly::Array my @REGISTRY_DOMAINS => qw(afrinic.net apnic.net arin.net lacnic.net ripe.net);
 
 =head1 METHODS
 
@@ -139,14 +132,14 @@ is called.
 
 The addresses that send mail for your domains.  A later step uses this list to
 tell your own mail from a forgery, and a wrong guess there would call your own
-mail abuse, so the list is required even though step 1 does not read it.
+mail abuse, so the list is required.
 
 An empty list is refused.
 
 =item C<timeout> (integer, default 10)
 
-Seconds to wait on one network call.  Step 1 makes no network calls.  The
-option exists so that callers need no change when the WHOIS lookup arrives.
+Seconds to wait on one network call, used by the lookups that
+C<abuse_groups()> makes.
 
 =back
 
@@ -157,6 +150,19 @@ A blessed C<Email::Abuse::Investigator::DMARC> object.
 =head3 Side Effects
 
 None.  No file is opened and no network call is made.
+
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    {
+        ours    => { type => 'arrayref', element_type => 'string' },
+        timeout => { type => 'integer', optional => 1, min => 0 },
+    }
+
+=head4 Output
+
+    { type => 'object', isa => 'Email::Abuse::Investigator::DMARC' }
 
 =cut
 
@@ -264,6 +270,16 @@ than 5 MB, are refused.
 
 =back
 
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    { source => { type => [ 'string', 'scalarref' ], position => 0 } }
+
+=head4 Output
+
+    { type => 'object', isa => 'Email::Abuse::Investigator::DMARC' }
+
 =cut
 
 sub parse_report {
@@ -343,6 +359,17 @@ A list of hashrefs, empty before the first C<parse_report()> call.
 
 None.
 
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    # No arguments
+    {}
+
+=head4 Output
+
+    { type => 'arrayref', element_type => 'hashref' }   # returned as a list
+
 =cut
 
 sub records {
@@ -407,6 +434,16 @@ One of C<ours>, C<forgery>, C<unknown> or C<own_failure>.
 
 None.
 
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    { record => { type => 'hashref', position => 0 } }
+
+=head4 Output
+
+    { type => 'string', memberof => [ qw(ours forgery unknown own_failure) ] }
+
 =cut
 
 sub classification {
@@ -456,6 +493,17 @@ is a forgery.
 
 None.  C<parse_report()> must have been called first.
 
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    # No arguments
+    {}
+
+=head4 Output
+
+    { type => 'arrayref', element_type => 'hashref' }   # returned as a list
+
 =cut
 
 sub forgeries {
@@ -484,6 +532,17 @@ A list of hashrefs, in the order the reports were read.
 
 None.
 
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    # No arguments
+    {}
+
+=head4 Output
+
+    { type => 'arrayref', element_type => 'hashref' }   # returned as a list
+
 =cut
 
 sub unknown_senders {
@@ -511,6 +570,17 @@ A list of hashrefs, in the order the reports were read.
 =head3 Side Effects
 
 None.
+
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    # No arguments
+    {}
+
+=head4 Output
+
+    { type => 'arrayref', element_type => 'hashref' }   # returned as a list
 
 =cut
 
@@ -571,6 +641,17 @@ A list of hashrefs, empty when there is no forgery.
 One reverse-DNS, RDAP or WHOIS lookup per forgery address, unless the lookup
 method is replaced (see L</SUBCLASSING>).  Results may come from the parent
 class's one-hour cache.
+
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    # No arguments
+    {}
+
+=head4 Output
+
+    { type => 'arrayref', element_type => 'hashref' }   # returned as a list
 
 =cut
 
@@ -648,14 +729,16 @@ sub abuse_groups {
 	);
 
 Writes X-ARF reports, the JSON files that an abuse desk can act on.  One file
-is written for each address in each abuse group, because one abuse desk
-watches one address at a time.  The original DMARC report goes into each file
+is written for each address in each abuse group and each domain it forged,
+because one abuse desk watches one address at a time.  The original DMARC report goes into each file
 as base64 evidence.
 
 Files go in a subdirectory of C<dir> named after the format, so a run with
 C<format =E<gt> 'v3'> writes C<DIR/v3/> and leaves C<DIR/v4/> alone.  The name
 of a file is the domain, the first day of the report period and the address:
-C<bandsman.co.uk-2026-12-12-64.227.112.18.xarf.json>.
+C<bandsman.co.uk-2026-12-12-64.227.112.18.xarf.json>.  The domain and the
+address come from the report, so characters that are not safe in a file name
+are replaced, and the colons of an IPv6 address become hyphens.
 
 A run over the same report twice writes the same bytes, so a second run does
 not look like a second incident.  The version 4 C<report_id> is made from the
@@ -697,8 +780,23 @@ The paths of the files written, in group order, then in address order.
 
 =head3 Side Effects
 
-Makes the output directory and writes one file per forging address.  It makes
+Makes the output directory and writes one file per forging address and domain.  It makes
 the lookups that C<abuse_groups()> makes, unless the groups are given.
+
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    {
+        dir     => { type => 'string', min => 1 },
+        contact => { type => 'string', min => 1 },
+        format  => { type => 'string', optional => 1, memberof => [ 'v3', 'v4' ] },
+        groups  => { type => 'arrayref', optional => 1 },
+    }
+
+=head4 Output
+
+    { type => 'arrayref', element_type => 'string' }   # returned as a list
 
 =cut
 
@@ -781,7 +879,7 @@ sub _lookup_contact :Protected {
 
 	require Email::Abuse::Investigator::Whois;
 
-	$self->{'_whois'} //= Email::Abuse::Investigator::Whois->new();
+	$self->{'_whois'} //= Email::Abuse::Investigator::Whois->new('timeout' => $self->{'timeout'});
 	my $whois = $self->{'_whois'};
 
 	my $found = $whois->lookup_ip($ip);
@@ -818,19 +916,9 @@ sub _lookup_contact :Protected {
 sub _is_referral :Private {
 	my ($self, $address) = @_;
 
-	return 0 unless(defined($address) && length($address));
+	require Email::Abuse::Investigator;
 
-	my ($local, $host) = $address =~ /\A([^\@]*)\@([^\@\s]+)\z/;
-	return 0 unless(defined($host));
-
-	return 1 if(lc($local) eq 'no-email');
-
-	$host = lc($host);
-	foreach my $registry (@REGISTRY_DOMAINS) {
-		return 1 if($host eq $registry || $host =~ /\.\Q$registry\E\z/);
-	}
-
-	return 0;
+	return Email::Abuse::Investigator->is_referral_address($address);
 }
 
 # The abuse address WHOIS gives is at the owner's own domain - abuse@mobinet.mn
@@ -955,13 +1043,18 @@ sub _read_zip :Private {
 		or croak("Cannot read $path: it is not zip data ($IO::Uncompress::Unzip::UnzipError)");
 
 	my @entries;
+	my $total = 0;
 	my $status = 1;
 	while($status > 0) {
 		my $head = $zip->getHeaderInfo();
 		my $name = $head->{'Name'} // $EMPTY;
 		# A directory holds nothing to read, so it is not a candidate.
 		unless($name =~ m{/\z}) {
-			push @entries, { 'name' => $name, 'xml' => $self->_read_stream($zip, $path) };
+			my $text = $self->_read_stream($zip, $path);
+			$total += length($text);
+			croak("Cannot read $path: the report is too large after it is unpacked")
+				if($total > $MAX_XML_BYTES);
+			push @entries, { 'name' => $name, 'xml' => $text };
 		}
 		$status = $zip->nextStream();
 		croak("Cannot read $path: the zip file is damaged") if($status < 0);
@@ -1214,6 +1307,18 @@ through.  The message names the file and the reason.
 The text has no C<feedback> element, is not valid XML, or has a different root
 element.
 
+=item C<xarf() needs a directory to write to>
+
+C<xarf()> was called without C<dir>.
+
+=item C<xarf() does not know the format '...': use v3 or v4>
+
+C<format> was something else.
+
+=item C<xarf() needs the address to report from>
+
+C<xarf()> was called without C<contact>.
+
 =item C<classification() needs one record, as records() returns them>
 
 C<classification()> was given something that is not a hashref, or was given
@@ -1229,12 +1334,12 @@ L<Email::Abuse::Investigator>, L<XML::PP>
 
 Nigel Horne, C<< <njh at bandsman.co.uk> >>
 
-=head1 LICENSE AND COPYRIGHT
+=head1 LICENCE AND COPYRIGHT
 
 Copyright 2026 Nigel Horne.
 
-This program is free software; you can redistribute it and/or modify it
-under the same terms as Perl itself.
+This program is released under the GNU General Public License, version 2
+(gpl_2), as in the F<LICENSE> file.
 
 =cut
 

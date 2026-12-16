@@ -93,6 +93,20 @@ A blessed C<Email::Abuse::Investigator::DMARC::XARF> object.
 
 None.
 
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    {
+        contact => { type => 'string', min => 1 },
+        name    => { type => 'string', optional => 1 },
+        ours    => { type => 'arrayref', element_type => 'string', optional => 1 },
+    }
+
+=head4 Output
+
+    { type => 'object', isa => 'Email::Abuse::Investigator::DMARC::XARF' }
+
 =cut
 
 sub new {
@@ -127,7 +141,7 @@ link to.
 =item C<$group> (hashref, required)
 
 One group, as C<abuse_groups()> returns it.  Each of its C<ips> gets one
-document.
+document for each domain it forged.
 
 =item C<$records> (arrayref of hashrefs, required)
 
@@ -150,6 +164,19 @@ A list of hashrefs, in the order of the group's addresses.  Each has:
 
 One read of each DMARC report file that the records name.  No network call, and
 no file is written.
+
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    {
+        group   => { type => 'hashref', position => 0 },
+        records => { type => 'arrayref', element_type => 'hashref', position => 1 },
+    }
+
+=head4 Output
+
+    { type => 'arrayref', element_type => 'hashref' }   # returned as a list
 
 =cut
 
@@ -188,6 +215,19 @@ them, holding an X-ARF version 4 document.
 
 The same as C<v3()>.
 
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    {
+        group   => { type => 'hashref', position => 0 },
+        records => { type => 'arrayref', element_type => 'hashref', position => 1 },
+    }
+
+=head4 Output
+
+    { type => 'arrayref', element_type => 'hashref' }   # returned as a list
+
 =cut
 
 sub v4 {
@@ -195,6 +235,51 @@ sub v4 {
 
 	return $self->_documents('v4', $group, $records);
 }
+
+=head1 DIAGNOSTICS
+
+=over 4
+
+=item C<contact is required: an X-ARF report must say who reports the abuse>
+
+C<new()> was called without C<contact>.
+
+=item C<an abuse group is required>
+
+C<v3()> or C<v4()> was not given a group hashref.
+
+=item C<the records that built the group are required>
+
+C<v3()> or C<v4()> was not given an arrayref of records.
+
+=item C<a group entry needs an ip>
+
+An entry in the group's C<ips> has no address.
+
+=item C<no record for ...: give the records that built the group>
+
+No record has the address of a group entry.
+
+=back
+
+=head1 EVIDENCE
+
+Each DMARC report file is embedded as it arrived.  Its content type is
+C<application/gzip> or C<application/zip> when it is compressed, and
+C<application/xml> otherwise.
+
+=head1 AUTHOR
+
+Nigel Horne, C<< <njh at bandsman.co.uk> >>
+
+=head1 LICENCE AND COPYRIGHT
+
+Copyright 2026 Nigel Horne.
+
+This program is released under the GNU General Public License, version 2
+(gpl_2), as in the F<LICENSE> file.
+
+=cut
 
 # -----------------------------------------------------------------------
 # Building the documents
@@ -208,13 +293,35 @@ sub _documents {
 
 	my @built;
 	foreach my $entry (@{ $group->{'ips'} // [] }) {
-		my $facts = $self->_facts($group, $entry, $records);
-		my $document = ($format eq 'v4') ? $self->_v4_document($facts) : $self->_v3_document($facts);
+		my $ip = $entry->{'ip'};
+		croak('a group entry needs an ip') unless(defined($ip) && length($ip));
 
-		push @built, {
-			'name'     => $self->_file_name($facts),
-			'document' => $document,
-		};
+		# An address that forged two domains is two incidents, each with its
+		# own period, results and evidence.
+		my (%by_domain, @domains);
+		foreach my $record (grep { ($_->{'source_ip'} // '') eq $ip } @{ $records }) {
+			my $domain = $record->{'domain'} // '';
+			push @domains, $domain unless($by_domain{$domain});
+			push @{ $by_domain{$domain} }, $record;
+		}
+		croak("no record for $ip: give the records that built the group") unless(@domains);
+
+		foreach my $domain (@domains) {
+			my $facts = $self->_facts($group, $entry, $by_domain{$domain});
+
+			# The group's count covers every domain, so it is split here
+			if(@domains > 1) {
+				$facts->{'count'} = 0;
+				$facts->{'count'} += $_->{'count'} // 0 foreach(@{ $by_domain{$domain} });
+			}
+
+			my $document = ($format eq 'v4') ? $self->_v4_document($facts) : $self->_v3_document($facts);
+
+			push @built, {
+				'name'     => $self->_file_name($facts),
+				'document' => $document,
+			};
+		}
 	}
 
 	return @built;
@@ -226,10 +333,23 @@ sub _file_name {
 	my ($self, $facts) = @_;
 
 	return join('-',
-		length($facts->{'domain'}) ? $facts->{'domain'} : 'forgery',
+		length($facts->{'domain'}) ? _safe($facts->{'domain'}) : 'forgery',
 		strftime('%Y-%m-%d', gmtime($facts->{'begin'})),
-		$facts->{'ip'},
+		_safe($facts->{'ip'}),
 	) . '.xarf.json';
+}
+
+# The domain and address come from somebody else's report, so only characters
+# that are safe in a file name on every system are kept.  The colons of an
+# IPv6 address become hyphens, because Windows does not allow them.
+sub _safe {
+	my $text = shift;
+
+	$text =~ tr/:/-/;
+	$text =~ s/[^A-Za-z0-9._-]+/_/g;
+	$text =~ s/\.{2,}/./g;
+
+	return $text;
 }
 
 # What the report says, gathered into one place so that both versions use it.
@@ -237,10 +357,7 @@ sub _facts {
 	my ($self, $group, $entry, $records) = @_;
 
 	my $ip = $entry->{'ip'};
-	croak('a group entry needs an ip') unless(defined($ip) && length($ip));
-
-	my @mine = grep { ($_->{'source_ip'} // '') eq $ip } @{ $records };
-	croak("no record for $ip: give the records that built the group") unless(@mine);
+	my @mine = @{ $records };
 
 	my $first = $mine[0];
 
@@ -367,11 +484,23 @@ sub _evidence {
 			'description' => sprintf('%s. SHA-256 %s, %d bytes.', $where, $hash, length($bytes)),
 			'hash'        => $hash,
 			'size'        => length($bytes),
-			'payload'     => encode_base64($bytes, ''),
+			'payload'      => encode_base64($bytes, ''),
+			'content_type' => _content_type($bytes),
 		};
 	}
 
 	return \@evidence;
+}
+
+# The evidence is the file as it arrived, so say what it is.  The first bytes
+# are asked rather than the name, because a name can be wrong.
+sub _content_type {
+	my $bytes = shift;
+
+	return 'application/gzip' if($bytes =~ /\A\x1f\x8b/);
+	return 'application/zip'  if($bytes =~ /\APK\x03\x04/);
+
+	return 'application/xml';
 }
 
 sub _file_bytes {
@@ -414,7 +543,7 @@ sub _v3_document {
 
 	my @samples = map {
 		{
-			'ContentType'    => 'application/xml',
+			'ContentType'    => $_->{'content_type'},
 			'Base64Encoded'  => JSON::PP::true,
 			'Description'    => $_->{'description'},
 			'Payload'        => $_->{'payload'},
@@ -451,7 +580,7 @@ sub _v4_document {
 
 	my @evidence = map {
 		{
-			'content_type' => 'application/xml',
+			'content_type' => $_->{'content_type'},
 			'description'  => $_->{'description'},
 			'payload'      => $_->{'payload'},
 			'hash'         => 'sha256:' . $_->{'hash'},

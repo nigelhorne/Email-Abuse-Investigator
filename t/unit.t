@@ -329,7 +329,7 @@ subtest 'mailto_domains() — documented hashref structure' => sub {
 		ok exists $d->{$key},	 "domain hashref contains required key '$key'";
 		ok defined $d->{$key},	"key '$key' is defined";
 	}
-	
+
 	# Optional hosting keys — if present must be of correct type
 	for my $key (qw( web_ip web_org web_abuse
 					mx_host mx_ip mx_org mx_abuse
@@ -1214,7 +1214,7 @@ subtest 'report() — originating IP section shows (could not determine) when un
 	like $r, qr/could not determine originating IP/,
 		'"could not determine" message shown when origin is undef';
 };
- 
+
 subtest 'report() — URL section shows "(none found)" when no URLs present' => sub {
 	my $a = Email::Abuse::Investigator->new();
 	$a->parse_email(make_email(body => 'No links here.'));
@@ -1250,7 +1250,7 @@ subtest 'report() — URL section groups multiple paths under single host' => su
 		my @host_lines = ($r =~ /Host\s*:\s*multi\.example/g);
 		is scalar @host_lines, 1, 'host shown exactly once for grouped URLs';
 	}
- 
+
 	restore_net();
  };
 

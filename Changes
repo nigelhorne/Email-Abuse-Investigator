@@ -1,159 +1,47 @@
 Revision history for Email-Abuse-Investigator
 
 0.15
+	[New Features]
+	- submit_dmarc_report: reads DMARC aggregate reports (.xml, .gz or .zip),
+	  finds who owns each address that forged your domain, and sends one
+	  message to each abuse desk with X-ARF version 3 or 4 reports attached.
+	  Desks that only accept a web form are listed with the form's address
+	  instead, unless --email-form-desks is given.
+
+	- dmarc_abuse: the same analysis, writing the X-ARF files and a summary
+	  to a directory instead of sending them.
+
+	- New classes Email::Abuse::Investigator::DMARC, DMARC::XARF, Sender and
+	  Whois provide the above to other programs.
+
+	- New methods provider_abuse_for_host(), provider_abuse_for_network() and
+	  is_referral_address().
+
+	- abuse_check now has documentation and a --help option.
+
 	[Enhancements]
-	- The RDAP lookup now decodes the JSON instead of matching it with
-	  patterns: the organisation comes from the registrant's vCard (falling
-	  back to a role object's company, not the network name), and the abuse
-	  desk comes from the entity with the abuse role or an email property
-	  marked abuse.  ARIN and RIPE answers such as Vultr's, OVH US's and
-	  Cloud Web Manage's now give the company and the address directly.
+	- RDAP answers are now decoded as JSON, so the organisation and abuse
+	  desk are found more reliably.
 
-	- %PROVIDER_ABUSE: added cloudwm.com (Cloud Web Manage,
-	  abuse@cloudwm.com), ovh.us (OVH US, abuse@ovh.us) and
-	  vultrusercontent.com (Vultr, abuse@vultr.com), so the forgers on
-	  CLOUDWEBMANAGE-EU-FR, SD-VIN and NET-144-202-72-0-23 have an abuse
-	  desk.  A WHOIS network name that does not resemble the owner's domain
-	  now finds its entry through a new optional netnames key and new
-	  provider_abuse_for_network().
+	- Abuse contacts added for Cloud Web Manage, OVH US, Vultr, Huawei Cloud,
+	  Mobinet, Wix and change.org.
 
-	- An abuse address at one of the five registries (apnic.net, arin.net,
-	  ripe.net, lacnic.net, afrinic.net), or the placeholder no-email@, is
-	  now treated as no contact: a report there only tells the registry to
-	  search again, and never reaches the owner.  The provider table's
-	  address is used instead, or the group is listed as one for a person.
-	  A WHOIS network name that ends in a two-letter region code, such as
-	  DIGITALOCEAN-AP, now finds its provider table entry, so DigitalOcean's
-	  form rule applies to its APNIC networks too.
+	- DigitalOcean is now listed with its web form, because its abuse mailbox
+	  usually refuses reports.
 
-	- New Email::Abuse::Investigator::Sender holds the MIME envelope, the null
-	  reverse-path and the SMTP conversation that submit_abuse_report and
-	  submit_dmarc_report share, so the mail code has one copy to fix.  Each
-	  script now says only which parts go in the message.  No change to what
-	  either script sends.
+	- abuse_contacts() no longer returns registry mailboxes (apnic.net,
+	  arin.net, ripe.net, lacnic.net, afrinic.net) or no-email@ placeholders:
+	  a report sent there never reaches the owner.
 
-	- New bin/submit_dmarc_report sends the abuse reports instead of leaving
-	  them for a person to send: it reads the DMARC aggregate reports named on
-	  the command line, groups the forgeries by abuse desk, and sends one
-	  message to each desk with one X-ARF report attached for each address.
-	  --xarf v3 (the default) or v4 picks the version, -i asks before each
-	  message, --bcc keeps a copy, and --smtp names the relay.  --ours, or
-	  DMARC_EXPECTED, says which addresses send your mail, because a guess
-	  there would call your own mail a forgery.  --from is required: an X-ARF
-	  report must say who reports the abuse.  A group with no abuse address is
-	  named on stderr and not sent.  A desk that asks for its web form and
-	  refuses e-mail, as DigitalOcean does, is not sent to: the form URL and
-	  the address are printed instead, because e-mail to such a desk usually
-	  gets only the automatic reply.  New --email-form-desks sends to those
-	  desks anyway and says again that the message may be refused.  Exit
-	  status: 0 when all were sent, 1 when one failed, 2 for a usage error.
-	  Tests in t/submit_dmarc_script.t replace the WHOIS lookup and use a stub
-	  SMTP server on the loopback address, so they make no network call.
-
-	- docs/DMARC.md: design for ingesting DMARC aggregate reports, so the
-	  addresses that forged a domain can be turned into abuse reports.
-
-	- Step 1 of that design is built: Email::Abuse::Investigator::DMARC reads a
-	  DMARC aggregate report with new(), parse_report() and records().  Each
-	  record carries the report fields (reporter, period, published policy) as
-	  well as its own row, so a caller never looks in two places.  A tag the
-	  report leaves out is an empty string, never undef: Yahoo reports have no
-	  sp tag.  No network calls.  Tests and fixtures in t/dmarc.t and
-	  t/conf/dmarc/.  New requirement: XML::PP.
-
-	- Step 2 of that design is built: classification() sorts each record into
-	  ours, forgery, unknown or own_failure, and forgeries(), unknown_senders()
-	  and own_failures() return the records of each kind.  An address is mine
-	  only when it matches an entry in ours exactly; a CIDR block is not
-	  matched yet.  My own mail that failed is a configuration problem, and
-	  mail from an unknown address that passed is a question to look at, so
-	  neither is called a forgery.  A record with no source address cannot be
-	  a forgery.
-
-	- Step 3 of that design is built: abuse_groups() finds who owns each forger
-	  address and groups the forgeries by abuse contact, so six DigitalOcean
-	  addresses become one group rather than six reports.  A group says
-	  whether the owner wants the web form instead of e-mail.  An address in
-	  two reports is counted once.  Tests replace the one network-touching
-	  method, so they make no network call.
-
-	- abuse_groups(): a group now takes its org from the provider table when
-	  the table names the owner, so the DigitalOcean group reads DigitalOcean
-	  and not DIGITALOCEAN-157-230-0-0.  The raw WHOIS name is kept on each
-	  entry in ips.  New optional 'name' key in %PROVIDER_ABUSE holds the
-	  company name; _lookup_contact() returns it as 'owner'.
-
-	- New Email::Abuse::Investigator::Whois: looks up the owner of an address,
-	  and the provider table entry for a hostname.  It is a subclass of
-	  Email::Abuse::Investigator, so it reuses the parent's :Protected WHOIS
-	  code and adds no network code of its own.
-
-	- Email::Abuse::Investigator->provider_abuse_for_host($host) is new and
-	  public: it looks a hostname up in the provider table with no message to
-	  parse and no network call.
-
-	- %PROVIDER_ABUSE: digitalocean.com now records that its abuse mailbox
-	  usually refuses reports, even when they carry X-ARF v3 or v4 attachments
-	  (seen Dec 2026: only the automatic "use the web form" reply came back).
-	  The entry keeps abuse@digitalocean.com but gains form, form_paste and
-	  form_upload keys, so form_contacts() surfaces the web form that a person
-	  reads.  No API change.
-
-	- Step 4 of docs/DMARC.md is built: xarf() writes X-ARF version 3 and
-	  version 4 reports from abuse_groups(), one file per forging address,
-	  in a v3/ or v4/ subdirectory of the output directory.  Each file
-	  embeds the DMARC report it came from as base64 evidence.  Version 4
-	  adds the SHA-256 and the byte size; version 3 has no field for them,
-	  so they go into the sample description.  A second run over the same
-	  report writes the same bytes.  The text names the reporter by its short
-	  name, so a report from google.com reads as Google and not Google.com.
-	  New class
-	  Email::Abuse::Investigator::DMARC::XARF builds the documents;
-	  xarf() writes them.  New requirement: JSON::PP.
-	  Tests in t/xarf.t replace the one network-touching method, so they
-	  make no network call.  t/xarf-schema.t checks the files against the
-	  published X-ARF schemas, which are copied into t/conf/xarf/; it skips
-	  when no JSON schema validator is installed.
-
-	- Step 5 of docs/DMARC.md is built: bin/dmarc_abuse reads a directory of
-	  reports, groups the forgeries by abuse contact and writes the X-ARF
-	  files and report.txt.  It exits 0 when no forgery was found, 1 when one
-	  was, and 2 when the arguments cannot be used.  --xarf none turns the
-	  JSON files off, and --dry-run writes nothing.  --file-list is written,
-	  never read, so it refuses a report name, a directory and a file that
-	  already holds something, as dmarc-report.pl does.  Tests in
-	  t/dmarc_abuse.t run it as a program with the WHOIS lookup replaced, so
-	  they make no network call.
-
-	- bin/dmarc_abuse and Email::Abuse::Investigator::DMARC now read compressed
-	  reports: *.xml.gz and *.zip, as well as *.xml.  A reporter may compress a
-	  small report, and those files used to be passed over unseen.  The class
-	  unpacks a report before it parses it, so every caller gains this.  A .zip
-	  may hold more than one entry: the entry named *.xml is read, and the first
-	  entry when none is named that way.  A damaged archive, an archive that is
-	  not the format its name says, and text that unpacks to more than 5 MB are
-	  refused with the same message as any other unreadable report, so one bad
-	  file in a directory does not stop the others.  This uses
-	  IO::Uncompress::Gunzip and IO::Uncompress::Unzip, which are core.
-
-	- %PROVIDER_ABUSE: added huaweicloud.com and hwclouds-dns.com (both named
-	  Huawei Cloud) and mobinet.mn (Mobinet).  Their WHOIS answers name the
-	  network, HUAWEI-CLOUD-SG and MOBINET-MN, so their groups used to read
-	  that way; the 'name' key now labels them.  _lookup_contact() asks the
-	  table about the domain of the abuse address WHOIS gave as well, because
-	  a network name carries no domain to look up: abuse@mobinet.mn is what
-	  finds the Mobinet entry.
-
-	- %PROVIDER_ABUSE: added wix.com and wixsite.com (abuse@wix.com) and
-	  change.org (abuse@change.org).  Wix-hosted spam sites appear under
-	  *.wixsite.com subdomains; without the wixsite.com entry the subdomain
-	  stripping loop exits at "com" without finding a contact.  change.org
-	  is a petition platform used by some campaigns as a redirect destination.
+	[Security]
+	- The installed scripts no longer load modules from the current directory.
 
 	[Bug Fixes]
-	- t/mutation_survivors.t did not compile before Perl 5.26 because it used
-	  a lexical "my sub" (CPAN Testers report
-	  bcc6ce20-8718-11f1-a966-9c496e8775ea, Perl 5.24.0 on FreeBSD).
+	- The test suite compiles again on Perl older than 5.26.
+
+	[Dependencies]
+	- New requirement: XML::PP.
+	- Object::Configure 0.28 and Params::Validate::Strict 0.44 are now needed.
 
 0.14	Mon Jul 20 08:32:19 EDT 2026
 	[Enhancements]
