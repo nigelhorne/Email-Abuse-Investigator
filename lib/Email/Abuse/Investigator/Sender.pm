@@ -300,10 +300,12 @@ sub build {
 	my @msg;
 	push @msg, 'Date: ' . strftime('%a, %d %b %Y %H:%M:%S +0000', gmtime);
 	push @msg, 'From: ' . $self->{'from'};
+	# TODO: Data Flow Anomaly - ~U: to may be undefined
 	push @msg, 'To: ' . $to;
 	push @msg, 'Subject: ' . $subject;
 	push @msg, 'Message-ID: ' . sprintf('<%s.%s@%s>', $stamp, $unique, $host);
 	push @msg, 'MIME-Version: 1.0';
+	# TODO: Data Flow Anomaly - ~U: an empty content_type leaves nothing to shift
 	push @msg, 'Content-Type: ' . shift(@type) . ';';
 	push @msg, "    $_;" foreach(@type);
 	push @msg, sprintf('    boundary="%s"', $boundary);
@@ -340,6 +342,7 @@ sub send {
 		my $path = $ENV{$var} // '';
 		if(length($path) && open(my $fh, '>', $path)) {
 			print {$fh} $mail;
+			# TODO: Data Flow Anomaly - D~: the results of print and close are discarded, so a failed write is reported as written
 			close($fh);
 			warn "MIME message written to $path\n";
 		}
@@ -355,6 +358,7 @@ sub send {
 	unless($smtp) {
 		my $why = $@ || 'no reason given';
 		$why =~ s/\s+\z//;
+		# TODO: Data Flow Anomaly - ~U: smtp_host and smtp_port may be undefined
 		warn "SMTP connect to $args{'smtp_host'}:$args{'smtp_port'} failed: $why\n";
 		return 0;
 	}
@@ -371,6 +375,7 @@ sub send {
 		$smtp->quit();
 		1;
 	};
+	# TODO: Data Flow Anomaly - O~: after a failure the connection is neither quit nor closed
 	unless($ok) {
 		my $why = $@ || 'unknown SMTP error';
 		$why =~ s/\s+\z//;

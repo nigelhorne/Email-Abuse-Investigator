@@ -964,9 +964,11 @@ sub parse_email {
 	$text =~ s/[^\x09\x0A\x0D\x20-\x7E\x80-\xFF]//g if defined $text;
 
 	# Store the sanitised raw text for later reproduction in reports
+	# TODO: Data Flow Anomaly - D~: _raw is stored and never read
 	$self->{_raw} = $text // '';
 
 	# Invalidate all per-message lazy caches
+	# TODO: Data Flow Anomaly - not killed: _headers, _received, _body_plain and _body_html keep the previous message
 	$self->{_origin}         = undef;
 	$self->{_urls}           = undef;
 	$self->{_mailto_domains} = undef;
@@ -2850,6 +2852,7 @@ sub report {
 		push @out, '  (Supply these to the relevant ISP abuse team to trace the session)';
 		push @out, '';
 		for my $hop (@trail) {
+			# TODO: Data Flow Anomaly - D~: the '(unknown)' default is never used, because _sanitise_output() never returns undef
 			push @out, '  IP           : ' . (_sanitise_output($hop->{ip}) // '(unknown)');
 			push @out, '  Envelope for : ' . _sanitise_output($hop->{for}) if $hop->{for};
 			push @out, '  Server ID    : ' . _sanitise_output($hop->{id})  if $hop->{id};
@@ -3469,6 +3472,7 @@ sub _extract_and_resolve_urls :Private {
 				if (!$whois->{abuse}) {
 					my $reg = _registrable($host) // $host;
 					my $dw  = $self->_parse_domain_whois_abuse($reg);
+					# TODO: Data Flow Anomaly - DD: org and country from the IP lookup are overwritten before they are read
 					$whois  = $dw if $dw->{abuse};
 				}
 
@@ -3658,6 +3662,7 @@ sub _parallel_resolve_hosts :Private {
 				my @answers = @_;
 				if (@answers) {
 					# Cache the first A record result
+					# TODO: Data Flow Anomaly - ~U: this partial entry is later used as complete, so org, abuse and country are never defined
 					$cache_ref->{$host} = { ip => $answers[0][4] };
 				}
 				# Decrement the pending counter; signal when all done
@@ -4085,6 +4090,7 @@ sub _resolve_host :Protected {
 
 	# Cache the result (including undef as '' to avoid repeated failed lookups)
 	if ($_cache) {
+		# TODO: Data Flow Anomaly - an undef result is redefined as '', which callers treat as an address
 		$_cache->set("resolve:$host", $ip // '');
 	}
 

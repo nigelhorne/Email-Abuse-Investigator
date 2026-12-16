@@ -910,6 +910,7 @@ sub xarf {
 
 		foreach my $built (@built) {
 			my $path = File::Spec->catfile($where, $built->{'name'});
+			# TODO: Data Flow Anomaly - TOCTOU: the output file is replaced with no lock
 			open(my $fh, '>:raw', $path);
 			print {$fh} $json->encode($built->{'document'}), "\n";
 			close($fh);
@@ -1100,6 +1101,7 @@ sub _read_gzip :Private {
 	my $stream = IO::Uncompress::Gunzip->new($path)
 		or croak("Cannot read $path: it is not gzip data ($IO::Uncompress::Gunzip::GunzipError)");
 
+	# TODO: Data Flow Anomaly - O~: the gzip stream is never closed explicitly
 	return $self->_read_stream($stream, $path);
 }
 
@@ -1115,6 +1117,7 @@ sub _read_zip :Private {
 	my $zip = IO::Uncompress::Unzip->new($path)
 		or croak("Cannot read $path: it is not zip data ($IO::Uncompress::Unzip::UnzipError)");
 
+	# TODO: Data Flow Anomaly - O~: the zip stream is never closed explicitly
 	my @entries;
 	my $total = 0;
 	my $status = 1;
@@ -1298,6 +1301,7 @@ sub _add_report :Private {
 		'source_file' => $file,
 	);
 
+	# TODO: Data Flow Anomaly - D~: _files is written and never read
 	push @{ $self->{'_files'} }, $file if(length($file));
 
 	foreach my $record (_descendants($doc, 'record')) {

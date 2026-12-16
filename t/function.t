@@ -26,6 +26,7 @@ use MIME::Base64	  qw( encode_base64 );
 use MIME::QuotedPrint qw( encode_qp );
 use POSIX			 qw( strftime );
 use Socket			qw( inet_aton );
+use Scalar::Util		qw( refaddr );
 
 use FindBin qw( $Bin );
 use lib "$Bin/../lib", "$Bin/..";
@@ -659,6 +660,12 @@ note '=== 18. embedded_urls ===';
 	# Second call uses cache
 	my @urls2 = $a->embedded_urls();
 	is $resolve_count, 1, 'no extra DNS on second embedded_urls() call';
+
+	# Equal content would not prove anything: a second computation gives the
+	# same values, and the host cache keeps $resolve_count at 1.  The cache
+	# worked only if the very same hashrefs come back.
+	is_deeply [ map { refaddr($_) } @urls2 ], [ map { refaddr($_) } @urls ],
+		'second embedded_urls() call returns the cached results';
 }
 
 # ===========================================================================

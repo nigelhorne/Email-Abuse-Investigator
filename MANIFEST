@@ -29,6 +29,7 @@ t/conf/xarf/v3/xarf_shared.schema.json
 t/conf/xarf/v4/types/messaging-spam.json
 t/conf/xarf/v4/xarf-core.json
 t/critic.t
+t/data-flow.t
 t/dmarc.t
 t/dmarc_abuse.t
 t/edge_cases.t

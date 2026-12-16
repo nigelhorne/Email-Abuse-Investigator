@@ -404,6 +404,7 @@ sub _documents {
 
 			# The group's count covers every domain, so it is split here
 			if(@domains > 1) {
+				# TODO: Data Flow Anomaly - DD: the count set by _facts() is redefined before it is read
 				$facts->{'count'} = 0;
 				$facts->{'count'} += $_->{'count'} // 0 foreach(@{ $by_domain{$domain} });
 			}
@@ -490,6 +491,7 @@ sub _facts {
 		'dkim'      => $first->{'dkim'} // '',
 		'spf'       => $first->{'spf'} // '',
 		'smtp_from' => 'forged@' . $from_header,
+		# TODO: Data Flow Anomaly - D~: the group fact is never read
 		'group'     => $group,
 	};
 }
@@ -563,6 +565,7 @@ sub _evidence {
 
 	my @evidence;
 	foreach my $report (@{ $facts->{'files'} }) {
+		# TODO: Data Flow Anomaly - TOCTOU: the file is read again, and may no longer hold what was parsed
 		my $bytes = $self->_file_bytes($report->{'file'});
 		my $hash = sha256_hex($bytes);
 

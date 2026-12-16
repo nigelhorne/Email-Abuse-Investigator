@@ -225,6 +225,7 @@ if(defined($out) && length($out) && !$dry_run) {
 # Named after the reports are read, so a caller that moves the files aside knows
 # exactly which ones this run used.
 if(defined($file_list) && !$dry_run) {
+	# TODO: Data Flow Anomaly - TOCTOU: the file was checked long before, and may hold another writer's data now
 	open(my $fh, '>', $file_list) or die "Cannot write $file_list: $!\n";
 	print $fh map { "$_\n" } @read;
 	close($fh) or die "Cannot close $file_list: $!\n";
