@@ -681,7 +681,7 @@ is( func(VALUE_AT_BOUNDARY), EXPECTED, &#39;Test boundary behaviour&#39; );
 </span><span class="">  331: 
 </span><span class="">  332: 	if($reporter =~ m{\A[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,}\z}) {
 </span><span class="">  333: 		$reporter =~ s{\.[A-Za-z]{2,}\z}{};
-</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values.">  334: 		$reporter =~ s{\.(?:co|com|net|org|ac|gov|edu)\z}{}i;
+</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths.">  334: 		$reporter =~ s{\.(?:co|com|net|org|ac|gov|edu)\z}{}i;
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
