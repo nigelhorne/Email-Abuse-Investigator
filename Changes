@@ -1,6 +1,6 @@
 Revision history for Email-Abuse-Investigator
 
-0.15
+0.15	Wed Dec 16 02:31:47 PM EST 2026
 	[New Features]
 	- submit_dmarc_report: reads DMARC aggregate reports (.xml, .gz or .zip),
 	  finds who owns each address that forged your domain, and sends one
