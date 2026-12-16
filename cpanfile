@@ -21,8 +21,6 @@ requires 'Sub::Protected', '0.02';
 requires 'Time::Piece';
 requires 'XML::PP';
 requires 'autodie';
-
-# Optional: each enables an extra feature
 recommends 'AnyEvent::DNS';
 recommends 'CHI';
 recommends 'Domain::PublicSuffix';
