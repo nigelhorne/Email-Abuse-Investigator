@@ -20,7 +20,7 @@ https://pjcj.net
 <h1>Branch Coverage</h1>
 <table>
 <tr><td class="h" align="right">File:</td><td align="left">blib/lib/Email/Abuse/Investigator.pm</td></tr>
-<tr><td class="h" align="right">Coverage:</td><td align="left" class="c0">60.5%</td></tr>
+<tr><td class="h" align="right">Coverage:</td><td align="left" class="c0">60.8%</td></tr>
 </table>
 <div><br/></div>
 <table>
@@ -72,7 +72,7 @@ https://pjcj.net
 <tr><td class="h"><a id="L1958">1958</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($orig)</td></tr>
 <tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if ($orig)</td></tr>
 <tr><td class="h"><a id="L1967">1967</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@urls)</td></tr>
-<tr><td class="h"><a id="L1972">1972</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $u-&gt;{&#39;host&#39;}</td></tr>
+<tr><td class="h"><a id="L1972">1972</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $u-&gt;{&#39;host&#39;}</td></tr>
 <tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $u-&gt;{&#39;host&#39;}</td></tr>
 <tr><td class="h"><a id="L1973">1973</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $u-&gt;{&#39;ip&#39;} and $u-&gt;{&#39;ip&#39;} ne &quot;(unresolved)&quot;</td></tr>
 <tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if $u-&gt;{&#39;ip&#39;} and $u-&gt;{&#39;ip&#39;} ne &quot;(unresolved)&quot;</td></tr>
@@ -160,7 +160,7 @@ https://pjcj.net
 <tr><td class="h"><a id="L2995">2995</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $c-&gt;{&#39;form_upload&#39;}</td></tr>
 <tr><td class="h"><a id="L4053">4053</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $host =~ /^\d{1,3}(?:\.\d{1,3}){3}$/</td></tr>
 <tr><td class="h"><a id="L4056">4056</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($_cache)</td></tr>
-<tr><td class="h"><a id="L4058">4058</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if defined $cached_ip</td></tr>
+<tr><td class="h"><a id="L4058">4058</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if defined $cached_ip</td></tr>
 <tr><td class="h"><a id="L4063">4063</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($HAS_NET_DNS) { }</td></tr>
 <tr><td class="h"><a id="L4072">4072</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if ($query)</td></tr>
 <tr><td class="h"><a id="L4074">4074</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if ($rr-&gt;type eq &#39;A&#39;) { }</td></tr>
@@ -178,7 +178,7 @@ https://pjcj.net
 <tr><td class="h"><a id="L4163">4163</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">unless ($result-&gt;{&#39;org&#39;} and $result-&gt;{&#39;abuse&#39;})</td></tr>
 <tr><td class="h"><a id="L4165">4165</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($raw)</td></tr>
 <tr><td class="h"><a id="L4167">4167</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$ref ? :</td></tr>
-<tr><td class="h"><a id="L4168">4168</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($detail)</td></tr>
+<tr><td class="h"><a id="L4168">4168</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($detail)</td></tr>
 <tr><td class="h"><a id="L4173">4173</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if not $result-&gt;{$key} and $more-&gt;{$key}</td></tr>
 <tr><td class="h"><a id="L4180">4180</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $_cache and $result</td></tr>
 <tr><td class="h"><a id="L4201">4201</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">unless $server</td></tr>

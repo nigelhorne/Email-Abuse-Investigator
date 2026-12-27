@@ -473,8 +473,8 @@ Approximate LCSAJ segments: 27<br>
 </span><span class="">  132: C&lt;Content-Type: text/plain; charset=UTF-8&gt; with
 </span><span class="">  133: C&lt;Content-Transfer-Encoding: 8bit&gt;.  Emoji are then safe if the relay accepts
 </span><span class="">  134: 8-bit mail.
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  135: 
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  136: =item * Headers are not encoded for you.  Keep C&lt;from&gt;, C&lt;to&gt;, C&lt;subject&gt; and
+</span><span class="">  135: 
+</span><span class="">  136: =item * Headers are not encoded for you.  Keep C&lt;from&gt;, C&lt;to&gt;, C&lt;subject&gt; and
 </span><span class="">  137: C&lt;x_mailer&gt; in ASCII.
 </span><span class="">  138: 
 </span><span class="">  139: =item * Attach binary files as base64.
@@ -509,14 +509,8 @@ Approximate LCSAJ segments: 27<br>
 </span><span class="">  168: =head4 Output
 </span><span class="">  169: 
 </span><span class="">  170:     { type =&gt; &#39;object&#39;, isa =&gt; &#39;Email::Abuse::Investigator::Sender&#39; }
-</span><span class="survived-1 tooltip" data-tooltip="Mutation survived. Add targeted tests to validate this branch.">  171: 
-</span>
-					<details class="mutant-details">
-					<summary>Mutants (Total: 1, Killed: 0, Survived: 1)</summary>
-					<ul>
-				<li><b>COND_INV_171_2: Invert condition if to unless</b><br>MEDIUM: Add tests asserting both true and false outcomes
-</li></ul></details>
-<span class="">  172: =head3 Messages
+</span><span class="">  171: 
+</span><span class="">  172: =head3 Messages
 </span><span class="">  173: 
 </span><span class="">  174: =over 4
 </span><span class="">  175: 
@@ -530,8 +524,8 @@ Approximate LCSAJ segments: 27<br>
 </span><span class="">  183: 
 </span><span class="">  184: 	my $message = $sender-&gt;build(%args);
 </span><span class="">  185: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  186: Returns the bytes of one message, ready for C&lt;send()&gt;.  Every line ends in
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  187: CRLF.  The arguments are:
+</span><span class="">  186: Returns the bytes of one message, ready for C&lt;send()&gt;.  Every line ends in
+</span><span class="">  187: CRLF.  The arguments are:
 </span><span class="">  188: 
 </span><span class="">  189: 	to             the recipient address; required
 </span><span class="">  190: 	subject        the Subject: header; required
@@ -540,22 +534,10 @@ Approximate LCSAJ segments: 27<br>
 </span><span class="">  193: 	               (default: [&#39;multipart/mixed&#39;])
 </span><span class="">  194: 	boundary_name  the word the boundary starts with (default: abuse_report)
 </span><span class="">  195: 	x_mailer       the value of the X-Mailer header
-</span><span class="survived-1 tooltip" data-tooltip="Mutation survived. Add targeted tests to validate this branch.">  196: 	preamble       an arrayref of lines that a client without MIME support sees
-</span>
-					<details class="mutant-details">
-					<summary>Mutants (Total: 1, Killed: 0, Survived: 1)</summary>
-					<ul>
-				<li><b>COND_INV_196_2: Invert condition if to unless</b><br>MEDIUM: Add tests asserting both true and false outcomes
-</li></ul></details>
-<span class="">  197: 
-</span><span class="survived-1 tooltip" data-tooltip="Mutation survived. Add targeted tests to validate this branch.">  198: Each part is a hashref with C&lt;headers&gt;, an arrayref of header lines, and
-</span>
-					<details class="mutant-details">
-					<summary>Mutants (Total: 1, Killed: 0, Survived: 1)</summary>
-					<ul>
-				<li><b>COND_INV_198_3: Invert condition if to unless</b><br>MEDIUM: Add tests asserting both true and false outcomes
-</li></ul></details>
-<span class="">  199: C&lt;body&gt;, the text of the part.  The body is used as given, so a caller that
+</span><span class="">  196: 	preamble       an arrayref of lines that a client without MIME support sees
+</span><span class="">  197: 
+</span><span class="">  198: Each part is a hashref with C&lt;headers&gt;, an arrayref of header lines, and
+</span><span class="">  199: C&lt;body&gt;, the text of the part.  The body is used as given, so a caller that
 </span><span class="">  200: needs CRLF in it must put it there.
 </span><span class="">  201: 
 </span><span class="">  202: =head3 API SPECIFICATION
@@ -568,12 +550,12 @@ Approximate LCSAJ segments: 27<br>
 </span><span class="">  209:         parts         =&gt; { type =&gt; &#39;arrayref&#39;, element_type =&gt; &#39;hashref&#39; },
 </span><span class="">  210:         content_type  =&gt; { type =&gt; &#39;arrayref&#39;, optional =&gt; 1 },
 </span><span class="">  211:         boundary_name =&gt; { type =&gt; &#39;string&#39;, optional =&gt; 1 },
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  212:         x_mailer      =&gt; { type =&gt; &#39;string&#39;, optional =&gt; 1 },
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  213:         preamble      =&gt; { type =&gt; &#39;arrayref&#39;, optional =&gt; 1 },
+</span><span class="">  212:         x_mailer      =&gt; { type =&gt; &#39;string&#39;, optional =&gt; 1 },
+</span><span class="">  213:         preamble      =&gt; { type =&gt; &#39;arrayref&#39;, optional =&gt; 1 },
 </span><span class="">  214:     }
 </span><span class="">  215: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  216: =head4 Output
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  217: 
+</span><span class="">  216: =head4 Output
+</span><span class="">  217: 
 </span><span class="">  218:     { type =&gt; &#39;string&#39; }
 </span><span class="">  219: 
 </span><span class="">  220: =head2 send
@@ -587,36 +569,15 @@ Approximate LCSAJ segments: 27<br>
 </span><span class="">  228: Returns true when the relay accepted the message, false otherwise.  The
 </span><span class="">  229: reason is printed on standard error, so the caller can go on to the next
 </span><span class="">  230: recipient.
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  231: 
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  232: =head3 Messages
+</span><span class="">  231: 
+</span><span class="">  232: =head3 Messages
 </span><span class="">  233: 
 </span><span class="">  234: These are printed on standard error.  None is fatal.
-</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values.">  235: 
-</span>
-					<details class="mutant-details">
-					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
-					<ul>
-				<li><b>BOOL_NEGATE_235_3: Negate boolean return expression</b><br>MEDIUM: Add tests asserting both true and false outcomes
-
-								<div class="suggested-test">
-								<div class="suggest-label">🧪 Suggested Test</div>
-								<pre># Boolean branch test suggestion
-ok( !func(INPUT), &#39;Verify boolean branch behaviour&#39; );
-</pre>
-								</div>
-							</li><li><b>RETURN_UNDEF_235_3: Replace return expression with undef</b><br>LOW: Mutation survived, but impact may be minor
-
-								<div class="suggested-test">
-								<div class="suggest-label">🧪 Suggested Test</div>
-								<pre># Return value assertion
-is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
-</pre>
-								</div>
-							</li></ul></details>
-<span class="">  236: =over 4
+</span><span class="">  235: 
+</span><span class="">  236: =over 4
 </span><span class="">  237: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  238: =item C&lt;SMTP connect to HOST:PORT failed: ...&gt;
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  239: 
+</span><span class="">  238: =item C&lt;SMTP connect to HOST:PORT failed: ...&gt;
+</span><span class="">  239: 
 </span><span class="">  240: The relay could not be reached.
 </span><span class="">  241: 
 </span><span class="">  242: =item C&lt;SMTP error sending to ADDRESS: ...&gt;
@@ -654,8 +615,8 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  274: 	die &#39;Sender-&gt;new needs a from address&#39;
 </span><span class="">  275: 		unless(defined($args{&#39;from&#39;}) &amp;&amp; length($args{&#39;from&#39;}));
 </span><span class="">  276: 
-</span><span class="">  277: 	return bless {
-</span><span class="">  278: 		&#39;from&#39;    =&gt; $args{&#39;from&#39;},
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  277: 	return bless {
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  278: 		&#39;from&#39;    =&gt; $args{&#39;from&#39;},
 </span><span class="">  279: 		&#39;bcc&#39;     =&gt; $args{&#39;bcc&#39;} // &#39;&#39;,
 </span><span class="">  280: 		&#39;timeout&#39; =&gt; $args{&#39;timeout&#39;} // 15,
 </span><span class="">  281: 	}, $class;
@@ -693,8 +654,8 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  313: 	push @msg, &#39;X-Report-Monitor: &#39; . $self-&gt;{&#39;bcc&#39;} if(length($self-&gt;{&#39;bcc&#39;}));
 </span><span class="">  314: 	push @msg, &#39;&#39;;
 </span><span class="">  315: 
-</span><span class="">  316: 	if($args{&#39;preamble&#39;}) {
-</span><span class="">  317: 		push @msg, @{ $args{&#39;preamble&#39;} };
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  316: 	if($args{&#39;preamble&#39;}) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  317: 		push @msg, @{ $args{&#39;preamble&#39;} };
 </span><span class="">  318: 		push @msg, &#39;&#39;;
 </span><span class="">  319: 	}
 </span><span class="">  320: 
@@ -708,8 +669,8 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  328: 	push @msg, &#39;--&#39; . $boundary . &#39;--&#39;;
 </span><span class="">  329: 	push @msg, &#39;&#39;;
 </span><span class="">  330: 
-</span><span class="">  331: 	return join(&quot;\r\n&quot;, @msg);
-</span><span class="">  332: }
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  331: 	return join(&quot;\r\n&quot;, @msg);
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  332: }
 </span><span class="">  333: 
 </span><span class="">  334: sub send {
 </span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">335 → 341 → 351</span></span>  335: 	my ($self, %args) = @_;
@@ -718,10 +679,22 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  338: 	my $mail = $args{&#39;message&#39;} // &#39;&#39;;
 </span><span class="">  339: 
 </span><span class="">  340: 	# Developer aid: a path in the named variable gets a copy of the message.
-</span><span class="">  341: 	if(my $var = $args{&#39;dump_env&#39;}) {
-</span><span class="">  342: 		my $path = $ENV{$var} // &#39;&#39;;
-</span><span class="">  343: 		if(length($path) &amp;&amp; open(my $fh, &#39;&gt;&#39;, $path)) {
-</span><span class="">  344: 			print {$fh} $mail;
+</span><span class="survived-1 tooltip" data-tooltip="Mutation survived. Add targeted tests to validate this branch.">  341: 	if(my $var = $args{&#39;dump_env&#39;}) {
+</span>
+					<details class="mutant-details">
+					<summary>Mutants (Total: 1, Killed: 0, Survived: 1)</summary>
+					<ul>
+				<li><b>COND_INV_341_2: Invert condition if to unless</b><br>MEDIUM: Add tests asserting both true and false outcomes
+</li></ul></details>
+<span class="">  342: 		my $path = $ENV{$var} // &#39;&#39;;
+</span><span class="survived-1 tooltip" data-tooltip="Mutation survived. Add targeted tests to validate this branch.">  343: 		if(length($path) &amp;&amp; open(my $fh, &#39;&gt;&#39;, $path)) {
+</span>
+					<details class="mutant-details">
+					<summary>Mutants (Total: 1, Killed: 0, Survived: 1)</summary>
+					<ul>
+				<li><b>COND_INV_343_3: Invert condition if to unless</b><br>MEDIUM: Add tests asserting both true and false outcomes
+</li></ul></details>
+<span class="">  344: 			print {$fh} $mail;
 </span><span class="">  345: 			# TODO: Data Flow Anomaly - D~: the results of print and close are discarded, so a failed write is reported as written
 </span><span class="">  346: 			close($fh);
 </span><span class="">  347: 			warn &quot;MIME message written to $path\n&quot;;
@@ -735,13 +708,13 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  355: 			&#39;Timeout&#39; =&gt; $self-&gt;{&#39;timeout&#39;},
 </span><span class="">  356: 		);
 </span><span class="">  357: 	};
-</span><span class="">  358: 	unless($smtp) {
-</span><span class="">  359: 		my $why = $@ || &#39;no reason given&#39;;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  358: 	unless($smtp) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  359: 		my $why = $@ || &#39;no reason given&#39;;
 </span><span class="">  360: 		$why =~ s/\s+\z//;
 </span><span class="">  361: 		# TODO: Data Flow Anomaly - ~U: smtp_host and smtp_port may be undefined
 </span><span class="">  362: 		warn &quot;SMTP connect to $args{&#39;smtp_host&#39;}:$args{&#39;smtp_port&#39;} failed: $why\n&quot;;
-</span><span class="">  363: 		return 0;
-</span><span class="">  364: 	}
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  363: 		return 0;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  364: 	}
 </span><span class="">  365: 
 </span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">366 → 379 → 386</span></span>  366: 	my $ok = eval {
 </span><span class="">  367: 		# Null reverse-path per RFC 6650 s.3: a report must not bounce.
@@ -756,15 +729,36 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  376: 		1;
 </span><span class="">  377: 	};
 </span><span class="">  378: 	# TODO: Data Flow Anomaly - O~: after a failure the connection is neither quit nor closed
-</span><span class="">  379: 	unless($ok) {
-</span><span class="">  380: 		my $why = $@ || &#39;unknown SMTP error&#39;;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  379: 	unless($ok) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  380: 		my $why = $@ || &#39;unknown SMTP error&#39;;
 </span><span class="">  381: 		$why =~ s/\s+\z//;
 </span><span class="">  382: 		warn &quot;SMTP error sending to $to: $why\n&quot;;
-</span><span class="">  383: 		return 0;
-</span><span class="">  384: 	}
+</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values.">  383: 		return 0;
+</span>
+					<details class="mutant-details">
+					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
+					<ul>
+				<li><b>BOOL_NEGATE_383_3: Negate boolean return expression</b><br>MEDIUM: Add tests asserting both true and false outcomes
+
+								<div class="suggested-test">
+								<div class="suggest-label">🧪 Suggested Test</div>
+								<pre># Boolean branch test suggestion
+ok( !func(INPUT), &#39;Verify boolean branch behaviour&#39; );
+</pre>
+								</div>
+							</li><li><b>RETURN_UNDEF_383_3: Replace return expression with undef</b><br>LOW: Mutation survived, but impact may be minor
+
+								<div class="suggested-test">
+								<div class="suggest-label">🧪 Suggested Test</div>
+								<pre># Return value assertion
+is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
+</pre>
+								</div>
+							</li></ul></details>
+<span class="">  384: 	}
 </span><span class="">  385: 
-</span><span class="">  386: 	return 1;
-</span><span class="">  387: }
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  386: 	return 1;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  387: }
 </span><span class="">  388: 
 </span><span class="">  389: =head1 SEE ALSO
 </span><span class="">  390: 

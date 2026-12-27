@@ -447,8 +447,8 @@ Approximate LCSAJ segments: 71<br>
 </span><span class="">  106: =item * C&lt;contact&gt; should be ASCII.  File names contain only ASCII letters,
 </span><span class="">  107: digits, C&lt;.&gt;, C&lt;_&gt; and C&lt;-&gt;.
 </span><span class="">  108: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  109: =item * Evidence bytes are never changed.
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  110: 
+</span><span class="">  109: =item * Evidence bytes are never changed.
+</span><span class="">  110: 
 </span><span class="">  111: =back
 </span><span class="">  112: 
 </span><span class="">  113: =head1 METHODS
@@ -497,8 +497,8 @@ Approximate LCSAJ segments: 71<br>
 </span><span class="">  156:         name    =&gt; { type =&gt; &#39;string&#39;, optional =&gt; 1 },
 </span><span class="">  157:         ours    =&gt; { type =&gt; &#39;arrayref&#39;, element_type =&gt; &#39;string&#39;, optional =&gt; 1 },
 </span><span class="">  158:     }
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  159: 
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  160: =head4 Output
+</span><span class="">  159: 
+</span><span class="">  160: =head4 Output
 </span><span class="">  161: 
 </span><span class="">  162:     { type =&gt; &#39;object&#39;, isa =&gt; &#39;Email::Abuse::Investigator::DMARC::XARF&#39; }
 </span><span class="">  163: 
@@ -515,8 +515,8 @@ Approximate LCSAJ segments: 71<br>
 </span><span class="">  174: 
 </span><span class="">  175: 	my $name = defined($args-&gt;{&#39;name&#39;}) ? $args-&gt;{&#39;name&#39;} : &#39;Domain owner&#39;;
 </span><span class="">  176: 
-</span><span class="">  177: 	return bless {
-</span><span class="">  178: 		&#39;contact&#39; =&gt; $contact,
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  177: 	return bless {
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  178: 		&#39;contact&#39; =&gt; $contact,
 </span><span class="">  179: 		&#39;name&#39;    =&gt; $name,
 </span><span class="">  180: 		&#39;ours&#39;    =&gt; $args-&gt;{&#39;ours&#39;} // [],
 </span><span class="">  181: 	}, $class;
@@ -524,8 +524,8 @@ Approximate LCSAJ segments: 71<br>
 </span><span class="">  183: 
 </span><span class="">  184: =head2 v3( $group, $records )
 </span><span class="">  185: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  186: 	my @built = $writer-&gt;v3($group, $dmarc-&gt;forgeries());
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  187: 
+</span><span class="">  186: 	my @built = $writer-&gt;v3($group, $dmarc-&gt;forgeries());
+</span><span class="">  187: 
 </span><span class="">  188: Builds X-ARF version 3 documents, the version that some abuse desks still
 </span><span class="">  189: link to.
 </span><span class="">  190: 
@@ -548,16 +548,16 @@ Approximate LCSAJ segments: 71<br>
 </span><span class="">  207: =back
 </span><span class="">  208: 
 </span><span class="">  209: =head3 Returns
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  210: 
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  211: A list of hashrefs, in the order of the group&#39;s addresses.  Each has:
+</span><span class="">  210: 
+</span><span class="">  211: A list of hashrefs, in the order of the group&#39;s addresses.  Each has:
 </span><span class="">  212: 
 </span><span class="">  213: 	name      the file name to use, such as
 </span><span class="">  214: 	          C&lt;example.org-2026-12-12-192.0.2.10.xarf.json&gt;
 </span><span class="">  215: 	document  the X-ARF document, as a hashref ready for JSON
 </span><span class="">  216: 
 </span><span class="">  217: =head3 Side Effects
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  218: 
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  219: One read of each DMARC report file that the records name.  No network call, and
+</span><span class="">  218: 
+</span><span class="">  219: One read of each DMARC report file that the records name.  No network call, and
 </span><span class="">  220: no file is written.
 </span><span class="">  221: 
 </span><span class="">  222: =head3 API SPECIFICATION
@@ -578,12 +578,12 @@ Approximate LCSAJ segments: 71<br>
 </span><span class="">  237: sub v3 {
 </span><span class="">  238: 	my ($self, $group, $records) = @_;
 </span><span class="">  239: 
-</span><span class="">  240: 	return $self-&gt;_documents(&#39;v3&#39;, $group, $records);
-</span><span class="">  241: }
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  240: 	return $self-&gt;_documents(&#39;v3&#39;, $group, $records);
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  241: }
 </span><span class="">  242: 
 </span><span class="">  243: =head2 v4( $group, $records )
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  244: 
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  245: 	my @built = $writer-&gt;v4($group, $dmarc-&gt;forgeries());
+</span><span class="">  244: 
+</span><span class="">  245: 	my @built = $writer-&gt;v4($group, $dmarc-&gt;forgeries());
 </span><span class="">  246: 
 </span><span class="">  247: Builds X-ARF version 4 documents, the current standard.
 </span><span class="">  248: 
@@ -591,67 +591,9 @@ Approximate LCSAJ segments: 71<br>
 </span><span class="">  250: 
 </span><span class="">  251: =over 4
 </span><span class="">  252: 
-</span><span class="survived-3 tooltip" data-tooltip="Boundary mutation survived. Add tests around edge values (e.g. min, max, off-by-one).">  253: =item C&lt;$group&gt; (hashref, required)
-</span>
-					<details class="mutant-details">
-					<summary>Mutants (Total: 3, Killed: 0, Survived: 3)</summary>
-					<ul>
-				<li><b>NUM_BOUNDARY_253_47_&gt;: Numeric boundary flip &lt; to &gt;</b><br>HIGH: Likely missing edge-case test (boundary value)
-
-								<div class="suggested-test">
-								<div class="suggest-label">🧪 Suggested Test</div>
-								<pre># Boundary test suggestion
-is( func(VALUE_AT_BOUNDARY), EXPECTED, &#39;Test boundary behaviour&#39; );
-</pre>
-								</div>
-							</li><li><b>NUM_BOUNDARY_253_47_&lt;=: Numeric boundary flip &lt; to &lt;=</b><br>HIGH: Likely missing edge-case test (boundary value)
-
-								<div class="suggested-test">
-								<div class="suggest-label">🧪 Suggested Test</div>
-								<pre># Boundary test suggestion
-is( func(VALUE_AT_BOUNDARY), EXPECTED, &#39;Test boundary behaviour&#39; );
-</pre>
-								</div>
-							</li><li><b>NUM_BOUNDARY_253_47_&gt;=: Numeric boundary flip &lt; to &gt;=</b><br>HIGH: Likely missing edge-case test (boundary value)
-
-								<div class="suggested-test">
-								<div class="suggest-label">🧪 Suggested Test</div>
-								<pre># Boundary test suggestion
-is( func(VALUE_AT_BOUNDARY), EXPECTED, &#39;Test boundary behaviour&#39; );
-</pre>
-								</div>
-							</li></ul></details>
-<span class="survived-3 tooltip" data-tooltip="Boundary mutation survived. Add tests around edge values (e.g. min, max, off-by-one).">  254: 
-</span>
-					<details class="mutant-details">
-					<summary>Mutants (Total: 3, Killed: 0, Survived: 3)</summary>
-					<ul>
-				<li><b>NUM_BOUNDARY_254_47_&lt;: Numeric boundary flip &gt; to &lt;</b><br>HIGH: Likely missing edge-case test (boundary value)
-
-								<div class="suggested-test">
-								<div class="suggest-label">🧪 Suggested Test</div>
-								<pre># Boundary test suggestion
-is( func(VALUE_AT_BOUNDARY), EXPECTED, &#39;Test boundary behaviour&#39; );
-</pre>
-								</div>
-							</li><li><b>NUM_BOUNDARY_254_47_&gt;=: Numeric boundary flip &gt; to &gt;=</b><br>HIGH: Likely missing edge-case test (boundary value)
-
-								<div class="suggested-test">
-								<div class="suggest-label">🧪 Suggested Test</div>
-								<pre># Boundary test suggestion
-is( func(VALUE_AT_BOUNDARY), EXPECTED, &#39;Test boundary behaviour&#39; );
-</pre>
-								</div>
-							</li><li><b>NUM_BOUNDARY_254_47_&lt;=: Numeric boundary flip &gt; to &lt;=</b><br>HIGH: Likely missing edge-case test (boundary value)
-
-								<div class="suggested-test">
-								<div class="suggest-label">🧪 Suggested Test</div>
-								<pre># Boundary test suggestion
-is( func(VALUE_AT_BOUNDARY), EXPECTED, &#39;Test boundary behaviour&#39; );
-</pre>
-								</div>
-							</li></ul></details>
-<span class="">  255: One group, as C&lt;abuse_groups()&gt; returns it.
+</span><span class="">  253: =item C&lt;$group&gt; (hashref, required)
+</span><span class="">  254: 
+</span><span class="">  255: One group, as C&lt;abuse_groups()&gt; returns it.
 </span><span class="">  256: 
 </span><span class="">  257: =item C&lt;$records&gt; (arrayref of hashrefs, required)
 </span><span class="">  258: 
@@ -685,9 +627,9 @@ is( func(VALUE_AT_BOUNDARY), EXPECTED, &#39;Test boundary behaviour&#39; );
 </span><span class="">  286: 
 </span><span class="">  287: sub v4 {
 </span><span class="">  288: 	my ($self, $group, $records) = @_;
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  289: 
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  290: 	return $self-&gt;_documents(&#39;v4&#39;, $group, $records);
-</span><span class="">  291: }
+</span><span class="">  289: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  290: 	return $self-&gt;_documents(&#39;v4&#39;, $group, $records);
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  291: }
 </span><span class="">  292: 
 </span><span class="">  293: =head1 DIAGNOSTICS
 </span><span class="">  294: 
@@ -697,8 +639,8 @@ is( func(VALUE_AT_BOUNDARY), EXPECTED, &#39;Test boundary behaviour&#39; );
 </span><span class="">  298: 
 </span><span class="">  299: C&lt;new()&gt; was called without C&lt;contact&gt;.
 </span><span class="">  300: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  301: =item C&lt;an abuse group is required&gt;
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  302: 
+</span><span class="">  301: =item C&lt;an abuse group is required&gt;
+</span><span class="">  302: 
 </span><span class="">  303: C&lt;v3()&gt; or C&lt;v4()&gt; was not given a group hashref.
 </span><span class="">  304: 
 </span><span class="">  305: =item C&lt;the records that built the group are required&gt;
@@ -707,8 +649,8 @@ is( func(VALUE_AT_BOUNDARY), EXPECTED, &#39;Test boundary behaviour&#39; );
 </span><span class="">  308: 
 </span><span class="">  309: =item C&lt;a group entry needs an ip&gt;
 </span><span class="">  310: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  311: An entry in the group&#39;s C&lt;ips&gt; has no address.
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  312: 
+</span><span class="">  311: An entry in the group&#39;s C&lt;ips&gt; has no address.
+</span><span class="">  312: 
 </span><span class="">  313: =item C&lt;no record for ...: give the records that built the group&gt;
 </span><span class="">  314: 
 </span><span class="">  315: No record has the address of a group entry.
@@ -716,43 +658,22 @@ is( func(VALUE_AT_BOUNDARY), EXPECTED, &#39;Test boundary behaviour&#39; );
 </span><span class="">  317: =back
 </span><span class="">  318: 
 </span><span class="">  319: =head1 EVIDENCE
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  320: 
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  321: Each DMARC report file is embedded as it arrived.  Its content type is
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  322: C&lt;application/gzip&gt; or C&lt;application/zip&gt; when it is compressed, and
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  323: C&lt;application/xml&gt; otherwise.
+</span><span class="">  320: 
+</span><span class="">  321: Each DMARC report file is embedded as it arrived.  Its content type is
+</span><span class="">  322: C&lt;application/gzip&gt; or C&lt;application/zip&gt; when it is compressed, and
+</span><span class="">  323: C&lt;application/xml&gt; otherwise.
 </span><span class="">  324: 
 </span><span class="">  325: =head1 AUTHOR
 </span><span class="">  326: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  327: Nigel Horne, C&lt;&lt; &lt;njh at bandsman.co.uk&gt; &gt;&gt;
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  328: 
+</span><span class="">  327: Nigel Horne, C&lt;&lt; &lt;njh at bandsman.co.uk&gt; &gt;&gt;
+</span><span class="">  328: 
 </span><span class="">  329: =head1 FORMAL SPECIFICATION
 </span><span class="">  330: 
 </span><span class="">  331: This part is for readers who know the Z notation.  You do not need it to use
 </span><span class="">  332: the class.
 </span><span class="">  333: 
-</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths.">  334: =head2 types
-</span>
-					<details class="mutant-details">
-					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
-					<ul>
-				<li><b>BOOL_NEGATE_334_2: Negate boolean return expression</b><br>MEDIUM: Add tests asserting both true and false outcomes
-
-								<div class="suggested-test">
-								<div class="suggest-label">🧪 Suggested Test</div>
-								<pre># Boolean branch test suggestion
-ok( !func(INPUT), &#39;Verify boolean branch behaviour&#39; );
-</pre>
-								</div>
-							</li><li><b>RETURN_UNDEF_334_2: Replace return expression with undef</b><br>LOW: Mutation survived, but impact may be minor
-
-								<div class="suggested-test">
-								<div class="suggest-label">🧪 Suggested Test</div>
-								<pre># Return value assertion
-is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
-</pre>
-								</div>
-							</li></ul></details>
-<span class="">  335: 
+</span><span class="">  334: =head2 types
+</span><span class="">  335: 
 </span><span class="">  336:     [TEXT, ADDRESS, DOMAIN, GROUP, RECORD, DOCUMENT]
 </span><span class="">  337:     State == [ contact, name : TEXT; ours : seq ADDRESS ]
 </span><span class="">  338: 
@@ -781,8 +702,8 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  361:          |
 </span><span class="">  362:          v
 </span><span class="">  363:     +---------+   v3(group, records) or v4(group, records):
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  364:     |  READY  |---+  reads the report files and returns documents
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  365:     |         |&lt;--+  (a wrong argument stops with a message;
+</span><span class="">  364:     |  READY  |---+  reads the report files and returns documents
+</span><span class="">  365:     |         |&lt;--+  (a wrong argument stops with a message;
 </span><span class="">  366:     +---------+      the object stays READY)
 </span><span class="">  367: 
 </span><span class="">  368: =head1 LICENSE AND COPYRIGHT
@@ -792,8 +713,8 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  372: This program is released under the GNU General Public License, version 2
 </span><span class="">  373: (gpl_2), as in the F&lt;LICENSE&gt; file.
 </span><span class="">  374: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  375: =cut
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  376: 
+</span><span class="">  375: =cut
+</span><span class="">  376: 
 </span><span class="">  377: # -----------------------------------------------------------------------
 </span><span class="">  378: # Building the documents
 </span><span class="">  379: # -----------------------------------------------------------------------
@@ -803,8 +724,8 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  383: 
 </span><span class="">  384: 	croak(&#39;an abuse group is required&#39;) unless(ref($group) eq &#39;HASH&#39;);
 </span><span class="">  385: 	croak(&#39;the records that built the group are required&#39;) unless(ref($records) eq &#39;ARRAY&#39;);
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  386: 
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  387: 	my @built;
+</span><span class="">  386: 
+</span><span class="">  387: 	my @built;
 </span><span class="">  388: 	foreach my $entry (@{ $group-&gt;{&#39;ips&#39;} // [] }) {
 </span><span class="">  389: 		my $ip = $entry-&gt;{&#39;ip&#39;};
 </span><span class="">  390: 		croak(&#39;a group entry needs an ip&#39;) unless(defined($ip) &amp;&amp; length($ip));
@@ -816,15 +737,15 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  396: 			my $domain = $record-&gt;{&#39;domain&#39;} // &#39;&#39;;
 </span><span class="">  397: 			push @domains, $domain unless($by_domain{$domain});
 </span><span class="">  398: 			push @{ $by_domain{$domain} }, $record;
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  399: 		}
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  400: 		croak(&quot;no record for $ip: give the records that built the group&quot;) unless(@domains);
+</span><span class="">  399: 		}
+</span><span class="">  400: 		croak(&quot;no record for $ip: give the records that built the group&quot;) unless(@domains);
 </span><span class="">  401: 
 </span><span class="">  402: 		foreach my $domain (@domains) {
 </span><span class="">  403: 			my $facts = $self-&gt;_facts($group, $entry, $by_domain{$domain});
 </span><span class="">  404: 
 </span><span class="">  405: 			# The group&#39;s count covers every domain, so it is split here
-</span><span class="">  406: 			if(@domains &gt; 1) {
-</span><span class="">  407: 				# TODO: Data Flow Anomaly - DD: the count set by _facts() is redefined before it is read
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  406: 			if(@domains &gt; 1) {
+</span><p> <b> Mutants (Total: 4, Killed: 4, Survived: 0)</b><p><span class="">  407: 				# TODO: Data Flow Anomaly - DD: the count set by _facts() is redefined before it is read
 </span><span class="">  408: 				$facts-&gt;{&#39;count&#39;} = 0;
 </span><span class="">  409: 				$facts-&gt;{&#39;count&#39;} += $_-&gt;{&#39;count&#39;} // 0 foreach(@{ $by_domain{$domain} });
 </span><span class="">  410: 			}
@@ -838,16 +759,16 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  418: 		}
 </span><span class="">  419: 	}
 </span><span class="">  420: 
-</span><span class="">  421: 	return @built;
-</span><span class="">  422: }
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  421: 	return @built;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  422: }
 </span><span class="">  423: 
 </span><span class="">  424: # The file name holds the domain, the first day of the report period and the
 </span><span class="">  425: # address, so a person can tell the files apart without opening them.
 </span><span class="">  426: sub _file_name {
 </span><span class="">  427: 	my ($self, $facts) = @_;
 </span><span class="">  428: 
-</span><span class="">  429: 	return join(&#39;-&#39;,
-</span><span class="">  430: 		length($facts-&gt;{&#39;domain&#39;}) ? _safe($facts-&gt;{&#39;domain&#39;}) : &#39;forgery&#39;,
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  429: 	return join(&#39;-&#39;,
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  430: 		length($facts-&gt;{&#39;domain&#39;}) ? _safe($facts-&gt;{&#39;domain&#39;}) : &#39;forgery&#39;,
 </span><span class="">  431: 		strftime(&#39;%Y-%m-%d&#39;, gmtime($facts-&gt;{&#39;begin&#39;})),
 </span><span class="">  432: 		_safe($facts-&gt;{&#39;ip&#39;}),
 </span><span class="">  433: 	) . &#39;.xarf.json&#39;;
@@ -863,8 +784,8 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  443: 	$text =~ s/[^A-Za-z0-9._-]+/_/g;
 </span><span class="">  444: 	$text =~ s/\.{2,}/./g;
 </span><span class="">  445: 
-</span><span class="">  446: 	return $text;
-</span><span class="">  447: }
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  446: 	return $text;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  447: }
 </span><span class="">  448: 
 </span><span class="">  449: # What the report says, gathered into one place so that both versions use it.
 </span><span class="">  450: sub _facts {
@@ -882,8 +803,8 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  462: 		push @reports, $id if(length($id));
 </span><span class="">  463: 
 </span><span class="">  464: 		my $file = $record-&gt;{&#39;source_file&#39;} // &#39;&#39;;
-</span><span class="">  465: 		if(length($file) &amp;&amp; !$seen{$file}++) {
-</span><span class="">  466: 			push @files, {
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  465: 		if(length($file) &amp;&amp; !$seen{$file}++) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  466: 			push @files, {
 </span><span class="">  467: 				&#39;file&#39;      =&gt; $file,
 </span><span class="">  468: 				&#39;report_id&#39; =&gt; $id,
 </span><span class="">  469: 				&#39;reporter&#39;  =&gt; $record-&gt;{&#39;reporter&#39;} // &#39;&#39;,
@@ -891,9 +812,67 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  471: 		}
 </span><span class="">  472: 
 </span><span class="">  473: 		my ($from, $to) = ($record-&gt;{&#39;begin&#39;} // 0, $record-&gt;{&#39;end&#39;} // 0);
-</span><span class="">  474: 		$begin = $from if(!defined($begin) || $from &lt; $begin);
-</span><span class="">  475: 		$end   = $to   if(!defined($end)   || $to   &gt; $end);
-</span><span class="">  476: 	}
+</span><span class="survived-3 tooltip" data-tooltip="Boundary mutation survived. Add tests around edge values (e.g. min, max, off-by-one).">  474: 		$begin = $from if(!defined($begin) || $from &lt; $begin);
+</span>
+					<details class="mutant-details">
+					<summary>Mutants (Total: 3, Killed: 0, Survived: 3)</summary>
+					<ul>
+				<li><b>NUM_BOUNDARY_474_47_&gt;: Numeric boundary flip &lt; to &gt;</b><br>HIGH: Likely missing edge-case test (boundary value)
+
+								<div class="suggested-test">
+								<div class="suggest-label">🧪 Suggested Test</div>
+								<pre># Boundary test suggestion
+is( func(VALUE_AT_BOUNDARY), EXPECTED, &#39;Test boundary behaviour&#39; );
+</pre>
+								</div>
+							</li><li><b>NUM_BOUNDARY_474_47_&lt;=: Numeric boundary flip &lt; to &lt;=</b><br>HIGH: Likely missing edge-case test (boundary value)
+
+								<div class="suggested-test">
+								<div class="suggest-label">🧪 Suggested Test</div>
+								<pre># Boundary test suggestion
+is( func(VALUE_AT_BOUNDARY), EXPECTED, &#39;Test boundary behaviour&#39; );
+</pre>
+								</div>
+							</li><li><b>NUM_BOUNDARY_474_47_&gt;=: Numeric boundary flip &lt; to &gt;=</b><br>HIGH: Likely missing edge-case test (boundary value)
+
+								<div class="suggested-test">
+								<div class="suggest-label">🧪 Suggested Test</div>
+								<pre># Boundary test suggestion
+is( func(VALUE_AT_BOUNDARY), EXPECTED, &#39;Test boundary behaviour&#39; );
+</pre>
+								</div>
+							</li></ul></details>
+<span class="survived-3 tooltip" data-tooltip="Boundary mutation survived. Add tests around edge values (e.g. min, max, off-by-one).">  475: 		$end   = $to   if(!defined($end)   || $to   &gt; $end);
+</span>
+					<details class="mutant-details">
+					<summary>Mutants (Total: 3, Killed: 0, Survived: 3)</summary>
+					<ul>
+				<li><b>NUM_BOUNDARY_475_47_&lt;: Numeric boundary flip &gt; to &lt;</b><br>HIGH: Likely missing edge-case test (boundary value)
+
+								<div class="suggested-test">
+								<div class="suggest-label">🧪 Suggested Test</div>
+								<pre># Boundary test suggestion
+is( func(VALUE_AT_BOUNDARY), EXPECTED, &#39;Test boundary behaviour&#39; );
+</pre>
+								</div>
+							</li><li><b>NUM_BOUNDARY_475_47_&gt;=: Numeric boundary flip &gt; to &gt;=</b><br>HIGH: Likely missing edge-case test (boundary value)
+
+								<div class="suggested-test">
+								<div class="suggest-label">🧪 Suggested Test</div>
+								<pre># Boundary test suggestion
+is( func(VALUE_AT_BOUNDARY), EXPECTED, &#39;Test boundary behaviour&#39; );
+</pre>
+								</div>
+							</li><li><b>NUM_BOUNDARY_475_47_&lt;=: Numeric boundary flip &gt; to &lt;=</b><br>HIGH: Likely missing edge-case test (boundary value)
+
+								<div class="suggested-test">
+								<div class="suggest-label">🧪 Suggested Test</div>
+								<pre># Boundary test suggestion
+is( func(VALUE_AT_BOUNDARY), EXPECTED, &#39;Test boundary behaviour&#39; );
+</pre>
+								</div>
+							</li></ul></details>
+<span class="">  476: 	}
 </span><span class="">  477: 
 </span><span class="">  478: 	my $domain = $first-&gt;{&#39;domain&#39;} // &#39;&#39;;
 </span><span class="">  479: 	my $from_header = $first-&gt;{&#39;header_from&#39;} // &#39;&#39;;
@@ -928,8 +907,8 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  508: 	my $reporter = $self-&gt;_reporter_name($facts-&gt;{&#39;reporter&#39;});
 </span><span class="">  509: 
 </span><span class="">  510: 	my $ids = join(&#39;, &#39;, @{ $facts-&gt;{&#39;reports&#39;} });
-</span><span class="">  511: 	if(length($ids)) {
-</span><span class="">  512: 		push @parts, sprintf(&#39;%s DMARC report %s covers %s.&#39;, $reporter, $ids, $self-&gt;_period($facts));
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  511: 	if(length($ids)) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  512: 		push @parts, sprintf(&#39;%s DMARC report %s covers %s.&#39;, $reporter, $ids, $self-&gt;_period($facts));
 </span><span class="">  513: 	} else {
 </span><span class="">  514: 		push @parts, sprintf(&#39;%s DMARC report covers %s.&#39;, $reporter, $self-&gt;_period($facts));
 </span><span class="">  515: 	}
@@ -940,8 +919,8 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  520: 		length($facts-&gt;{&#39;spf&#39;})  ? $facts-&gt;{&#39;spf&#39;}  : &#39;unknown&#39;);
 </span><span class="">  521: 
 </span><span class="">  522: 	my @ours = @{ $self-&gt;{&#39;ours&#39;} // [] };
-</span><span class="">  523: 	if(@ours) {
-</span><span class="">  524: 		push @parts, sprintf(&#39;%s sends mail only from %s.&#39;,
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  523: 	if(@ours) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  524: 		push @parts, sprintf(&#39;%s sends mail only from %s.&#39;,
 </span><span class="">  525: 			length($facts-&gt;{&#39;domain&#39;}) ? $facts-&gt;{&#39;domain&#39;} : &#39;My domain&#39;,
 </span><span class="">  526: 			join(&#39; and &#39;, @ours));
 </span><span class="">  527: 	}
@@ -950,8 +929,8 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  530: 	push @parts, sprintf(&#39;The header From was %s.&#39;,
 </span><span class="">  531: 		length($facts-&gt;{&#39;domain&#39;}) ? $facts-&gt;{&#39;domain&#39;} : &#39;my domain&#39;);
 </span><span class="">  532: 
-</span><span class="">  533: 	return join(&#39; &#39;, @parts);
-</span><span class="">  534: }
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  533: 	return join(&#39; &#39;, @parts);
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  534: }
 </span><span class="">  535: 
 </span><span class="">  536: # The reporter as a person reads it.  A reporter that is a bare domain loses
 </span><span class="">  537: # its public suffix, so google.com becomes Google and not Google.com.  A name
@@ -959,22 +938,43 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  539: sub _reporter_name {
 </span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">540 → 544 → 549</span></span>  540: 	my ($self, $reporter) = @_;
 </span><span class="">  541: 
-</span><span class="">  542: 	return &#39;The reporter&#39; unless(defined($reporter) &amp;&amp; length($reporter));
-</span><span class="">  543: 
-</span><span class="">  544: 	if($reporter =~ m{\A[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,}\z}) {
-</span><span class="">  545: 		$reporter =~ s{\.[A-Za-z]{2,}\z}{};
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  542: 	return &#39;The reporter&#39; unless(defined($reporter) &amp;&amp; length($reporter));
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  543: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  544: 	if($reporter =~ m{\A[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,}\z}) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  545: 		$reporter =~ s{\.[A-Za-z]{2,}\z}{};
 </span><span class="">  546: 		$reporter =~ s{\.(?:co|com|net|org|ac|gov|edu)\z}{}i;
 </span><span class="">  547: 	}
 </span><span class="">  548: 
-</span><span class="">  549: 	return ucfirst($reporter);
-</span><span class="">  550: }
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  549: 	return ucfirst($reporter);
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  550: }
 </span><span class="">  551: 
 </span><span class="">  552: # &quot;2026-12-12 00:00 to 2026-12-12 23:59 UTC&quot;
 </span><span class="">  553: sub _period {
 </span><span class="">  554: 	my ($self, $facts) = @_;
 </span><span class="">  555: 
-</span><span class="">  556: 	return sprintf(&#39;%s to %s UTC&#39;,
-</span><span class="">  557: 		strftime(&#39;%Y-%m-%d %H:%M&#39;, gmtime($facts-&gt;{&#39;begin&#39;})),
+</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values.">  556: 	return sprintf(&#39;%s to %s UTC&#39;,
+</span>
+					<details class="mutant-details">
+					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
+					<ul>
+				<li><b>BOOL_NEGATE_556_2: Negate boolean return expression</b><br>MEDIUM: Add tests asserting both true and false outcomes
+
+								<div class="suggested-test">
+								<div class="suggest-label">🧪 Suggested Test</div>
+								<pre># Boolean branch test suggestion
+ok( !func(INPUT), &#39;Verify boolean branch behaviour&#39; );
+</pre>
+								</div>
+							</li><li><b>RETURN_UNDEF_556_2: Replace return expression with undef</b><br>LOW: Mutation survived, but impact may be minor
+
+								<div class="suggested-test">
+								<div class="suggest-label">🧪 Suggested Test</div>
+								<pre># Return value assertion
+is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
+</pre>
+								</div>
+							</li></ul></details>
+<span class="">  557: 		strftime(&#39;%Y-%m-%d %H:%M&#39;, gmtime($facts-&gt;{&#39;begin&#39;})),
 </span><span class="">  558: 		strftime(&#39;%Y-%m-%d %H:%M&#39;, gmtime($facts-&gt;{&#39;end&#39;})));
 </span><span class="">  559: }
 </span><span class="">  560: 
@@ -1005,19 +1005,40 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  585: 		};
 </span><span class="">  586: 	}
 </span><span class="">  587: 
-</span><span class="">  588: 	return \@evidence;
-</span><span class="">  589: }
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  588: 	return \@evidence;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  589: }
 </span><span class="">  590: 
 </span><span class="">  591: # The evidence is the file as it arrived, so say what it is.  The first bytes
 </span><span class="">  592: # are asked rather than the name, because a name can be wrong.
 </span><span class="">  593: sub _content_type {
 </span><span class="">  594: 	my $bytes = shift;
 </span><span class="">  595: 
-</span><span class="">  596: 	return &#39;application/gzip&#39; if($bytes =~ /\A\x1f\x8b/);
-</span><span class="">  597: 	return &#39;application/zip&#39;  if($bytes =~ /\APK\x03\x04/);
-</span><span class="">  598: 
-</span><span class="">  599: 	return &#39;application/xml&#39;;
-</span><span class="">  600: }
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  596: 	return &#39;application/gzip&#39; if($bytes =~ /\A\x1f\x8b/);
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values.">  597: 	return &#39;application/zip&#39;  if($bytes =~ /\APK\x03\x04/);
+</span>
+					<details class="mutant-details">
+					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
+					<ul>
+				<li><b>BOOL_NEGATE_597_2: Negate boolean return expression</b><br>MEDIUM: Add tests asserting both true and false outcomes
+
+								<div class="suggested-test">
+								<div class="suggest-label">🧪 Suggested Test</div>
+								<pre># Boolean branch test suggestion
+ok( !func(INPUT), &#39;Verify boolean branch behaviour&#39; );
+</pre>
+								</div>
+							</li><li><b>RETURN_UNDEF_597_2: Replace return expression with undef</b><br>LOW: Mutation survived, but impact may be minor
+
+								<div class="suggested-test">
+								<div class="suggest-label">🧪 Suggested Test</div>
+								<pre># Return value assertion
+is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
+</pre>
+								</div>
+							</li></ul></details>
+<span class="">  598: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  599: 	return &#39;application/xml&#39;;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  600: }
 </span><span class="">  601: 
 </span><span class="">  602: sub _file_bytes {
 </span><span class="">  603: 	my ($self, $file) = @_;
@@ -1027,8 +1048,8 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  607: 	my $bytes = &lt;$fh&gt;;
 </span><span class="">  608: 	close($fh);
 </span><span class="">  609: 
-</span><span class="">  610: 	return $bytes // &#39;&#39;;
-</span><span class="">  611: }
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  610: 	return $bytes // &#39;&#39;;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  611: }
 </span><span class="">  612: 
 </span><span class="">  613: # A v4 report_id that stays the same when the same incident is written twice,
 </span><span class="">  614: # so a second run does not look like a second incident.
@@ -1038,8 +1059,8 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  618: 	my $hex = sha256_hex(join(&#39;|&#39;, $facts-&gt;{&#39;domain&#39;}, $facts-&gt;{&#39;ip&#39;}, $facts-&gt;{&#39;begin&#39;},
 </span><span class="">  619: 		join(&#39;,&#39;, @{ $facts-&gt;{&#39;reports&#39;} })));
 </span><span class="">  620: 
-</span><span class="">  621: 	return join(&#39;-&#39;,
-</span><span class="">  622: 		substr($hex, 0, 8), substr($hex, 8, 4),
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  621: 	return join(&#39;-&#39;,
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  622: 		substr($hex, 0, 8), substr($hex, 8, 4),
 </span><span class="">  623: 		substr($hex, 12, 4), substr($hex, 16, 4), substr($hex, 20, 12));
 </span><span class="">  624: }
 </span><span class="">  625: 
@@ -1051,8 +1072,8 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  631: 	$name =~ s/[^a-z0-9]+/_/gi;
 </span><span class="">  632: 	$name =~ s/^_+|_+$//g;
 </span><span class="">  633: 
-</span><span class="">  634: 	return length($name) ? $name : &#39;unknown&#39;;
-</span><span class="">  635: }
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  634: 	return length($name) ? $name : &#39;unknown&#39;;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  635: }
 </span><span class="">  636: 
 </span><span class="">  637: sub _v3_document {
 </span><span class="">  638: 	my ($self, $facts) = @_;
